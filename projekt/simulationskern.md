@@ -329,7 +329,7 @@ Folge für `kennzahlen.md`: K2 enthält dann kein Warten vor vollem Zielpuffer. 
 
 Jedes Produkt ist ein Werkstück, das RASS1, RASS2 und RASS3 der Reihe nach anfährt. Montiert wird nur, wenn bei seiner Ankunft der vollständige Satz seiner Anforderung in einer Box auf einem Übergabeplatz der Station liegt. Sonst fährt es eine Runde weiter und kommt wieder.
 
-**Aufruf:** Der Bedarfseingang legt die drei Anforderungen in `sim.anforderungen` an (Abschnitt 5) und startet `sim.env.process(sim.werkstueckumlauf(auftrag, zufahrt_s=...))`. `auftrag` ist der `Produktauftrag` aus dem Verlauf. `zufahrt_s` ist die reine Fahrt vom Ende der Auslagerung bis RASS1. Solange AP1 keinen Anlagenwert geliefert hat, muss der Aufrufer sie vorgeben (im Handtest synthetisch); es gibt keinen Standardwert. Der Prozess hält das Werkstück unter `W001` usw. in `sim.werkstuecke`; `abgeschlossene_stationen` zählt nur beendete Montagen.
+**Aufruf:** Der Bedarfseingang legt die drei Anforderungen in `sim.anforderungen` an (Abschnitt 5) und startet `sim.env.process(sim.werkstueckumlauf(auftrag, zufahrt_s=...))`. `auftrag` ist der `Produktauftrag` aus dem Verlauf. `zufahrt_s` ist die reine Fahrt vom Ende der Auslagerung bis RASS1. Solange AP1 keinen Anlagenwert geliefert hat, muss der Aufrufer sie vorgeben (im Handtest synthetisch); es gibt keinen Standardwert. Der Prozess hält das Werkstück unter `W001` usw. in `sim.werkstuecke`; `abgeschlossene_stationen` zählt nur beendete Montagen. Die Anforderung einer Station muss erst bei der Ankunft dort vorliegen, nicht schon beim Start. So darf der Bedarf in derselben Sekunde wie die Freigabe entstehen, auch wenn `melde_bedarf` (#27) ihn erst im Rang „Bedarfseingang“ anlegt.
 
 **Ablauf:**
 

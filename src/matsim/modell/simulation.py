@@ -523,20 +523,25 @@ class Simulation:
                 fahrt = sum(self.dauer("werkstueckumlauf.bandsegment_s") for _ in range(segmente))
 
             kennung = f"A{auftrag.nr:03d}-{station}"
-            bedarf = self.anforderungen.get(kennung)
-            if (
-                bedarf is None
-                or bedarf.id != kennung
-                or bedarf.auftrag != auftrag.nr
-                or bedarf.station != station
-                or bedarf.satz.station != station
-                or bedarf.satz.anforderung_id != kennung
-                or bedarf.satz.komponenten != self.materialsatz[station]
-            ):
-                raise SimulationsFehler(f"{werkstueck.id}: passende Anforderung {kennung} fehlt")
             ids = {"werkstueck_id": werkstueck.id, "anforderung_id": kennung, "ressource": station}
             while True:
                 yield Termin(self.env, fahrt, ANKUNFT, nr=auftrag.nr)
+                # Erst bei der Ankunft prüfen: Kommen Bedarf und Freigabe in derselben Sekunde,
+                # legt melde_bedarf (#27) die Anforderung erst im Rang BEDARF an, also nach dem
+                # Start des Werkstücks.
+                bedarf = self.anforderungen.get(kennung)
+                if (
+                    bedarf is None
+                    or bedarf.id != kennung
+                    or bedarf.auftrag != auftrag.nr
+                    or bedarf.station != station
+                    or bedarf.satz.station != station
+                    or bedarf.satz.anforderung_id != kennung
+                    or bedarf.satz.komponenten != self.materialsatz[station]
+                ):
+                    raise SimulationsFehler(
+                        f"{werkstueck.id}: passende Anforderung {kennung} fehlt"
+                    )
                 self.protokolliere(Ereignistyp.WERKSTUECK_ANKUNFT, **ids)
                 bereit = self._box_am_uebergabeplatz(bedarf)
                 if bereit is not None:

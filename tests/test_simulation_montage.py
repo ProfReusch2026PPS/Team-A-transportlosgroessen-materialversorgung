@@ -5,7 +5,7 @@ import pytest
 from matsim.experimente.szenario import lade_alle
 from matsim.kennzahlen.ereignisprotokoll import Ereignistyp as E
 from matsim.modell.anlage import lade_anlage
-from matsim.modell.simulation import Simulation, SimulationsFehler
+from matsim.modell.simulation import BEDARF, Simulation, SimulationsFehler, Termin
 from matsim.modell.typen import (
     Anforderung,
     Boxplatz,
@@ -55,6 +55,22 @@ def bereitstellen(sim, station, teile):
 
 def zeilen(sim, typ):
     return [z for z in sim.protokoll.ereignisse if z.ereignis == typ]
+
+
+def test_anforderung_darf_in_derselben_sekunde_wie_die_freigabe_entstehen(sim):
+    """Wie mit melde_bedarf (#27): Der Bedarf kommt im Rang BEDARF, nach dem Start des Werkstücks."""
+
+    def lege_anforderungen_an(_ereignis):
+        for station in sim.stationen:
+            kennung = f"A001-{station}"
+            satz = Materialsatz(kennung, station, sim.materialsatz[station])
+            sim.anforderungen[kennung] = Anforderung(kennung, station, 1, 1, 2, 10, satz)
+
+    Termin(sim.env, 2, BEDARF).callbacks.append(lege_anforderungen_an)
+    sim.env.process(sim.werkstueckumlauf(Produktauftrag(1, 2, 2), zufahrt_s=5))
+    bereitstellen(sim, "RASS1", [(800, "A001-RASS1"), (814, "A001-RASS1")])
+    sim.env.run(until=11)
+    assert [z.zeit_s for z in zeilen(sim, E.MONTAGE_BEGINN)] == [10]
 
 
 @pytest.mark.parametrize(("lieferung", "beginn"), [(9, 10), (10, 10), (11, 30)])
