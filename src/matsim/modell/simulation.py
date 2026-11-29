@@ -567,7 +567,9 @@ class Simulation:
             or bedarf.auftrag != werkstueck.produktauftrag.nr
             or platz.partition(".")[0] != station
         ):
-            raise SimulationsFehler(f"{werkstueck.id}: unpassender Montageschritt {bedarf.id} an {platz}")
+            raise SimulationsFehler(
+                f"{werkstueck.id}: unpassender Montageschritt {bedarf.id} an {platz}"
+            )
         ids = {
             "werkstueck_id": werkstueck.id,
             "anforderung_id": bedarf.id,
@@ -588,11 +590,15 @@ class Simulation:
                 dauer for _, dauer in schritte
             )
             if rest < 0:
-                raise SimulationsFehler(f"{station}: Montagezeiten überschreiten die Stationsbelegung")
+                raise SimulationsFehler(
+                    f"{station}: Montagezeiten überschreiten die Stationsbelegung"
+                )
             self.protokolliere(Ereignistyp.RESERVIERT, **ids)
             self.protokolliere(Ereignistyp.MONTAGE_BEGINN, **ids)
             for pno, dauer in schritte:
-                teil = next(p for p in box.plaetze if p.anforderung_id == bedarf.id and p.pno == pno)
+                teil = next(
+                    p for p in box.plaetze if p.anforderung_id == bedarf.id and p.pno == pno
+                )
                 box.plaetze.remove(teil)
                 self.protokolliere(Ereignistyp.KOMPONENTE_VERBRAUCHT, pno=pno, menge=1, **ids)
                 if not box.plaetze:

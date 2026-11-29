@@ -105,11 +105,16 @@ def test_lieferzeit_wirkt_erst_bei_ankunft(sim, lieferung, beginn):
     assert (lieferzeile.zeit_s, montage.zeit_s) == (lieferung, beginn)
     assert lieferzeile.lfd_nr < zeilen(sim, E.WERKSTUECK_ANKUNFT)[-1].lfd_nr < montage.lfd_nr
     assert (montage.werkstueck_id, montage.anforderung_id, montage.box_id, montage.ressource) == (
-        "W001", kennung, str(box.id), "RASS1"
+        "W001",
+        kennung,
+        str(box.id),
+        "RASS1",
     )
 
 
-@pytest.mark.parametrize("fall", ["geteilt", "fremder Satz", "falsche Station", "unzulässiges Teil"])
+@pytest.mark.parametrize(
+    "fall", ["geteilt", "fremder Satz", "falsche Station", "unzulässiges Teil"]
+)
 def test_kein_verbrauch_ohne_zulaessige_box_mit_eigenem_satz(sim, fall):
     starte(sim)
     kennung = "A001-RASS1"
@@ -142,13 +147,18 @@ def test_stationsfolge_verbrauch_und_rueckgabe_beim_letzten_teil(sim):
     sim.env.run(until=prozess)
     assert sim.werkstuecke["W001"].abgeschlossene_stationen == 3
     assert [(z.ressource, z.zeit_s) for z in zeilen(sim, E.MONTAGE_BEGINN)] == [
-        ("RASS1", 10), ("RASS2", 174), ("RASS3", 323)
+        ("RASS1", 10),
+        ("RASS2", 174),
+        ("RASS3", 323),
     ]
     assert [z.zeit_s for z in zeilen(sim, E.MONTAGE_ENDE)] == [146, 295, 386]
     verbrauch = zeilen(sim, E.KOMPONENTE_VERBRAUCHT)
     assert [(z.zeit_s, z.pno, z.menge, z.anforderung_id) for z in verbrauch] == [
-        (10, 800, 1, "A001-RASS1"), (49, 814, 1, "A001-RASS1"),
-        (174, 813, 1, "A001-RASS2"), (214, 811, 1, "A001-RASS2"), (323, 831, 1, "A001-RASS3"),
+        (10, 800, 1, "A001-RASS1"),
+        (49, 814, 1, "A001-RASS1"),
+        (174, 813, 1, "A001-RASS2"),
+        (214, 811, 1, "A001-RASS2"),
+        (323, 831, 1, "A001-RASS3"),
     ]
     sim.env.run()
     assert [z.zeit_s for z in zeilen(sim, E.LEERBOX_RUECK_BEGINN)] == [49, 214, 323]
@@ -159,16 +169,19 @@ def test_stationsfolge_verbrauch_und_rueckgabe_beim_letzten_teil(sim):
 def test_belegte_station_waehlt_nur_wartende_mit_material_nach_prioritaet(sim):
     for nr, freigabe, planbeginn in [(1, 2, 10), (3, 3, 50), (4, 4, 40), (2, 5, 40)]:
         starte(sim, nr, freigabe, planbeginn)
-    box = bereitstellen(sim, "RASS1", [
-        (p, f"A{nr:03d}-RASS1") for nr in (1, 2, 3, 4) for p in (800, 814)
-    ])
+    box = bereitstellen(
+        sim, "RASS1", [(p, f"A{nr:03d}-RASS1") for nr in (1, 2, 3, 4) for p in (800, 814)]
+    )
     sim.env.run(until=51)
     assert len(sim.montagestationen["RASS1"].queue) == 3
     assert box.zustand == BoxZustand.AN_STATION and len(box.plaetze) == 6
     assert not zeilen(sim, E.LEERBOX_RUECK_BEGINN)
     sim.env.run(until=500)
     assert [(z.zeit_s, z.werkstueck_id) for z in zeilen(sim, E.MONTAGE_BEGINN)] == [
-        (10, "W001"), (146, "W002"), (282, "W004"), (418, "W003"),
+        (10, "W001"),
+        (146, "W002"),
+        (282, "W004"),
+        (418, "W003"),
     ]
     assert len(zeilen(sim, E.KOMPONENTE_VERBRAUCHT)) == 8
     assert [z.zeit_s for z in zeilen(sim, E.LEERBOX_RUECK_BEGINN)] == [457]
