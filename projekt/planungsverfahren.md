@@ -78,7 +78,13 @@ Was das MES tut, wenn mehr als 8 Positionen offen sind, ist aus einem Ablauf mit
 | Zielkonflikt | hohe Boxauslastung und wenige Transporte gegen Bündelungswarten bei schwachem Bedarf |
 | Rückkopplung | Bündelungswartezeit, Boxauslastung, verpasste Bearbeitungsmöglichkeiten |
 
-**Restbedarfsregel (festzulegen, Pflicht):** Unterhalb der Schwelle muss Restbedarf trotzdem bearbeitet werden. Vorschlag zur Entscheidung durch AP4: Eine unvollständig gefüllte Charge wird versendet, wenn für die Station kein weiterer Bedarf mehr eingehen kann (Bedarfsende des Szenarios) oder wenn der älteste Satz eine Höchstwartezeit überschreitet. Die zweite Bedingung macht V2 zu einer Mischform mit V3; die Abgrenzung ist dann die Größe der Frist (bei V2 nur als Sicherheitsnetz). Die gewählte Regel wird hier mit Begründung eingetragen.
+**Restbedarfsregel (festgelegt):** Unterhalb der Schwelle wird eine Box trotzdem versendet, sobald ihr ältester Satz `hoechstwartezeit_s` lang offen ist. V2 meldet diesen Zeitpunkt über `naechste_wartefrist` an, damit die Simulation die Station dann erneut plant. So bleibt kein Restbedarf dauerhaft liegen.
+
+- Die Regel braucht nur die Eingangszeit der Sätze, die jeder Planungszustand enthält.
+- Die Bedingung „Bedarfsende des Szenarios“ ist bewusst nicht umgesetzt. Sie bräuchte einen neuen `zusatz`-Schlüssel und damit eine Änderung der Schnittstelle S2 mit AP3. Die Höchstwartezeit deckt das Bedarfsende mit ab, weil auch der letzte Restbedarf spätestens nach dieser Frist versendet wird.
+- Abgrenzung zu V3: Bei V2 bestimmt die Füllschwelle die Charge, die Frist ist nur ein Sicherheitsnetz. Sie ist deshalb deutlich länger als bei V3 (Entwurf in allen Szenarien: 600 s gegenüber 300 s bei V3).
+
+Umgesetzt in `V2Fuellschwelle` (#35); der Parameter steht seit #43 in allen Szenarien.
 
 ### V3 Wartezeit oder Dringlichkeit
 
@@ -91,7 +97,17 @@ Was das MES tut, wenn mehr als 8 Positionen offen sind, ist aus einem Ablauf mit
 | Zielkonflikt | begrenzte Versorgungszeit gegen schwankende Boxauslastung |
 | Rückkopplung | Zeit bis zur Materialbereitstellung, materialbedingte Montageverzögerung |
 
-Die Dringlichkeitsgrenze muss aus dem Produktionsbedarf abgeleitet sein, zum Beispiel aus der erwarteten nächsten Werkstückankunft an der Station abzüglich Kommissionier- und Transportzeit. Frei gesetzte Dringlichkeitspunkte sind nicht zulässig. Welche Vorschau auf Werkstückankünfte dem Verfahren zur Verfügung steht, vereinbaren AP3 und AP4 über das Feld `zusatz` des Planungszustands.
+Die Dringlichkeitsgrenze ist aus dem Produktionsbedarf abgeleitet: Ein Satz ist fällig bei `bedarfszeitpunkt_s - vorlauf_s`. Frei gesetzte Dringlichkeitspunkte sind nicht zulässig.
+
+**Bedarfszeitpunkt (festgelegt, mit AP3 abgestimmt über `simulationskern.md`, Punkt 9):** `Anforderung.bedarfszeitpunkt_s` ist die geplante Ankunft des Werkstücks an der Station, wenn es nirgends warten müsste: Freigabe + Auslagern + Zufahrt + Belegung der Vorgängerstationen + Bandsegmente (`simulationskern.md`, Abschnitt 5). Er ist ein fester Plantermin und ändert sich nicht, wenn das Werkstück unterwegs warten muss. Damit lassen sich Verletzungen fester Plantermine getrennt ausweisen. Eine laufend aktualisierte Ankunftsprognose braucht V3 nicht, ein neuer `zusatz`-Schlüssel ist dafür nicht nötig (#11).
+
+**Vorlauf:** `vorlauf_s` deckt Kommissionierung und Hintransport eines Satzes ab und wird aus `config/anlage.yaml` abgeleitet:
+
+`vorlauf_s = kommissionierplatz.vorlauf_s + Teile × pickzeit_je_teil_s + (quellboxen_je_auftrag − 1) × quellboxwechsel_s + fahrzeuge.fahrauftrag_s`
+
+Für einen Satz mit zwei Teilen ergibt das 264 + 2 × 23 + 1 × 62 + 96 = 468 s. Wartezeiten auf Kommissionierplatz, Box oder Fahrzeug sind nicht enthalten. Ob ein Zuschlag nötig ist, zeigt die Kalibrierung (#14).
+
+**Parameter:** `max_wartezeit_s` (> 0), `vorlauf_s` (≥ 0) oder beide; sind beide gesetzt, gilt die zuerst erreichte Grenze. Die Szenarien setzen derzeit nur `max_wartezeit_s: 300`.
 
 ### V4 Eigene Verbesserung (Platzhalter)
 
@@ -112,8 +128,8 @@ Verpflichtend laut gemeinsamer Anforderung: Für einen kleinen Fall werden alle 
 | Verfahren | Parameter | Wertebereich | Festlegung |
 |---|---|---|---|
 | V2 | `fuellschwelle_positionen` | 2 bis 8, je Station an der Satzgröße auszurichten | auf dem Szenario `kalibrierung` |
-| V2 | Höchstwartezeit der Restbedarfsregel | offen | auf dem Szenario `kalibrierung` |
-| V3 | `max_wartezeit_s` oder Dringlichkeitsregel | offen | auf dem Szenario `kalibrierung` |
+| V2 | `hoechstwartezeit_s` (Restbedarfsregel) | > 0 s, deutlich über der Frist von V3; Entwurf 600 s | auf dem Szenario `kalibrierung` |
+| V3 | `max_wartezeit_s`, `vorlauf_s` oder beide | `max_wartezeit_s` > 0 s, Entwurf 300 s; `vorlauf_s` ≥ 0 s, Richtwert 468 s je Satz mit zwei Teilen | auf dem Szenario `kalibrierung` |
 | V4 | je nach Kandidat | offen | auf dem Szenario `kalibrierung` |
 
 Parameterwahl und abschließende Prüfung erfolgen auf getrennten Szenarien.
