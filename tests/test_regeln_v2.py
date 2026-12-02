@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import pytest
 
+from matsim.experimente.szenario import lade_alle
 from matsim.kennzahlen.pruefung import pruefe_charge
 from matsim.modell.typen import Anforderung, Charge, Materialsatz
 from matsim.regeln.basis import Anlass, Chargenentscheidung, Planungsanlass, Planungszustand
@@ -26,6 +27,11 @@ SATZ = {
 VOLLER_BESTAND = {800: 20, 814: 20, 811: 20, 812: 20, 813: 20, 831: 20}
 BEDARF = Anlass(Planungsanlass.BEDARFSEINGANG, 1000.0, "A1")
 FRIST = 600.0
+SZENARIEN_MIT_V2 = {
+    name: szenario.get("verfahren_parameter", {}).get("V2", {})
+    for name, szenario in lade_alle().items()
+    if "V2" in szenario["verfahren"]
+}
 
 
 def anforderung(
@@ -248,3 +254,17 @@ def test_v2_ist_ueber_kurzname_mit_parametern_erzeugbar():
     assert ids(verfahren.entscheide(zustand(rass1(4)), BEDARF)) == [
         ("R1-0", "R1-1", "R1-2", "R1-3")
     ]
+
+
+@pytest.mark.parametrize("name", sorted(SZENARIEN_MIT_V2))
+def test_szenarien_liefern_alle_pflichtparameter_von_v2(name):
+    """Jedes Szenario mit V2 muss Füllschwelle und Höchstwartezeit setzen.
+
+    Ohne ``hoechstwartezeit_s`` lässt sich V2 zwar erzeugen, bricht aber beim ersten
+    Planungsaufruf mit offenen Sätzen ab (Restbedarfsregel).
+    """
+    parameter = SZENARIEN_MIT_V2[name]
+    verfahren = erzeuge("V2", **parameter)
+    offene = rass1(1)
+    verfahren.entscheide(zustand(offene), BEDARF)
+    assert verfahren.naechste_wartefrist(zustand(offene)) is not None
