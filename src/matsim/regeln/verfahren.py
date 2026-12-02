@@ -88,7 +88,7 @@ class V0Referenz(Planungsverfahren):
        (Gleichstand: kleinere Identität), solange Boxpositionen und freier Bestand den jeweils
        vollständigen Satz decken. Ein Satz ohne ausreichenden Bestand wird übersprungen.
     4. Passen nicht alle Sätze in die Box, bleibt der Rest offen und wird in der nächsten Runde
-       des Zyklus versorgt (Annahme A-09; der beobachtete Ablauf zeigt keine Aufträge mit mehr
+       des Zyklus versorgt (Annahme A-17; der beobachtete Ablauf zeigt keine Aufträge mit mehr
        als 8 Positionen, B-15).
     5. Je Aufruf entsteht höchstens eine Charge, mit sofortigem Versand.
 
