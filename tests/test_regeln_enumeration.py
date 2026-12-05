@@ -172,6 +172,47 @@ def test_fall_1_ergebnis():
     assert v1.transporte == 5 and v1.mittlere_bereitstellung_s > beste
 
 
+def test_platzmodell_aendert_die_plaene_von_v1_bis_v3_nicht():
+    z = fall_1()
+    for name, parameter in [
+        ("V1", {}),
+        ("V2", {"fuellschwelle_positionen": 8, "hoechstwartezeit_s": 600}),
+        ("V3", {"max_wartezeit_s": 300}),
+    ]:
+        ohne = plan_des_verfahrens(erzeuge(name, **parameter), z)
+        mit = plan_des_verfahrens(erzeuge(name, **parameter), z, zeiten=ZEITEN)
+        assert mit == ohne, name
+
+
+def test_v4_bindet_bei_freigabe_des_platzes():
+    """V4 versendet die dringendste Station sofort und die zweite bei Freigabe des Platzes.
+
+    RASS1 (Bedarf ab 480 s) ist dringender als RASS3 (ab 510 s). Die RASS1-Box belegt den Platz
+    264 + 6 x 23 + 1 x 62 = 464 s.
+    """
+    z = fall_1()
+    plan = plan_des_verfahrens(erzeuge("V4", hoechstwartezeit_s=1800), z, zeiten=ZEITEN)
+    assert [(c.anforderung_ids, c.versand_fruehestens_s) for c in plan] == [
+        (("A1", "A2", "A3"), 0.0),
+        (("B1", "B2"), 464.0),
+    ]
+
+
+def test_v4_erreicht_im_fall_1_das_optimum():
+    z = fall_1()
+    beste = min(bewerte(a, z, ZEITEN).mittlere_bereitstellung_s for a in alternativen(z))
+    plan = plan_des_verfahrens(erzeuge("V4", hoechstwartezeit_s=1800), z, zeiten=ZEITEN)
+    v4 = bewerte(plan, z, ZEITEN)
+    assert v4.transporte == 2 and v4.mittlere_bereitstellung_s == pytest.approx(beste)
+
+
+def test_platzmodell_verlangt_einen_freien_platz_zu_beginn():
+    z = fall_1()
+    belegt = Planungszustand(**{**z.__dict__, "freie_kommissionierplaetze": 0})
+    with pytest.raises(ValueError, match="Kommissionierplatz"):
+        plan_des_verfahrens(erzeuge("V1"), belegt, zeiten=ZEITEN)
+
+
 def test_pareto_front():
     def b(transporte: int, zeit: float) -> Bewertung:
         return Bewertung(transporte, zeit, zeit, {})

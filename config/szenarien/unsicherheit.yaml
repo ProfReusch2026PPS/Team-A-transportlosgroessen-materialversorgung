@@ -24,3 +24,4 @@ verfahren: [V0, V1, V2, V3, V4]
 verfahren_parameter:
   V2: {fuellschwelle_positionen: 8, hoechstwartezeit_s: 600}
   V3: {max_wartezeit_s: 300}
+  V4: {hoechstwartezeit_s: 1800}

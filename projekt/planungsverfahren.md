@@ -1,6 +1,6 @@
 # Planungsverfahren
 
-Verantwortlich: AP2 (Steckbriefe, Einordnung), AP4 (Umsetzung). Stand: Entwurf. Parameterwerte sind noch nicht festgelegt.
+Verantwortlich: AP2 (Steckbriefe, Einordnung), AP4 (Umsetzung). Stand: V0 bis V4 umgesetzt, Auswahl von V4 durch das Team offen (#12). Parameterwerte sind Entwürfe bis zur Kalibrierung (#14).
 
 ## 1. Einordnung
 
@@ -109,19 +109,74 @@ Für einen Satz mit zwei Teilen ergibt das 264 + 2 × 23 + 1 × 62 + 96 = 468 s.
 
 **Parameter:** `max_wartezeit_s` (> 0), `vorlauf_s` (≥ 0) oder beide; sind beide gesetzt, gilt die zuerst erreichte Grenze. Die Szenarien setzen derzeit nur `max_wartezeit_s: 300`.
 
-### V4 Eigene Verbesserung (Platzhalter)
+### V4 Engpassabhängige Bündelung (Kandidat K3, Vorschlag AP4)
 
-Drei Kandidaten. Die Auswahl trifft das Team; danach wird der Steckbrief ausgefüllt.
+Drei Kandidaten standen zur Wahl. AP4 hat K3 umgesetzt und schlägt ihn dem Team vor; die Teamentscheidung (Issue #12) steht noch aus.
 
 | Kandidat | Idee | Begründung | Risiko |
 |---|---|---|---|
-| K1 Bedarfsgekoppelte Füllschwelle (in V2) | Die Schwelle ist nicht fest, sondern richtet sich nach den Werkstücken, die bis zur nächsten möglichen Lieferung an der Station erwartet werden | Eine feste Schwelle wartet bei schwachem Bedarf zu lange und versendet bei starkem Bedarf zu früh. Die Kopplung an den Bedarf folgt dem Gedanken, dass der Versorgungstakt zur Verbrauchsrate passen muss (Kapitel 11, Abschnitt „Materialbereitstellung“) | braucht eine belastbare Vorschau auf Werkstückankünfte |
-| K2 Rückwärtsterminierte Dringlichkeit mit Auffüllen (in V3) | Versandzeitpunkt = spätester Zeitpunkt, zu dem der dringendste Satz noch rechtzeitig vor seinem Werkstück ankommt; bis dahin wird die Box mit weiteren Sätzen derselben Station aufgefüllt | nutzt die Wartezeit, die ohnehin unschädlich ist, zum Bündeln; trennt unschädliches von schädlichem Bündelungswarten | empfindlich gegen unsichere Transport- und Kommissionierzeiten; braucht einen Sicherheitszuschlag |
-| K3 Engpassabhängige Bündelung (in V2 oder V3) | Bei freier Versorgungskapazität einzeln oder klein liefern, bei knappen Boxen, belegtem Kommissionierplatz oder belegten Fahrzeugen stärker bündeln | Bündeln lohnt sich dort, wo Transport- und Boxkapazität der Engpass ist; ohne Engpass verzögert es nur (Zielkonflikt Nr. 15 und 16) | Umschaltregel braucht Schwellen, die auf dem Kalibrierungsszenario gewählt werden müssen |
+| K1 Bedarfsgekoppelte Füllschwelle (in V2) | Die Schwelle ist nicht fest, sondern richtet sich nach den Werkstücken, die bis zur nächsten möglichen Lieferung an der Station erwartet werden | Eine feste Schwelle wartet bei schwachem Bedarf zu lange und versendet bei starkem Bedarf zu früh. Die Kopplung an den Bedarf folgt dem Gedanken, dass der Versorgungstakt zur Verbrauchsrate passen muss (Kapitel 11, Abschnitt „Materialbereitstellung“) | braucht eine belastbare, laufend aktualisierte Vorschau auf Werkstückankünfte, also einen neuen `zusatz`-Schlüssel (Änderung an S2, #11) |
+| K2 Rückwärtsterminierte Dringlichkeit mit Auffüllen (in V3) | Versandzeitpunkt = spätester Zeitpunkt, zu dem der dringendste Satz noch rechtzeitig vor seinem Werkstück ankommt; bis dahin wird die Box mit weiteren Sätzen derselben Station aufgefüllt | nutzt die Wartezeit, die ohnehin unschädlich ist, zum Bündeln; trennt unschädliches von schädlichem Bündelungswarten | empfindlich gegen unsichere Transport- und Kommissionierzeiten; braucht einen Sicherheitszuschlag und den späteren Versand (`simulationskern.md`, Abschnitt 12, Punkt 13) |
+| **K3 Engpassabhängige Bündelung (in V3), umgesetzt** | Bei freier Versorgungskapazität einzeln oder klein liefern, bei belegtem Engpass stärker bündeln | Bündeln lohnt sich dort, wo Transport- und Boxkapazität der Engpass ist; ohne Engpass verzögert es nur (Zielkonflikt Nr. 15 und 16) | Umschaltregel braucht einen Engpass, der sich im Planungszustand erkennen lässt |
+
+**Warum K3:**
+
+- **Der Engpass ist bekannt und im Planungszustand sichtbar.** Der Kommissionierplatz bearbeitet eine Charge zur Zeit (A-04), jede Charge belegt ihn zusätzlich zu den Picks mit 264 s Vorlauf (A-11). Im AP3-Prototyp ist er im Basisfall etwa vierfach überlastet (`simulationskern.md`, Abschnitt 12, Punkt 10). `freie_kommissionierplaetze` steht schon im Planungszustand; K3 braucht keine Änderung an S2.
+- **Die Enumeration zeigt den Hebel.** Warten ist unschädlich, solange der Platz ohnehin belegt ist (Abschnitt 4, Befund 3). V2 und V3 erreichen die optimale Aufteilung, aber erst zur Frist.
+- **K1 und K2 tragen mehr Risiko.** K1 hängt an einer aktualisierten Ankunftsprognose (#11), K2 an unsicheren Zeitansätzen und einem Sicherheitszuschlag.
+
+| Feld | Inhalt |
+|---|---|
+| Aufgabe | bündeln, solange der Engpass belegt ist, und bei freiem Engpass sofort versorgen |
+| Eingaben | offene Sätze mit Eingangszeit und Bedarfszeitpunkt, freier Bestand, freie Box, freie Kommissionierplätze |
+| Ergebnis | bei freiem Platz eine Charge mit allen offenen Sätzen der dringendsten Station, soweit sie in eine Box passen; sonst Warten |
+| Verfahren | V3 mit zustandsabhängiger Zeitschranke: null bei freiem Platz, bis zur Freigabe bei belegtem Platz, höchstens `hoechstwartezeit_s` |
+| Zielkonflikt | kurze Zeit bis zur Materialbereitstellung und wenige Kommissionieraufträge bei Last gegen mehr Transporte bei schwacher Last |
+| Rückkopplung | Belegung des Kommissionierplatzes, Zeit bis zur Materialbereitstellung, Transportzahl |
+
+Umgesetzte Regel (`V4EngpassBuendelung` in `src/matsim/regeln/verfahren.py`), je Planungsaufruf:
+
+1. Ohne freie Box wird gewartet.
+2. Stationen und Sätze werden nach Dringlichkeit geordnet: erst Sätze, die die Höchstwartezeit erreicht haben, dann frühester Bedarfszeitpunkt, dann Eingang, dann Identität.
+3. Je Station wird eine Box in dieser Folge gefüllt, solange Boxpositionen und freier Bestand den vollständigen Satz decken.
+4. Gebunden wird, wenn ein Kommissionierplatz frei ist (je freiem Platz höchstens eine Charge, für die dringendste Station) oder ein Satz der Box seit `hoechstwartezeit_s` offen ist. Sonst wartet die Station.
+5. Versand sofort. Den Neuaufruf bei Freigabe des Platzes löst die Simulation mit dem Anlass „Kapazität frei“ aus.
+
+**Restbedarfsregel:** Die Freigabe des Platzes kommt nach jeder Kommissionierung; ein offener Satz wird also spätestens dann gebunden. Als Sicherheitsnetz meldet V4 über `naechste_wartefrist` den Zeitpunkt an, zu dem der älteste Satz `hoechstwartezeit_s` offen ist. Dann wird auch bei belegtem Platz gebunden.
+
+**Wahl der Höchstwartezeit:** Sie muss deutlich über der Belegung des Platzes durch eine Charge liegen (bis 264 + 8 × 23 + 62 = 510 s). Sonst greift die Restbedarfsregel bei Last ständig, und V4 stellt wie V1 kleine Chargen in die Warteschlange. Im Vorab-Vergleich (`notebooks/04_v4_vorabvergleich.ipynb`) war 600 s zu knapp, 1 800 s bei allen drei Lasten am besten. Entwurf in den Szenarien: 1 800 s, endgültig auf `kalibrierung` (#14).
+
+**Vorab-Vergleich im Simulationskern** (von Hand getrieben, weil die Laufsteuerung noch fehlt; 12 Produkte, feste Dauern, Bestand erhöht; keine Ergebnisse für die Abgabe): Mit `hoechstwartezeit_s = 1800` hat V4 bei 240 s, 480 s und 900 s Zwischenankunftszeit die kürzeste mittlere Bereitstellung (1 479, 1 130 und 991 s; V0: 1 816, 1 410 und 1 150 s) und die wenigsten Weiterfahrten. Weniger Transporte braucht nur V0 bei schwächerer Last.
+
+**Abgrenzung:** Gegenüber V3 wartet V4 nicht auf eine feste Frist, wenn der Platz frei ist. Gegenüber V1 bindet V4 bei belegtem Platz keine Chargen, die nur in der Warteschlange stünden. Gegenüber V0 wartet V4 nicht auf die Ablieferung der vorherigen Box und bedient Stationen nach Dringlichkeit statt reihum.
 
 ## 4. Enumeration eines kleinen Falls
 
-Verpflichtend laut gemeinsamer Anforderung: Für einen kleinen Fall werden alle zulässigen Chargenbildungen vollständig aufgezählt und mit dem Ergebnis des Verfahrens verglichen. Vorschlag: vier bis sechs Sätze an zwei Stationen, eine Entscheidungssituation. Zu dokumentieren sind die Zahl der Alternativen, die Zielgröße und der Entscheidungshorizont. Eine optimale Einzelentscheidung beweist keinen insgesamt optimalen Ablauf.
+Umgesetzt in `src/matsim/regeln/enumeration.py` (Tests: `tests/test_regeln_enumeration.py`), Auswertung in `notebooks/04_regeln_enumeration.ipynb` (#13).
+
+- **Entscheidungshorizont:** genau eine Entscheidung zum Zeitpunkt 0 s mit allen offenen Sätzen; künftige Bedarfe sind unbekannt. Wartende Verfahren werden über ihre Wartefristen und die Freigabe des Kommissionierplatzes weitergeführt, bis alle Sätze gebunden sind.
+- **Zielgrößen:** Zahl der Transporte (Boxen) sowie mittlere und größte Bereitstellungszeit der Sätze ab der Entscheidung, im Bewertungsmodell mit einem Kommissionierplatz (A-04), der Belegungsformel aus A-11 und `hintransport_s`.
+- **Alternativen:** alle Mengenpartitionen der Sätze je Station, die `pruefe_charge` bestehen, in jeder Kommissionierreihenfolge.
+
+| | Fall 1 | Fall 2 | Fall 1 ohne Vorlauf |
+|---|---|---|---|
+| Sätze | 3 × RASS1, 2 × RASS3 | 5 × RASS1, 1 × RASS3 | wie Fall 1 |
+| Aufteilungen / Alternativen | 10 / 242 | 51 / 2 610 | 10 / 242 |
+| Optimum (Transporte, Ø s) | 2, 718 | 3, 798 | Zielkonflikt: 2, 259 bis 5, 227 |
+| V1 | 5, 1 161 | 6, 1 390 | 5, 245 |
+| V2 (Schwelle 8, Frist 600 s) | 2, 1 198 | 3, 798 | 2, 766 |
+| V3 (Frist 300 s) | 2, 898 | 3, 798 | 2, 466 |
+| V4 (Höchstwartezeit 1 800 s) | 2, 718 | 3, 798 | 2, 286 |
+
+Befunde:
+
+1. Mit den gemessenen Zeiten gibt es im Kleinen keinen Zielkonflikt: Weil der Vorlauf je Kommissionierauftrag einmal anfällt, ist je Station eine Box zugleich die Lösung mit den wenigsten Transporten und der kürzesten Bereitstellungszeit.
+2. V2 und V3 finden in Fall 1 die optimale Aufteilung, binden sie aber erst zur Frist.
+3. Warten ist unschädlich, solange der Kommissionierplatz ohnehin belegt ist (Fall 2). Darauf baut V4.
+4. V4 erreicht in Fall 1 und Fall 2 das Optimum ohne Wartefrist.
+5. Ohne Vorlauf entsteht ein Zielkonflikt zwischen Transportzahl und Bereitstellungszeit.
+
+Eine optimale Einzelentscheidung beweist keinen insgesamt optimalen Ablauf; dafür ist der Simulationsvergleich (AP5) da. Annahmen der Enumeration: A-18 und A-19.
 
 ## 5. Parameter
 
@@ -130,6 +185,6 @@ Verpflichtend laut gemeinsamer Anforderung: Für einen kleinen Fall werden alle 
 | V2 | `fuellschwelle_positionen` | 2 bis 8, je Station an der Satzgröße auszurichten | auf dem Szenario `kalibrierung` |
 | V2 | `hoechstwartezeit_s` (Restbedarfsregel) | > 0 s, deutlich über der Frist von V3; Entwurf 600 s | auf dem Szenario `kalibrierung` |
 | V3 | `max_wartezeit_s`, `vorlauf_s` oder beide | `max_wartezeit_s` > 0 s, Entwurf 300 s; `vorlauf_s` ≥ 0 s, Richtwert 468 s je Satz mit zwei Teilen | auf dem Szenario `kalibrierung` |
-| V4 | je nach Kandidat | offen | auf dem Szenario `kalibrierung` |
+| V4 | `hoechstwartezeit_s` (Restbedarfsregel) | deutlich über der Belegung des Platzes durch eine Charge (bis 510 s); Entwurf 1 800 s | auf dem Szenario `kalibrierung` |
 
 Parameterwahl und abschließende Prüfung erfolgen auf getrennten Szenarien.
