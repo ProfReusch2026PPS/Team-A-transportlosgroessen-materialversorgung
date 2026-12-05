@@ -1,6 +1,7 @@
 """Planungsverfahren V0 bis V4 (AP4).
 
-Stand: V0 bis V3 umgesetzt; V4 ist Gerüst.
+Stand: V0 bis V4 umgesetzt. V4 ist Kandidat K3 (engpassabhängige Bündelung), die
+Teamentscheidung zu V4 steht noch aus (Issue #12).
 Steckbriefe und Begründungen: docs/projekt/planungsverfahren.md.
 """
 
@@ -515,19 +516,162 @@ class V3WartezeitDringlichkeit(Planungsverfahren):
         return min((t for t in termine if t > zustand.zeit_s), default=None)
 
 
-class V4EigeneVerbesserung(Planungsverfahren):
-    """Eigene Verbesserung innerhalb von V2 oder V3. Kandidaten: planungsverfahren.md, Abschnitt V4.
+class V4EngpassBuendelung(Planungsverfahren):
+    """Engpassabhängige Bündelung innerhalb von V3 (Kandidat K3, planungsverfahren.md, V4).
 
-    Die Auswahl trifft das Team.
+    Gebündelt wird nur, solange der Engpass belegt ist. Engpass ist der Kommissionierplatz: Er
+    bearbeitet eine Charge zur Zeit (A-04), und jede Charge belegt ihn zusätzlich zu den Picks
+    mit dem festen Vorlauf (A-11). Eine Charge, die bei belegtem Platz gebunden wird, steht
+    ohnehin in der Warteschlange. Wird sie erst bei Freigabe des Platzes gebildet, nimmt sie
+    alle bis dahin eingegangenen Sätze der Station mit, ohne dass ein Satz später ankommt als
+    in der Warteschlange. Ist der Platz frei, verzögert Warten nur und es wird sofort versendet.
+
+    Gegenüber V3 ist die Zeitschranke damit nicht fest, sondern hängt vom Zustand des Engpasses
+    ab: null bei freiem Platz, bis zur Freigabe bei belegtem Platz, höchstens
+    ``hoechstwartezeit_s`` (Restbedarfsregel).
+
+    Regel je Planungsaufruf:
+
+    1. Ohne freie Box wird gewartet.
+    2. Die Stationen werden nach Dringlichkeit betrachtet: zuerst Stationen mit einem nach 4 b)
+       fälligen Satz, dann frühester Bedarfszeitpunkt ihrer offenen Sätze, dann ältester
+       Eingang, dann kleinere Identität. Innerhalb einer Station gilt dieselbe Folge.
+    3. Je Station wird eine Box mit den offenen Sätzen in dieser Folge gefüllt, solange
+       Boxpositionen und freier Bestand den jeweils vollständigen Satz decken. Ein Satz ohne
+       ausreichenden Bestand oder ohne Platz in der Box wird übersprungen.
+    4. Die Box wird als Charge mit sofortigem Versand gebunden, wenn
+       a) ein Kommissionierplatz frei ist; je freiem Platz entsteht höchstens eine Charge, und
+          zwar für die dringendste Station, oder
+       b) ein Satz in der Box seit mindestens ``hoechstwartezeit_s`` offen ist
+          (Restbedarfsregel; die Charge stellt sich dann am Platz an).
+       Sonst wartet die Station.
+    5. Nach einer gebundenen Box wird dieselbe Station erneut geprüft, solange Boxen frei sind
+       und 4 a) oder 4 b) gilt.
+
+    Der Neuaufruf bei Freigabe des Platzes kommt über den Anlass „Kapazität frei“, den die
+    Simulation nach jeder Kommissionierung meldet. ``naechste_wartefrist`` meldet nur die
+    Restbedarfsregel an. V4 liest ``freie_kommissionierplaetze`` aus dem Planungszustand und
+    braucht keinen ``zusatz``-Schlüssel, also keine Änderung der Schnittstelle S2.
+
+    Sätze, die für sich allein keine zulässige Charge bilden können, werden wie bei V1 nie
+    gebunden und lösen keine Wartefrist aus. Der Anlass ändert die Regel nicht.
+
+    Parameter (Pflicht, kein Ersatzwert):
+
+    * ``hoechstwartezeit_s``: Höchstwartezeit eines Satzes in Sekunden, größer 0. Sie ist ein
+      Sicherheitsnetz und soll über der üblichen Belegung des Platzes durch eine Charge liegen
+      (Vorlauf 264 s plus Picks), sonst wird V4 bei Last faktisch zu V3.
     """
 
     name = "V4"
 
+    def __init__(self, **parameter) -> None:
+        super().__init__(**parameter)
+        unbekannt = set(parameter) - {"hoechstwartezeit_s"}
+        if unbekannt:
+            raise ValueError(f"V4 kennt diese Parameter nicht: {sorted(unbekannt)}")
+        frist = parameter.get("hoechstwartezeit_s")
+        if frist is not None and (
+            isinstance(frist, bool) or not isinstance(frist, int | float) or not frist > 0
+        ):
+            raise ValueError(f"hoechstwartezeit_s muss eine Zahl > 0 sein: {frist!r}")
+        self._hoechstwartezeit_s = None if frist is None else float(frist)
+
+    def _frist(self) -> float:
+        if self._hoechstwartezeit_s is None:
+            raise ValueError(
+                "V4 braucht den Parameter hoechstwartezeit_s (Restbedarfsregel, "
+                "siehe docs/projekt/planungsverfahren.md, Abschnitt V4)"
+            )
+        return self._hoechstwartezeit_s
+
+    def _folge(self, zustand: Planungszustand) -> list[Anforderung]:
+        """Fällige Sätze zuerst, dann nach Bedarfszeitpunkt, Eingang und Identität.
+
+        Fällige Sätze stehen vorn, damit sie bei belegtem Platz in der ersten Box der Station
+        landen und die Restbedarfsregel nicht an dringenderen, aber noch nicht fälligen Sätzen
+        scheitert.
+        """
+        frist = self._frist()
+        return sorted(
+            zustand.offene_anforderungen,
+            key=lambda a: (
+                zustand.zeit_s < a.eingang_s + frist,
+                a.bedarfszeitpunkt_s,
+                a.eingang_s,
+                a.id,
+            ),
+        )
+
+    def _nach_station(self, zustand: Planungszustand) -> dict[str, list[Anforderung]]:
+        """Zulässige offene Sätze je Station, Stationen und Sätze nach ``_folge`` geordnet."""
+        je_station: dict[str, list[Anforderung]] = {}
+        for anforderung in self._folge(zustand):
+            if _satz_zulaessig(anforderung, zustand):
+                je_station.setdefault(anforderung.station, []).append(anforderung)
+        return je_station
+
+    @staticmethod
+    def _fuelle_box(
+        saetze: list[Anforderung], bestand: Mapping[int, int], positionen: int
+    ) -> list[Anforderung]:
+        """Sätze in der gegebenen Folge, solange Positionen und Bestand reichen."""
+        lokal = dict(bestand)
+        frei = positionen
+        gewaehlt: list[Anforderung] = []
+        for anforderung in saetze:
+            if anforderung.satz.positionen > frei or not _bestand_reicht(anforderung, lokal):
+                continue
+            _bestand_abziehen(anforderung, lokal)
+            frei -= anforderung.satz.positionen
+            gewaehlt.append(anforderung)
+        return gewaehlt
+
     def entscheide(self, zustand: Planungszustand, anlass: Anlass) -> list[Chargenentscheidung]:
-        raise NotImplementedError("AP4: V4 nach Teamentscheidung")
+        frist = self._frist()
+        bestand = dict(zustand.freier_bestand)
+        freie_boxen = zustand.freie_boxen
+        freie_plaetze = max(zustand.freie_kommissionierplaetze, 0)
+        chargen: list[Chargenentscheidung] = []
+        for station, saetze in self._nach_station(zustand).items():
+            while freie_boxen > 0 and saetze:
+                box = self._fuelle_box(saetze, bestand, zustand.box_positionen)
+                if not box:
+                    break
+                faellig = any(zustand.zeit_s >= a.eingang_s + frist for a in box)
+                if freie_plaetze > 0:
+                    freie_plaetze -= 1
+                elif not faellig:
+                    break
+                for anforderung in box:
+                    _bestand_abziehen(anforderung, bestand)
+                freie_boxen -= 1
+                chargen.append(
+                    Chargenentscheidung(
+                        station=station,
+                        anforderung_ids=tuple(a.id for a in box),
+                        versand_fruehestens_s=zustand.zeit_s,
+                    )
+                )
+                gebunden = {a.id for a in box}
+                saetze = [a for a in saetze if a.id not in gebunden]
+        return chargen
 
     def naechste_wartefrist(self, zustand: Planungszustand) -> float | None:
-        raise NotImplementedError("AP4: V4 nach Teamentscheidung")
+        """Frühester künftiger Zeitpunkt, zu dem ein zulässiger offener Satz die
+        Höchstwartezeit erreicht (Restbedarfsregel).
+
+        Die Freigabe des Kommissionierplatzes meldet die Simulation selbst als Anlass
+        „Kapazität frei“; dafür braucht es keine Frist. Bereits fällige Sätze liefern keine
+        Frist mehr: Werden sie trotzdem nicht gebunden, fehlt eine Box oder Bestand.
+        """
+        frist = self._frist()
+        termine = [
+            anforderung.eingang_s + frist
+            for saetze in self._nach_station(zustand).values()
+            for anforderung in saetze
+        ]
+        return min((t for t in termine if t > zustand.zeit_s), default=None)
 
 
 VERFAHREN: dict[str, type[Planungsverfahren]] = {
@@ -537,7 +681,7 @@ VERFAHREN: dict[str, type[Planungsverfahren]] = {
         V1Einzelversorgung,
         V2Fuellschwelle,
         V3WartezeitDringlichkeit,
-        V4EigeneVerbesserung,
+        V4EngpassBuendelung,
     )
 }
 

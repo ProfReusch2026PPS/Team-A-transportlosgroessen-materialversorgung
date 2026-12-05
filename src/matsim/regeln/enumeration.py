@@ -8,7 +8,8 @@ Entscheidungshorizont: genau diese eine Entscheidung. Alle offenen, versorgbaren
 gebunden; künftige Bedarfe sind unbekannt. Ohne neue Bedarfe bringt Warten nur Verzögerung,
 deshalb versenden die aufgezählten Alternativen sofort. Verfahren, die warten (V2, V3), werden
 über ihre angemeldeten Wartefristen bis zur vollständigen Bindung weitergeführt
-(``plan_des_verfahrens``).
+(``plan_des_verfahrens``). V4 entscheidet am Zustand des Kommissionierplatzes; dafür führt
+``plan_des_verfahrens`` den Platz auf Wunsch nach dem Bewertungsmodell mit.
 
 Bewertungsmodell (Modellgrenze, keine Simulation):
 
@@ -151,6 +152,17 @@ def alternativen(zustand: Planungszustand) -> Iterator[Alternative]:
             yield tuple(Chargenentscheidung(station[ids[0]], ids, zustand.zeit_s) for ids in folge)
 
 
+def _kommissionierdauer(saetze: Sequence[Anforderung], zeiten: Zeitansaetze) -> float:
+    """Belegung des Kommissionierplatzes durch eine Charge (Formel im Modulkopf)."""
+    teile = sum(a.satz.positionen for a in saetze)
+    quellboxen = len({pno for a in saetze for pno, _ in a.satz.komponenten})
+    return (
+        zeiten.vorlauf_s
+        + teile * zeiten.pickzeit_je_teil_s
+        + (quellboxen - 1) * zeiten.quellboxwechsel_s
+    )
+
+
 def bewerte(
     folge: Sequence[Chargenentscheidung], zustand: Planungszustand, zeiten: Zeitansaetze
 ) -> Bewertung:
@@ -165,14 +177,7 @@ def bewerte(
     platz_frei = zustand.zeit_s
     lieferung: dict[str, float] = {}
     for charge in folge:
-        saetze = [nach_id[i].satz for i in charge.anforderung_ids]
-        teile = sum(satz.positionen for satz in saetze)
-        quellboxen = len({pno for satz in saetze for pno, _ in satz.komponenten})
-        dauer = (
-            zeiten.vorlauf_s
-            + teile * zeiten.pickzeit_je_teil_s
-            + (quellboxen - 1) * zeiten.quellboxwechsel_s
-        )
+        dauer = _kommissionierdauer([nach_id[i] for i in charge.anforderung_ids], zeiten)
         beginn = max(platz_frei, charge.versand_fruehestens_s)
         platz_frei = beginn + dauer
         for anforderung_id in charge.anforderung_ids:
@@ -187,7 +192,10 @@ def bewerte(
 
 
 def plan_des_verfahrens(
-    verfahren: Planungsverfahren, zustand: Planungszustand, max_aufrufe: int = 100
+    verfahren: Planungsverfahren,
+    zustand: Planungszustand,
+    max_aufrufe: int = 100,
+    zeiten: Zeitansaetze | None = None,
 ) -> list[Chargenentscheidung]:
     """Führt ein Verfahren ohne neue Bedarfe weiter, bis alle versorgbaren Sätze gebunden sind.
 
@@ -195,15 +203,25 @@ def plan_des_verfahrens(
     Gebundene Sätze, ihr Bestand und ihre Boxen sind danach nicht mehr frei (keine Rückführung
     im Entscheidungshorizont). V0 braucht den Simulationszustand ``chargen_in_versorgung`` und
     ist hier nicht vorgesehen.
+
+    Mit ``zeiten`` wird zusätzlich der Kommissionierplatz nach dem Bewertungsmodell geführt
+    (ein Platz, A-04): Gebundene Chargen belegen ihn nacheinander, ``freie_kommissionierplaetze``
+    ist 0, solange er belegt ist, und seine Freigabe löst einen Aufruf mit dem Anlass
+    „Kapazität frei“ aus, wie in der Simulation. Das braucht V4, das am Zustand des Platzes
+    entscheidet. V1 bis V3 lesen den Platz nicht; ihre Pläne bleiben gleich.
     """
+    nach_id = {a.id: a for a in zustand.offene_anforderungen}
     offene = list(zustand.offene_anforderungen)
     bestand = dict(zustand.freier_bestand)
     boxen = zustand.freie_boxen
     zeit = zustand.zeit_s
     art = Planungsanlass.BEDARFSEINGANG
+    if zeiten is not None and zustand.freie_kommissionierplaetze < 1:
+        raise ValueError("Mit Platzmodell muss der Kommissionierplatz zu Beginn frei sein")
+    platz_frei_ab = zustand.zeit_s
     plan: list[Chargenentscheidung] = []
     for _ in range(max_aufrufe):
-        jetzt = _mit(zustand, zeit, offene, bestand, boxen)
+        jetzt = _mit(zustand, zeit, offene, bestand, boxen, _plaetze(zeiten, zeit, platz_frei_ab))
         chargen = verfahren.entscheide(jetzt, Anlass(art, zeit))
         plan.extend(chargen)
         gebunden = {i for charge in chargen for i in charge.anforderung_ids}
@@ -213,11 +231,30 @@ def plan_des_verfahrens(
                     bestand[pno] -= menge
         boxen -= len(chargen)
         offene = [a for a in offene if a.id not in gebunden]
-        frist = verfahren.naechste_wartefrist(_mit(zustand, zeit, offene, bestand, boxen))
-        if frist is None or not offene:
+        if zeiten is not None:
+            for charge in chargen:
+                beginn = max(platz_frei_ab, charge.versand_fruehestens_s)
+                saetze = [nach_id[i] for i in charge.anforderung_ids]
+                platz_frei_ab = beginn + _kommissionierdauer(saetze, zeiten)
+        if not offene:
             return plan
-        zeit, art = frist, Planungsanlass.WARTEFRIST_ABGELAUFEN
+        nachher = _mit(zustand, zeit, offene, bestand, boxen, _plaetze(zeiten, zeit, platz_frei_ab))
+        frist = verfahren.naechste_wartefrist(nachher)
+        freigabe = platz_frei_ab if zeiten is not None and platz_frei_ab > zeit else None
+        if freigabe is not None and (frist is None or freigabe <= frist):
+            zeit, art = freigabe, Planungsanlass.KAPAZITAET_FREI
+        elif frist is not None:
+            zeit, art = frist, Planungsanlass.WARTEFRIST_ABGELAUFEN
+        else:
+            return plan
     raise RuntimeError(f"{verfahren.name} hat nach {max_aufrufe} Aufrufen noch offene Sätze")
+
+
+def _plaetze(zeiten: Zeitansaetze | None, zeit: float, platz_frei_ab: float) -> int | None:
+    """Freie Kommissionierplätze im Platzmodell; ``None`` heißt: Wert aus dem Ausgangszustand."""
+    if zeiten is None:
+        return None
+    return 1 if zeit >= platz_frei_ab else 0
 
 
 def _mit(
@@ -226,13 +263,16 @@ def _mit(
     offene: list[Anforderung],
     bestand: Mapping[int, int],
     boxen: int,
+    freie_plaetze: int | None = None,
 ) -> Planungszustand:
     return Planungszustand(
         zeit_s=zeit,
         offene_anforderungen=tuple(offene),
         freier_bestand=dict(bestand),
         freie_boxen=boxen,
-        freie_kommissionierplaetze=zustand.freie_kommissionierplaetze,
+        freie_kommissionierplaetze=(
+            zustand.freie_kommissionierplaetze if freie_plaetze is None else freie_plaetze
+        ),
         freie_fahrzeuge=zustand.freie_fahrzeuge,
         freie_uebergabeplaetze=zustand.freie_uebergabeplaetze,
         box_positionen=zustand.box_positionen,

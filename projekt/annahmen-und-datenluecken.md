@@ -39,6 +39,8 @@ Verantwortlich: AP2 (Katalog), Inhalte von allen Paketen. Jede Annahme wird hier
 | A-15 | Nur ein Werkstück mit vollständigem Satz wartet bei belegter Station. Unter den Wartenden entscheidet geplanter Stationsbeginn, dann Auftrag und Position. Im Modell dient der planmäßige Bedarfszeitpunkt der Station als geplanter Beginn. | MES-Abfrage `GetOpForRsc` sortiert nach `PlannedStart, ONo, OPos` ([Datenmodell](datenmodell-mes.md), Abschnitt 5); die tatsächliche Warteschlangenregel ist nicht bestätigt. | Reihenfolge bei Stationskonkurrenz; kein Warten bei Materialmangel | Referenzpaket (#18), AP2 |
 | A-16 | Das Werkstück wird zum Freigabezeitpunkt des vorgegebenen Produktauftrags ausgelagert. Zwischen RASS1, RASS2 und RASS3 durchfährt es die Segmente der inneren Schleife ohne weitere Bearbeitung. | Abgrenzung auf die drei Montagestationen und Topologie B-02; siehe [Bauplan](simulationskern.md), Abschnitte 5 und 8. Für die Zufahrt vom Lager zur ersten Station fehlt ein Wert; sie wird separat vorgegeben, nicht aus der Umlaufzeit geschätzt. | Ankunftszeitpunkte; identische Regel für alle Verfahren | AP1 für Zufahrt (#20), AP5 für Freigabeverlauf, Referenzpaket (#18) |
 | A-17 | V0 bedient die Stationen zyklisch in der Folge RASS1, RASS2, RASS3 und beginnt danach wieder bei RASS1. Passen die offenen Sätze einer Station nicht in eine Box (mehr als 8 Positionen), wird die Box in Eingangsfolge gefüllt und der Rest in der nächsten Runde versorgt | Beobachtet ist nur ein Durchlauf mit je drei Sätzen (B-08); historische Kommissionieraufträge haben höchstens 8 Positionen (B-15). Die Reihum-Regel verhindert, dass eine Station mit hohem Bedarf die anderen dauerhaft verdrängt | bestimmt V0 in Bedarfsspitze und Stressfällen; für die Validierung am 09.11.2026 ohne Wirkung | Dozent oder Referenzpaket (L-01) |
+| A-18 | In der Enumeration braucht eine Charge so viele Quellboxen, wie sie verschiedene Teilenummern enthält | Vereinfachung des Bewertungsmodells, nicht an den Daten geprüft; damit lässt sich jede Alternative von Hand nachrechnen (Quellboxwechsel nach A-11). Der Simulationskern rechnet dagegen mit `quellboxen_je_auftrag` = 2 (min(Quellboxen, Teile) − 1 Wechsel) | nur Bewertungsmodell der Enumeration (`notebooks/04_regeln_enumeration.ipynb`); bei RASS3-Chargen mit einer Teilenummer 62 s weniger als in der Simulation | AP4 mit AP3 |
+| A-19 | In Fall 2 der Enumeration ist der Bestand an 800 und 814 je 6 | Der Anfangsbestand von 4 reicht nicht für fünf RASS1-Sätze (L-11); Fall 2 soll zeigen, wie die Boxkapazität eine Teilung erzwingt | nur Enumeration, Fall 2 | AP4 |
 
 ## 3. Abweichungen zwischen Projektauftrag und Repo
 
@@ -62,7 +64,7 @@ Regel: Wenn eine Angabe aus dem Projektauftrag nicht zu den Dateien passt, gilt 
 ## 4. Offene Entscheidungen des Teams
 
 1. Referenzpaket beim Dozenten anfordern (L-01). Ohne es bleiben die Referenzregeln offen.
-2. Eigene Verbesserung V4 aus den drei Kandidaten in [planungsverfahren.md](planungsverfahren.md) wählen.
+2. Eigene Verbesserung V4 aus den drei Kandidaten in [planungsverfahren.md](planungsverfahren.md) wählen. AP4 hat K3 (engpassabhängige Bündelung) umgesetzt und schlägt ihn vor; das Team bestätigt oder wählt K1 oder K2 (#12).
 3. Zweiter Stressfall: knappe Boxen, knappe Übergabeplätze oder beide.
 4. Sensitivitätsanalyse: unsichere Zeitansätze oder die Bereinigungsentscheidung zum Anfangsbestand (A-02).
 5. Lizenz des Projektcodes und Übernahme von `LICENSE.md`, `NOTICE.md`, `CITATION.cff` für die Lehrunterlagen in `docs/`.
