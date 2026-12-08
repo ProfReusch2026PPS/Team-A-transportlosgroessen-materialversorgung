@@ -64,7 +64,7 @@ Regel: Wenn eine Angabe aus dem Projektauftrag nicht zu den Dateien passt, gilt 
 ## 4. Offene Entscheidungen des Teams
 
 1. Referenzpaket beim Dozenten anfordern (L-01). Ohne es bleiben die Referenzregeln offen.
-2. Eigene Verbesserung V4 aus den drei Kandidaten in [planungsverfahren.md](planungsverfahren.md) wählen. AP4 hat K3 (engpassabhängige Bündelung) umgesetzt und schlägt ihn vor; das Team bestätigt oder wählt K1 oder K2 (#12).
+2. Eigene Verbesserung V4: entschieden. Das Team hat am 07.12.2026 K3 (engpassabhängige Bündelung) aus [planungsverfahren.md](planungsverfahren.md) bestätigt (#12).
 3. Zweiter Stressfall: knappe Boxen, knappe Übergabeplätze oder beide.
 4. Sensitivitätsanalyse: unsichere Zeitansätze oder die Bereinigungsentscheidung zum Anfangsbestand (A-02).
 5. Lizenz des Projektcodes und Übernahme von `LICENSE.md`, `NOTICE.md`, `CITATION.cff` für die Lehrunterlagen in `docs/`.

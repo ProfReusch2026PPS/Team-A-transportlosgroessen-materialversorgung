@@ -109,9 +109,9 @@ Für einen Satz mit zwei Teilen ergibt das 264 + 2 × 23 + 1 × 62 + 96 = 468 s.
 
 **Parameter:** `max_wartezeit_s` (> 0), `vorlauf_s` (≥ 0) oder beide; sind beide gesetzt, gilt die zuerst erreichte Grenze. Die Szenarien setzen derzeit nur `max_wartezeit_s: 300`.
 
-### V4 Engpassabhängige Bündelung (Kandidat K3, Vorschlag AP4)
+### V4 Engpassabhängige Bündelung (Kandidat K3, vom Team bestätigt)
 
-Drei Kandidaten standen zur Wahl. AP4 hat K3 umgesetzt und schlägt ihn dem Team vor; die Teamentscheidung (Issue #12) steht noch aus.
+Drei Kandidaten standen zur Wahl. AP4 hat K3 umgesetzt; das Team hat K3 am 07.12.2026 als V4 bestätigt (Issue #12).
 
 | Kandidat | Idee | Begründung | Risiko |
 |---|---|---|---|

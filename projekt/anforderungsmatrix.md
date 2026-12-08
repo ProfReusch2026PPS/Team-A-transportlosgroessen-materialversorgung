@@ -27,7 +27,7 @@ Status: **erfüllt** = Abnahmekriterium des Pakets erreicht; **Schnittstelle** =
 | R-12 | Komponentenstückzahlen, freie Bestände, Reservierungen, Boxkapazitäten und zulässige Inhalte als Daten bereitstellen | AP1 | `config/anlage.yaml` mit Herkunft | erfüllt |
 | R-13 | Zeitansätze für Kommissionierung, Transport und Montage ableiten | AP1 | Befunde B-13, B-14, `matsim.daten.zeiten` | erfüllt |
 | R-14 | Vergleich: Einzelversorgung, Füllschwelle, Wartezeit oder Dringlichkeit | AP4 | V1, V2, V3 in `src/matsim/regeln/verfahren.py`; Vergleichsläufe bei AP5 | teilweise (Verfahren fertig, Vergleichsläufe offen) |
-| R-15 | Eigene Verbesserung innerhalb mindestens einer Bündelungsregel | AP4 | V4 (K3, engpassabhängige Bündelung in V3) in `verfahren.py`, `tests/test_regeln_v4.py`, Steckbrief in `planungsverfahren.md` | teilweise (umgesetzt, Teamentscheidung #12 offen) |
+| R-15 | Eigene Verbesserung innerhalb mindestens einer Bündelungsregel | AP4 | V4 (K3, engpassabhängige Bündelung in V3) in `verfahren.py`, `tests/test_regeln_v4.py`, Steckbrief in `planungsverfahren.md` | teilweise (umgesetzt, vom Team bestätigt (#12); Parameter #14 und Vergleichsläufe offen) |
 | R-16 | Restbedarf auch bei nicht erreichter Füllschwelle bearbeiten | AP4 | Restbedarfsregel je Bündelungsverfahren (V2 `hoechstwartezeit_s`, V3 `max_wartezeit_s`/`vorlauf_s`, V4 `hoechstwartezeit_s`), `naechste_wartefrist`; Tests `test_kein_restbedarf_bleibt_dauerhaft_liegen` | erfüllt |
 | R-17 | Jeder Satz bleibt seiner Anforderung zugeordnet | AP2 | Begründung in `planungsverfahren.md`; Typen `Anforderung`, `Materialsatz` | Schnittstelle |
 

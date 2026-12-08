@@ -57,7 +57,7 @@ Vier Schnittstellen sind bereits als Dateien festgelegt, damit alle parallel sta
 | Planungsschnittstelle, Ereignisprotokoll-Schema | festgelegt |
 | Prüfregeln Satzvollständigkeit und Chargenzulässigkeit | lauffähig, mit absichtlich fehlerhaften Fällen getestet |
 | Simulation (SimPy-Modell) | nur Gerüst, keine Ablauflogik |
-| Planungsverfahren V0 bis V4 | nur Gerüst, keine Logik |
+| Planungsverfahren V0 bis V4 | umgesetzt und mit Unit-Tests geprüft; Parameter und Vergleichsläufe offen |
 | Referenzregeln | nur Signaturen; das Referenzpaket des Dozenten fehlt im Repo |
 | Kennzahlen, Wartezeit-Zerlegung, Mengenbilanz- und Kapazitätsprüfung | nur Gerüst |
 | Szenario-Runner, Ergebnisse, Diagramme | nur Gerüst |
@@ -173,11 +173,11 @@ Das Modell ist in fünf Schichten getrennt: Datenschicht (kennt als einzige die 
 
 | Verfahren | Regel | Stand |
 |---|---|---|
-| V0 Referenz | beobachtetes MES-Verhalten: je Station alle offenen Sätze in einer Box, Stationen nacheinander | Gerüst |
-| V1 Einzelversorgung | jeder vollständige Satz frühestmöglich in eigener Box | Gerüst |
-| V2 Füllschwelle | bündeln bis zu einer festgelegten Füllschwelle, mit Restbedarfsregel | Gerüst |
-| V3 Wartezeit oder Dringlichkeit | bündeln bis zu einer maximalen Wartezeit oder einer aus dem Produktionsbedarf abgeleiteten Dringlichkeitsgrenze | Gerüst |
-| V4 Eigene Verbesserung | innerhalb von V2 oder V3; drei Kandidaten liegen vor, das Team entscheidet | offen |
+| V0 Referenz | beobachtetes MES-Verhalten: je Station alle offenen Sätze in einer Box, Stationen nacheinander | umgesetzt |
+| V1 Einzelversorgung | jeder vollständige Satz frühestmöglich in eigener Box | umgesetzt |
+| V2 Füllschwelle | bündeln bis zu einer festgelegten Füllschwelle, mit Restbedarfsregel | umgesetzt |
+| V3 Wartezeit oder Dringlichkeit | bündeln bis zu einer maximalen Wartezeit oder einer aus dem Produktionsbedarf abgeleiteten Dringlichkeitsgrenze | umgesetzt |
+| V4 Eigene Verbesserung | engpassabhängige Bündelung (Kandidat K3) innerhalb von V3: bündeln nur, solange der Kommissionierplatz belegt ist; vom Team am 07.12.2026 bestätigt | umgesetzt |
 
 Steckbriefe: [docs/projekt/planungsverfahren.md](docs/projekt/planungsverfahren.md).
 
