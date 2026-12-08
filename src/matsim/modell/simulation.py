@@ -1,7 +1,9 @@
 """SimPy-Modell der Materialversorgung (AP3).
 
-Grundgerüst, Versorgungskette sowie Werkstückumlauf und Montage sind umgesetzt.
-Planung (Schritt 6), Bedarfseingang und Laufsteuerung (Schritt 8) sind noch offen.
+Grundgerüst, Versorgungskette, Planung, Werkstückumlauf und Montage sind umgesetzt.
+Bedarfseingang und Laufsteuerung (Schritt 8, Durchstich) sind nach dem Bauplan
+(``projekt/simulationskern.md``, Abschnitte 5 und 11) ergänzt; Vorschlag aus AP5, Freigabe
+durch AP3 ausstehend.
 
 Die Simulation verarbeitet die Entscheidungen eines Planungsverfahrens mit begrenzten
 Ressourcen. Sie übernimmt keine geplanten Fertigstellungen als Ergebnis und ruft das
@@ -61,6 +63,16 @@ BEDARF = 5  # ein Produktauftrag kommt an
 FRIST = 6  # eine Wartefrist des Verfahrens läuft ab
 PLANUNG = 9  # der Planungsaufruf, nach allen fachlichen Ereignissen
 ABGLEICH = 10  # Warteursachen ins Protokoll, nach allem anderen (Bauplan, Abschnitt 10)
+ENDE = 11  # Laufende (Endkriterium oder maximale Laufzeit), nach dem Abgleich
+
+#: Zufahrt vom Auslagern bis zur ersten Station (A-20). Bis zur Laborbeobachtung (#20) 0 s.
+ZUFAHRT_S = 0.0
+#: Letzter Zustand einer nicht montierten Anforderung am Laufende (Bauplan, Abschnitt 11).
+RESTZUSTAND = {
+    BoxZustand.IN_KOMMISSIONIERUNG: "in_kommissionierung",
+    BoxZustand.UNTERWEGS: "unterwegs",
+    BoxZustand.AN_STATION: "an_station",
+}
 
 #: Name des Kommissionierplatzes im Protokoll (es gibt nur einen).
 KOMMISSIONIERPLATZ = "kommissionierplatz"
@@ -192,6 +204,13 @@ class Simulation:
         #: Historie; alle noch nicht verarbeiteten Meldungen bilden den nächsten Sammelaufruf.
         self.anlaesse: list[Anlass] = []
         self.werkstuecke: dict[str, Werkstueck] = {}
+        # --- Laufsteuerung (Schritt 8) ---------------------------------------------------------
+        self._box_je_charge: dict[str, Box] = {}
+        self._montiert: set[str] = set()
+        self._in_montage: set[str] = set()
+        self._erwartete_anforderungen: int | None = None  # setzt bedarfseingang()
+        self._ende: Event | None = None
+        self._gelaufen = False
 
     def _regal(self, dinge: Iterable[Any]) -> simpy.Store:
         """Ein ``simpy.Store`` mit benannten Einheiten; ``get()`` liefert die vorderste."""
@@ -284,7 +303,11 @@ class Simulation:
                 raise SimulationsFehler(f"{anforderung.id}: unpassender Materialsatz")
             self.anforderungen[anforderung.id] = self.offene[anforderung.id] = anforderung
             ids = {"anforderung_id": anforderung.id, "ressource": anforderung.station}
-            self.protokolliere(Ereignistyp.BEDARF_EINGANG, **ids)
+            self.protokolliere(
+                Ereignistyp.BEDARF_EINGANG,
+                bemerkung=f"bedarfszeitpunkt_s={anforderung.bedarfszeitpunkt_s:g}",
+                **ids,
+            )
             self.protokolliere(Ereignistyp.SATZ_GEBILDET, **ids)
             self.melde_anlass(Planungsanlass.BEDARFSEINGANG, anforderung.id)
 
@@ -353,6 +376,7 @@ class Simulation:
         box = self.boxen.items.pop(0)
         box.zustand = BoxZustand.IN_KOMMISSIONIERUNG
         self.chargen[charge.id] = charge
+        self._box_je_charge[charge.id] = box
         self.chargen_in_versorgung += 1
         ids = {"charge_id": charge.id, "box_id": str(box.id)}
         self.protokolliere(Ereignistyp.RESERVIERT, ressource=BOX, zustand_alt=BoxZustand.FREI,
@@ -385,9 +409,60 @@ class Simulation:
 
     # --- Prozesse (Bauplan, Abschnitte 5, 7 und 8) ---------------------------------------------
 
+    def bedarfszeitpunkte(self, freigabe_s: float, zufahrt_s: float = ZUFAHRT_S) -> dict[str, float]:
+        """Geplante Ankunft des Werkstücks je Station, wenn es nirgends warten müsste.
+
+        Freigabe + Auslagern + Zufahrt + Belegung der Vorgängerstationen + Bandsegmente
+        (Bauplan, Abschnitt 5). Fester Plantermin, aus Festwerten berechnet.
+        """
+        schleife = wert(self.anlage, "werkstueckumlauf.schleife")
+        plan = freigabe_s + wert(self.anlage, "werkstueckumlauf.auslagern_s") + zufahrt_s
+        termine: dict[str, float] = {}
+        for index, station in enumerate(MONTAGEFOLGE):
+            if index:
+                vor = MONTAGEFOLGE[index - 1]
+                von = schleife.index(wert(self.anlage, f"stationen.{vor}.resource_id"))
+                nach = schleife.index(wert(self.anlage, f"stationen.{station}.resource_id"))
+                plan += wert(self.anlage, f"stationen.{vor}.belegung_je_werkstueck_s")
+                plan += (nach - von) % len(schleife) * wert(
+                    self.anlage, "werkstueckumlauf.bandsegment_s"
+                )
+            termine[station] = float(plan)
+        return termine
+
+    def anforderungen_zu(self, auftrag: Produktauftrag) -> list[Anforderung]:
+        """Die drei Anforderungen eines Produktauftrags, je Station ein Materialsatz."""
+        termine = self.bedarfszeitpunkte(auftrag.freigabe_s)
+        ergebnis = []
+        for station in MONTAGEFOLGE:
+            kennung = f"A{auftrag.nr:03d}-{station}"
+            satz = typen.Materialsatz(kennung, station, self.materialsatz[station])
+            ergebnis.append(
+                Anforderung(kennung, station, auftrag.nr, 1, auftrag.eingang_s, termine[station], satz)
+            )
+        return ergebnis
+
     def bedarfseingang(self):
-        """Prozess: legt je Produktauftrag die Anforderungen an und startet das Werkstück."""
-        raise NotImplementedError("AP3 Schritt 8: Bedarfseingang")
+        """Prozess: legt je Produktauftrag die Anforderungen an und startet das Werkstück.
+
+        Bauplan, Abschnitt 5. Die Anforderungen entstehen zum Bedarfseingang im Rang BEDARF
+        (``melde_bedarf``), das Werkstück wird zur Freigabe ausgelagert (A-16). Ohne vorgegebenen
+        Verlauf erzeugt ihn der Runner aus Szenario und Seed (AP5).
+        """
+        if self.verlauf is None:
+            from matsim.experimente.runner import erzeuge_verlaeufe  # Runner nutzt Simulation
+
+            self.verlauf = erzeuge_verlaeufe(self.szenario, self.seed)["auftraege"]
+        auftraege = sorted(self.verlauf, key=lambda a: (a.eingang_s, a.nr))
+        if len({a.nr for a in auftraege}) != len(auftraege):
+            raise SimulationsFehler("Produktaufträge mit doppelter Nummer im Verlauf")
+        self._erwartete_anforderungen = len(auftraege) * len(MONTAGEFOLGE)
+        for auftrag in auftraege:
+            if auftrag.eingang_s > self.env.now:
+                yield self.env.timeout(auftrag.eingang_s - self.env.now)
+            for anforderung in self.anforderungen_zu(auftrag):
+                self.melde_bedarf(anforderung)
+            self.env.process(self.werkstueckumlauf(auftrag, zufahrt_s=ZUFAHRT_S))
 
     def versorgung(self, charge: Charge, box: Box):
         """Prozess je Charge: Kommissionierung, dann Hintransport bis zur Lieferung.
@@ -594,6 +669,7 @@ class Simulation:
         self.protokolliere(Ereignistyp.RESERVIERUNG_AUFGELOEST, ressource=fahrzeug, **ids)
         self.melde_anlass(Planungsanlass.KAPAZITAET_FREI, BOX)
         self.melde_anlass(Planungsanlass.KAPAZITAET_FREI, fahrzeug)
+        self._pruefe_endkriterium()
 
     def _box_passt(self, box: Box, bedarf: Anforderung) -> bool:
         return (
@@ -711,6 +787,7 @@ class Simulation:
                 )
             self.protokolliere(Ereignistyp.RESERVIERT, **ids)
             self.protokolliere(Ereignistyp.MONTAGE_BEGINN, **ids)
+            self._in_montage.add(bedarf.id)
             for pno, dauer in schritte:
                 teil = next(
                     p for p in box.plaetze if p.anforderung_id == bedarf.id and p.pno == pno
@@ -723,7 +800,77 @@ class Simulation:
             yield Termin(self.env, rest, FREIGABE, nr=werkstueck.produktauftrag.nr)
             self.protokolliere(Ereignistyp.MONTAGE_ENDE, **ids)
             self.protokolliere(Ereignistyp.RESERVIERUNG_AUFGELOEST, **ids)
+        self._in_montage.discard(bedarf.id)
+        self._montiert.add(bedarf.id)
+        self._pruefe_endkriterium()
+
+    # --- Laufsteuerung (Bauplan, Abschnitt 11) ------------------------------------------------
+
+    def _endkriterium_erfuellt(self) -> bool:
+        """Alle Anforderungen des Verlaufs montiert und alle Boxen zurück im Kistenlager."""
+        return (
+            self._erwartete_anforderungen is not None
+            and len(self.anforderungen) == self._erwartete_anforderungen
+            and len(self._montiert) == self._erwartete_anforderungen
+            and len(self.boxen.items) == wert(self.anlage, "box.transportboxen_frei")
+        )
+
+    def _pruefe_endkriterium(self) -> None:
+        if self._ende is not None and not self._ende.triggered and self._endkriterium_erfuellt():
+            Termin(self.env, 0, ENDE).callbacks.append(
+                lambda _e: self._ende.triggered or self._ende.succeed("endkriterium")
+            )
+
+    def _letzter_fortschritt_s(self) -> float:
+        fortschritt = {Ereignistyp.CHARGE_GEBUNDEN, Ereignistyp.LIEFERUNG, Ereignistyp.MONTAGE_ENDE}
+        return max(
+            (e.zeit_s for e in self.protokoll.ereignisse if e.ereignis in fortschritt), default=0.0
+        )
+
+    def _restzustand(self, anforderung_id: str) -> str:
+        if anforderung_id in self._in_montage:
+            return "in_montage"
+        if anforderung_id in self.offene:
+            return "nicht_gebunden"
+        for charge in self.chargen.values():
+            if any(s.anforderung_id == anforderung_id for s in charge.saetze):
+                return RESTZUSTAND.get(self._box_je_charge[charge.id].zustand, "unbekannt")
+        raise SimulationsFehler(f"{anforderung_id}: weder offen noch gebunden")
 
     def laufe(self) -> Ereignisprotokoll:
-        """Startet die Prozesse und läuft bis zum Endkriterium oder zur maximalen Laufzeit."""
-        raise NotImplementedError("AP3 Schritt 8: Simulationslauf")
+        """Startet die Prozesse und läuft bis zum Endkriterium oder zur maximalen Laufzeit.
+
+        Endkriterium (Bauplan, Abschnitt 12, Punkt 14): alle Anforderungen montiert und alle
+        Boxen zurück, spätestens ``laufzeit.max_laufzeit_s``. Am Ende eine Zeile ``lauf_ende``
+        mit Grund und letztem Fortschritt, danach je nicht montierter Anforderung eine Zeile
+        ``lauf_ende`` mit ihrem letzten Zustand (offener Restbedarf). Nichts wird repariert.
+        """
+        if self._gelaufen:
+            raise SimulationsFehler("Ein Simulationslauf kann nur einmal ausgeführt werden")
+        self._gelaufen = True
+        max_laufzeit = float(self.szenario["laufzeit"]["max_laufzeit_s"])
+        if not isfinite(max_laufzeit) or max_laufzeit <= 0:
+            raise SimulationsFehler(f"Ungültige maximale Laufzeit {max_laufzeit}")
+        self._ende = self.env.event()
+        grenze = Termin(self.env, max_laufzeit, ENDE)
+        self.env.process(self.bedarfseingang())
+        self.env.run(until=self.env.any_of([self._ende, grenze]))
+
+        grund = "endkriterium" if self._ende.triggered else "max_laufzeit"
+        fortschritt = self._letzter_fortschritt_s()
+        self.protokolliere(
+            Ereignistyp.LAUF_ENDE,
+            zustand_neu=grund,
+            bemerkung=f"grund={grund}; letzter_fortschritt_s={fortschritt:g}",
+        )
+        for anforderung_id in sorted(self.anforderungen):
+            if anforderung_id in self._montiert:
+                continue
+            self.protokolliere(
+                Ereignistyp.LAUF_ENDE,
+                anforderung_id=anforderung_id,
+                ressource=self.anforderungen[anforderung_id].station,
+                zustand_neu=self._restzustand(anforderung_id),
+                bemerkung="offener_restbedarf",
+            )
+        return self.protokoll

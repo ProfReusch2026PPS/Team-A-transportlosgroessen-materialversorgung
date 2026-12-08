@@ -31,7 +31,16 @@ def anlage():
 
 @pytest.fixture(scope="module")
 def szenarien():
-    return lade_alle()
+    # Die Tests prüfen den Kern, nicht die Szenariowerte von AP5: Anfangsbestand laut Anlage und
+    # zwei verteilte Zeiten wie beim Entwurf der Tests.
+    alle = lade_alle()
+    zeiten = {
+        "modus": "verteilung",
+        "verteilt": ["kommissionierplatz.pickzeit_je_teil_s", "fahrzeuge.fahrauftrag_s"],
+    }
+    alle["basis"] = {**alle["basis"], "anlage_abweichungen": {}}
+    alle["unsicherheit"] = {**alle["unsicherheit"], "anlage_abweichungen": {}, "zeiten": zeiten}
+    return alle
 
 
 def simulation(anlage, szenario, seed=1):

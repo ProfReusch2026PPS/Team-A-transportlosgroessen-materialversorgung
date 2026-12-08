@@ -17,8 +17,8 @@ Nachtrag #27: **Schritt 6 ist auf dem Planungsbranch umgesetzt und getestet**. D
 | 5 | Warteursachen der Versorgungskette | #38 | erledigt |
 | 6 | Planungsaufruf und Bindung | #27 | offen |
 | 7 | Werkstückumlauf und Montage | #28 | umgesetzt und mit Handfällen geprüft; Anlagenregeln unter Vorbehalt (#18) |
-| 8 | Durchstich (M2) | folgt | offen |
-| 9 | V0 gegen den 09.11.2026 (M3) | folgt | offen |
+| 8 | Durchstich (M2) | – | umgesetzt von AP5 nach Abschnitt 5 und 11 (Branch `ap5/luis-experimente-auswertung`, Tests `tests/test_simulation_lauf.py`); Freigabe durch AP3 ausstehend |
+| 9 | V0 gegen den 09.11.2026 (M3) | – | von AP5 übernommen (Team 08.12.2026): `matsim.experimente.validierung`, `versuchsplan.md`, Abschnitt 6.3 |
 
 Die Schritte 1 bis 5 liegen bereits auf `main`; Schritt 7 schließt an ihre Übergabepunkte für gelieferte und geleerte Boxen an.
 
