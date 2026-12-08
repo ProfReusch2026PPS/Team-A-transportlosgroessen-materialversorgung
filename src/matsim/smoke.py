@@ -1,6 +1,6 @@
-"""Smoke-Test des Gerüsts: ``python -m matsim.smoke``.
+"""Smoke-Test: ``python -m matsim.smoke``.
 
-Prüft, dass die vereinbarten Schnittstellen zusammenpassen. Es wird nichts simuliert:
+Prüft, dass die vereinbarten Schnittstellen zusammenpassen und ein kurzer Lauf durchgeht:
 
 1. ``config/anlage.yaml`` lädt und erfüllt das Schema.
 2. Alle Szenario-Dateien laden und erfüllen das Schema.
@@ -8,6 +8,7 @@ Prüft, dass die vereinbarten Schnittstellen zusammenpassen. Es wird nichts simu
 4. SimPy ist installiert und läuft.
 5. Das Ereignisprotokoll lässt sich schreiben und wieder lesen.
 6. Die unabhängige Prüfung erkennt einen absichtlich fehlerhaften Fall.
+7. Ein kurzer Lauf (V1, 2 Produkte) endet regulär, Prüfung ohne Verstoß, Kennzahlen berechnet.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from pathlib import Path
 
 import simpy
 
+from matsim.experimente.runner import laufe_einmal
 from matsim.experimente.szenario import lade_alle
 from matsim.kennzahlen.ereignisprotokoll import Ereignisprotokoll, Ereignistyp, lade_csv
 from matsim.kennzahlen.pruefung import pruefe_charge, satz_vollstaendig_in_box
@@ -39,7 +41,7 @@ def main() -> None:
     for name in VERFAHREN:
         verfahren = erzeuge(name)
         assert verfahren.name == name
-    print(f"[3] Verfahren erzeugt: {', '.join(VERFAHREN)} (Logik noch nicht implementiert)")
+    print(f"[3] Verfahren erzeugt: {', '.join(VERFAHREN)}")
 
     env = simpy.Environment()
     env.timeout(1)
@@ -66,7 +68,15 @@ def main() -> None:
     regeln = {verstoss.regel for verstoss in pruefe_charge(gemischt, positionen, zulaessig)}
     assert {"stationsreinheit", "zulaessiger_inhalt"} <= regeln
     print("[6] Prüfung erkennt Teillieferung und unzulässig gemischte Charge")
-    print("Smoke-Test bestanden. Simulation, Verfahren und Kennzahlen sind noch Gerüst.")
+
+    kurz = {**szenarien["basis"], "bedarf": {"muster": "gleichmaessig", "produkte": 2,
+                                             "zwischenankunft_s": 720}}
+    lauf = laufe_einmal(anlage, kurz, "V1", {}, seed=1)
+    assert lauf.pruefbericht["bestanden"], lauf.pruefbericht["verstoesse"]
+    assert lauf.kennzahlen["lauf"]["endgrund"] == "endkriterium"
+    print(f"[7] Kurzer Lauf V1 mit 2 Produkten: {len(lauf.ereignisse)} Ereignisse, "
+          f"{lauf.kennzahlen['K1_transportzahl']['hintransporte']} Transporte, Prüfung ohne Verstoß")
+    print("Smoke-Test bestanden.")
 
 
 if __name__ == "__main__":

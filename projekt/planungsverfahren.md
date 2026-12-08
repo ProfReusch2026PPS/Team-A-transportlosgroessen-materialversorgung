@@ -182,9 +182,9 @@ Eine optimale Einzelentscheidung beweist keinen insgesamt optimalen Ablauf; daf�
 
 | Verfahren | Parameter | Wertebereich | Festlegung |
 |---|---|---|---|
-| V2 | `fuellschwelle_positionen` | 2 bis 8, je Station an der Satzgröße auszurichten | auf dem Szenario `kalibrierung` |
-| V2 | `hoechstwartezeit_s` (Restbedarfsregel) | > 0 s, deutlich über der Frist von V3; Entwurf 600 s | auf dem Szenario `kalibrierung` |
-| V3 | `max_wartezeit_s`, `vorlauf_s` oder beide | `max_wartezeit_s` > 0 s, Entwurf 300 s; `vorlauf_s` ≥ 0 s, Richtwert 468 s je Satz mit zwei Teilen | auf dem Szenario `kalibrierung` |
-| V4 | `hoechstwartezeit_s` (Restbedarfsregel) | deutlich über der Belegung des Platzes durch eine Charge (bis 510 s); Entwurf 1 800 s | auf dem Szenario `kalibrierung` |
+| V2 | `fuellschwelle_positionen` | 2 bis 8, je Station an der Satzgröße auszurichten | **8**, gewählt auf `kalibrierung` (#14, `versuchsplan.md`, Abschnitt 5) |
+| V2 | `hoechstwartezeit_s` (Restbedarfsregel) | > 0 s, deutlich über der Frist von V3; Entwurf 600 s | **1 200 s**, gewählt auf `kalibrierung` |
+| V3 | `max_wartezeit_s`, `vorlauf_s` oder beide | `max_wartezeit_s` > 0 s, Entwurf 300 s; `vorlauf_s` ≥ 0 s, Richtwert 468 s je Satz mit zwei Teilen | **`max_wartezeit_s` 900 s**, ohne `vorlauf_s` (greift bei Freigabe gleich Bedarfseingang nie), gewählt auf `kalibrierung` |
+| V4 | `hoechstwartezeit_s` (Restbedarfsregel) | deutlich über der Belegung des Platzes durch eine Charge (bis 510 s); Entwurf 1 800 s | **900 s** (900 und 1 200 s gleichwertig), gewählt auf `kalibrierung` |
 
 Parameterwahl und abschließende Prüfung erfolgen auf getrennten Szenarien.

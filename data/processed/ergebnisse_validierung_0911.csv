@@ -1,0 +1,4 @@
+station,lieferung_modell_s,lieferung_nachrechnung_tageswerte_s,lieferung_beobachtet_s,abweichung_modell_s,erste_montage_modell_s,erste_montage_beobachtet_s,saetze_in_der_box
+RASS1,560.0,692.0,767.0,-207.0,576.0,776.0,3
+RASS2,1120.0,1590.0,1798.0,-678.0,1152.0,1831.0,3
+RASS3,1611.0,2369.0,2409.0,-798.0,1683.0,2467.0,3

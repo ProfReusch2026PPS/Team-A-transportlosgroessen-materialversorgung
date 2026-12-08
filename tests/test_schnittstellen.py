@@ -118,7 +118,8 @@ def test_szenarien_decken_versuchsplan_ab():
     szenarien = lade_alle()
     assert {"basis", "bedarfsspitze", "knappe_boxen", "unsicherheit"} <= set(szenarien)
     for szenario in szenarien.values():
-        assert set(szenario["verfahren"]) == set(VERFAHREN)
+        if szenario["zweck"] != "validierung":  # Validierung: nur V0 gegen den 09.11.2026
+            assert set(szenario["verfahren"]) == set(VERFAHREN)
     kaputt = dict(szenarien["basis"], replikationen={"anzahl": 2, "seeds": [1]})
     with pytest.raises(SzenarioFehler):
         pruefe_szenario(kaputt)

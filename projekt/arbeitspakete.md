@@ -8,7 +8,7 @@ Fünf Pakete für fünf Personen. Jedes Paket hat eigene Ordner; niemand ändert
 | AP2 Methodik und Literatur | Noah Fiedler | TODO: Name |
 | AP3 Simulationskern | Mehemt Örücü, Laurens Rüther | TODO: Name |
 | AP4 Planungsverfahren | Luis Kruse | TODO: Name |
-| AP5 Experimente und Auswertung | TODO: Name | TODO: Name |
+| AP5 Experimente und Auswertung | Luis Kruse und eine zweite Person (parallele Bearbeitung zum Vergleich, Team 07.12.2026) | TODO: Name |
 
 ## Schnittstellen
 
@@ -69,7 +69,7 @@ Stand: abgeschlossen. Zeitverteilungen (`matsim.daten.zeiten.zeitverteilung`, `d
 | **Abnahme** | jedes Verfahren liefert nur zulässige Chargen (`pruefe_charge` ohne Verstoß); kein Verfahren lässt Restbedarf dauerhaft liegen; Verfahren sind ohne Simulation aufrufbar; Enumeration dokumentiert Alternativenzahl, Zielgröße und Horizont |
 | **Anforderungen** | R-03, R-04, R-14 bis R-16, R-49 |
 
-Stand: V0 bis V4 umgesetzt und mit Unit-Tests auf handgebauten Planungszuständen geprüft; Enumeration mit Vergleich aller Verfahren (#13). V4 ist K3 (engpassabhängige Bündelung), vom Team am 07.12.2026 bestätigt (#12). Offen ist die Parameterwahl auf `kalibrierung` (#14), die eine lauffähige Simulation (AP3 Schritt 8) und Kalibrierungsläufe von AP5 braucht.
+Stand: V0 bis V4 umgesetzt und mit Unit-Tests auf handgebauten Planungszuständen geprüft; Enumeration mit Vergleich aller Verfahren (#13). V4 ist K3 (engpassabhängige Bündelung), vom Team am 07.12.2026 bestätigt (#12). Parameter auf `kalibrierung` gewählt und eingefroren (#14, AP5, `versuchsplan.md`, Abschnitt 5): V2 8 Positionen/1 200 s, V3 900 s, V4 900 s.
 
 ## AP5 Experimente und Auswertung
 
@@ -82,6 +82,8 @@ Stand: V0 bis V4 umgesetzt und mit Unit-Tests auf handgebauten Planungszustände
 | **Schnittstellen** | erhält S3 von AP3; liefert S4 an AP3; liefert Ergebnisse an AP2 |
 | **Abnahme** | ein Befehl erzeugt alle Läufe eines Szenarios neu; gleiche Seeds liefern identische Protokolle; Prüfung erkennt jeden eingebauten Fehler; Kennzahlen stammen nur aus dem Protokoll; K4 geht in der Wartezeit-Zerlegung auf |
 | **Anforderungen** | R-36 bis R-43, R-50 bis R-53 |
+
+Stand (Branch `ap5/luis-experimente-auswertung`, Luis Kruse): Szenarien begründet (`versuchsplan.md`, Abschnitt 2), Runner mit vorab erzeugten Verläufen und Ein-Befehl-Aufruf (`python -m matsim.experimente alle`), Kennzahlen K1 bis K9 mit Wartezeit-Zerlegung, sieben protokollbasierte Prüfregeln mit 14 verfälschten Protokollen als Nachweis, Parameterwahl auf `kalibrierung` (#14), Hauptvergleich, Sensitivität mit 10 Replikationen, Validierung von V0 gegen den 09.11.2026, Notebook `05_auswertung.ipynb`. Dafür ergänzt: AP3 Schritt 8 (`bedarfseingang`, `laufe`) nach dem Bauplan; Freigabe durch AP3 nötig. Abnahme: alle fünf Punkte erfüllt (Tests in `tests/test_experimente.py`, `test_pruefregeln.py`, `test_kennzahlen.py`, `test_invarianten.py`).
 
 ## Meilensteine
 

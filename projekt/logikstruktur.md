@@ -65,13 +65,13 @@ Invarianten. Jede ist eine unabhängige Prüfregel in `src/matsim/kennzahlen/pru
 
 | Nr. | Invariante | Prüfregel | Stand |
 |---|---|---|---|
-| I-1 | Je Teil gilt jederzeit: frei + reserviert + in Boxen unterwegs oder an Station + verbaut = Anfangsbestand | `pruefe_mengenbilanz` | Gerüst, Test als `xfail` |
+| I-1 | Je Teil gilt jederzeit: frei + reserviert + in Boxen unterwegs oder an Station + verbaut = Anfangsbestand | `pruefe_mengenbilanz` | umgesetzt, Test scharf |
 | I-2 | Kein Satz gilt als geliefert, wenn nicht alle Komponenten in derselben Box liegen und ihm zugeordnet sind | `satz_vollstaendig_in_box` | umgesetzt und getestet |
 | I-3 | Eine Charge überschreitet die Boxkapazität nicht, enthält nur Sätze einer Station und nur zulässige Teile | `pruefe_charge` | umgesetzt und getestet |
-| I-4 | Fahrzeug, Box und Platz sind nie doppelt belegt | `pruefe_doppelbindungen` | Gerüst, Test als `xfail` |
-| I-5 | Kapazitäten von Kommissionierplatz, Boxbestand, Fahrzeugen und Übergabeplätzen werden nie überschritten | `pruefe_kapazitaeten` | Gerüst, Test als `xfail` |
-| I-6 | Je Satz gilt die Reihenfolge Reservierung, Pick, Transport, Lieferung, Montage | `pruefe_vorgaenger` | Gerüst, Test als `xfail` |
-| I-7 | Jede Anforderung ist am Laufende geliefert oder als offener Restbedarf ausgewiesen | `pruefe_abschluss` | Gerüst, Test als `xfail` |
+| I-4 | Fahrzeug, Box und Platz sind nie doppelt belegt | `pruefe_doppelbindungen` | umgesetzt, Test scharf |
+| I-5 | Kapazitäten von Kommissionierplatz, Boxbestand, Fahrzeugen und Übergabeplätzen werden nie überschritten | `pruefe_kapazitaeten` | umgesetzt, Test scharf |
+| I-6 | Je Satz gilt die Reihenfolge Reservierung, Pick, Transport, Lieferung, Montage | `pruefe_vorgaenger` | umgesetzt, Test scharf |
+| I-7 | Jede Anforderung ist am Laufende geliefert oder als offener Restbedarf ausgewiesen | `pruefe_abschluss` | umgesetzt, Test scharf |
 
 Verstöße werden gemeldet und nie stillschweigend repariert.
 

@@ -1,11 +1,11 @@
-# Szenario "unsicherheit" (Schnittstelle AP5 -> AP3). Schema: docs/projekt/versuchsplan.md.
-# ENTWURF: Alle Zahlenwerte sind Szenarioannahmen und von AP5 festzulegen und zu begründen.
+# Szenario "unsicherheit" (Schnittstelle AP5 -> AP3). Schema und Begründung aller Werte:
+# projekt/versuchsplan.md. Alle Zahlenwerte sind Szenarioannahmen (A-08, A-20 bis A-24), keine MES-Werte.
 schema_version: 1
 name: unsicherheit
-beschreibung: "Sensitivität: Kommissionier- und Transportzeit als Verteilung statt Festwert"
+beschreibung: "Sensitivität: Basisfall mit gemessenen Verteilungen für Kommissionierung und Fahrauftrag, 10 Replikationen"
 zweck: abschlusspruefung
 laufzeit:
-  max_laufzeit_s: 14400
+  max_laufzeit_s: 21600
   einschwingphase_s: 0
   endkriterium: alle_anforderungen_abgeschlossen_oder_max_laufzeit
 replikationen:
@@ -14,14 +14,16 @@ replikationen:
 bedarf:
   muster: gleichmaessig
   produkte: 12
-  zwischenankunft_s: 240
+  zwischenankunft_s: 720
 zeiten:
   modus: verteilung
-  # Verteilungen leitet AP1 aus tblfinstep ab (matsim.daten.zeiten.zeitverteilung).
-  verteilt: [kommissionierplatz.pickzeit_je_teil_s, fahrzeuge.hintransport_s]
-anlage_abweichungen: {}
+  # Empirische Verteilungen von AP1 (data/processed/zeitverteilungen.json, A-24). Der Kern nutzt
+  # fahrauftrag_s, nicht hintransport_s (A-07, Bauplan Abschnitt 4).
+  verteilt: [kommissionierplatz.vorlauf_s, kommissionierplatz.pickzeit_je_teil_s, kommissionierplatz.quellboxwechsel_s, fahrzeuge.fahrauftrag_s]
+anlage_abweichungen: {materiallager.anfangsbestand.800: 12, materiallager.anfangsbestand.814: 12, materiallager.anfangsbestand.811: 12, materiallager.anfangsbestand.813: 12, materiallager.anfangsbestand.831: 12}
 verfahren: [V0, V1, V2, V3, V4]
+# Eingefroren nach der Parameterwahl auf "kalibrierung" (versuchsplan.md, Abschnitt 5; #14).
 verfahren_parameter:
-  V2: {fuellschwelle_positionen: 8, hoechstwartezeit_s: 600}
-  V3: {max_wartezeit_s: 300}
-  V4: {hoechstwartezeit_s: 1800}
+  V2: {fuellschwelle_positionen: 8, hoechstwartezeit_s: 1200}
+  V3: {max_wartezeit_s: 900}
+  V4: {hoechstwartezeit_s: 900}

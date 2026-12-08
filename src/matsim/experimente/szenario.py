@@ -16,7 +16,7 @@ from matsim.regeln.verfahren import VERFAHREN
 SCHEMA_VERSION = 1
 BEDARFSMUSTER = {"gleichmaessig", "spitze"}
 ZEITMODI = {"fest", "verteilung"}
-ZWECKE = {"parameterwahl", "abschlusspruefung"}
+ZWECKE = {"parameterwahl", "abschlusspruefung", "validierung"}
 
 
 class SzenarioFehler(ValueError):
@@ -43,7 +43,23 @@ def pruefe_szenario(daten: dict[str, Any], quelle: str = "") -> None:
         seeds = replikationen.get("seeds", [])
         verlange(len(seeds) == replikationen.get("anzahl"), "Anzahl der Seeds ≠ replikationen.anzahl")
         verlange(len(set(seeds)) == len(seeds), "Seeds müssen verschieden sein")
-        verlange(daten["bedarf"].get("muster") in BEDARFSMUSTER, "bedarf.muster unbekannt")
+        bedarf = daten["bedarf"]
+        verlange(bedarf.get("muster") in BEDARFSMUSTER, "bedarf.muster unbekannt")
+        verlange(
+            isinstance(bedarf.get("produkte"), int) and bedarf["produkte"] >= 1,
+            "bedarf.produkte muss eine ganze Zahl ≥ 1 sein",
+        )
+        verlange(
+            isinstance(bedarf.get("zwischenankunft_s"), int | float)
+            and bedarf["zwischenankunft_s"] >= 0,
+            "bedarf.zwischenankunft_s muss ≥ 0 sein",
+        )
+        if bedarf.get("muster") == "spitze":
+            spitze = bedarf.get("spitze") or {}
+            verlange(
+                all(k in spitze for k in ("beginn_s", "produkte", "zwischenankunft_s")),
+                "bedarf.spitze braucht beginn_s, produkte und zwischenankunft_s",
+            )
         verlange(daten["zeiten"].get("modus") in ZEITMODI, "zeiten.modus unbekannt")
         if daten["zeiten"].get("modus") == "verteilung":
             verlange(len(seeds) > 1, "zufällige Dauern erfordern mehrere Replikationen")

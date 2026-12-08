@@ -1,0 +1,21 @@
+szenario,verfahren,parameter,seed,pruefung_bestanden,endgrund,laufzeit_s,montiert,offener_restbedarf,K1_transporte,K2_fahrzeugbelegung_s,K3_boxauslastung,K4_mittel_s,K4_p90_s,K5_mittel_s,K5_summe_s,K5_verzoegert,K8_verpasst,K9_stillstand_material_s,K7_buendelung_s,K7_bestand_s,K7_box_s,K7_kommissionierung_s,K7_transport_s,K7_stationskapazitaet_s
+basis,V0,{},1,True,endkriterium,10165.0,36,0,20,3840.0,0.375,1265.833,1890.0,551.306,19847.0,25,135,11022.0,27710.0,0.0,0.0,13024.0,0.0,0.0
+basis,V1,{},1,True,endkriterium,12685.0,36,0,36,6912.0,0.208,2522.167,3938.0,859.444,30940.0,36,221,14520.0,0.0,0.0,23375.0,62587.0,0.0,0.0
+basis,V2,"{""fuellschwelle_positionen"": 8, ""hoechstwartezeit_s"": 1200}",1,True,endkriterium,9925.0,36,0,18,3456.0,0.417,1756.667,2504.0,636.167,22902.0,36,156,10762.0,30240.0,0.0,0.0,28164.0,0.0,0.0
+basis,V3,"{""max_wartezeit_s"": 900}",1,True,endkriterium,9625.0,36,0,18,3456.0,0.417,1456.667,2204.0,536.167,19302.0,36,126,10462.0,19440.0,0.0,0.0,28164.0,0.0,0.0
+basis,V4,"{""hoechstwartezeit_s"": 900}",1,True,endkriterium,9605.0,36,0,24,4608.0,0.312,1014.944,1435.0,403.778,14536.0,23,103,9900.0,17848.0,0.0,0.0,13836.0,18.0,0.0
+bedarfsspitze,V0,{},1,True,endkriterium,10701.0,54,0,19,3648.0,0.592,2006.222,3492.0,959.815,51830.0,24,355,9397.0,77912.0,0.0,0.0,22970.0,200.0,0.0
+bedarfsspitze,V1,{},1,True,endkriterium,18845.0,54,0,54,10368.0,0.208,5950.167,10000.0,2001.481,108080.0,53,772,21964.0,0.0,0.0,213752.0,100303.0,0.0,0.0
+bedarfsspitze,V2,"{""fuellschwelle_positionen"": 8, ""hoechstwartezeit_s"": 1200}",1,True,endkriterium,10345.0,54,0,20,3840.0,0.562,2279.148,3012.8,855.833,46215.0,46,302,10868.0,33690.0,0.0,194.0,81936.0,0.0,0.0
+bedarfsspitze,V3,"{""max_wartezeit_s"": 900}",1,True,endkriterium,10045.0,54,0,20,3840.0,0.562,1979.148,2712.8,758.056,40935.0,46,261,10568.0,24690.0,0.0,234.0,74696.0,0.0,0.0
+bedarfsspitze,V4,"{""hoechstwartezeit_s"": 900}",1,True,endkriterium,10001.0,54,0,23,4416.0,0.489,1564.481,2316.3,633.833,34227.0,30,231,10312.0,30432.0,0.0,558.0,46066.0,172.0,0.0
+knappe_boxen,V0,{},1,True,endkriterium,10281.0,36,0,17,3264.0,0.441,1432.889,2187.5,640.222,23048.0,22,158,11431.0,17209.0,0.0,15917.0,13622.0,0.0,0.0
+knappe_boxen,V1,{},1,True,endkriterium,12685.0,36,0,36,6912.0,0.208,2522.167,3938.0,859.444,30940.0,36,221,14520.0,0.0,0.0,60541.0,25421.0,0.0,0.0
+knappe_boxen,V2,"{""fuellschwelle_positionen"": 8, ""hoechstwartezeit_s"": 1200}",1,True,endkriterium,9925.0,36,0,18,3456.0,0.417,1756.667,2504.0,636.167,22902.0,36,156,10762.0,22035.0,0.0,9055.0,27314.0,0.0,0.0
+knappe_boxen,V3,"{""max_wartezeit_s"": 900}",1,True,endkriterium,9625.0,36,0,18,3456.0,0.417,1456.667,2204.0,536.167,19302.0,36,126,10462.0,15735.0,0.0,4555.0,27314.0,0.0,0.0
+knappe_boxen,V4,"{""hoechstwartezeit_s"": 900}",1,True,endkriterium,9745.0,36,0,24,4608.0,0.312,1028.389,1455.0,407.028,14653.0,22,103,9553.0,6703.0,0.0,12062.0,13421.0,0.0,0.0
+knappe_uebergabeplaetze,V0,{},1,True,endkriterium,10165.0,36,0,20,3840.0,0.375,1269.722,1897.0,551.306,19847.0,25,135,11022.0,27822.0,0.0,0.0,13024.0,0.0,28.0
+knappe_uebergabeplaetze,V1,{},1,True,endkriterium,12685.0,36,0,36,6912.0,0.208,2522.167,3938.0,859.444,30940.0,36,221,14520.0,0.0,0.0,23375.0,62587.0,0.0,0.0
+knappe_uebergabeplaetze,V2,"{""fuellschwelle_positionen"": 8, ""hoechstwartezeit_s"": 1200}",1,True,endkriterium,9925.0,36,0,18,3456.0,0.417,1756.667,2504.0,636.167,22902.0,36,156,10762.0,30240.0,0.0,0.0,28164.0,0.0,0.0
+knappe_uebergabeplaetze,V3,"{""max_wartezeit_s"": 900}",1,True,endkriterium,9625.0,36,0,18,3456.0,0.417,1456.667,2204.0,536.167,19302.0,36,126,10462.0,19440.0,0.0,0.0,28164.0,0.0,0.0
+knappe_uebergabeplaetze,V4,"{""hoechstwartezeit_s"": 900}",1,True,endkriterium,9605.0,36,0,24,4608.0,0.312,1014.944,1435.0,403.778,14536.0,23,103,9900.0,17848.0,0.0,0.0,13836.0,18.0,0.0

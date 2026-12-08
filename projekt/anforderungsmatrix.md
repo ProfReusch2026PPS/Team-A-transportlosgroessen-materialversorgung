@@ -26,8 +26,8 @@ Status: **erfüllt** = Abnahmekriterium des Pakets erreicht; **Schnittstelle** =
 |---|---|---|---|---|
 | R-12 | Komponentenstückzahlen, freie Bestände, Reservierungen, Boxkapazitäten und zulässige Inhalte als Daten bereitstellen | AP1 | `config/anlage.yaml` mit Herkunft | erfüllt |
 | R-13 | Zeitansätze für Kommissionierung, Transport und Montage ableiten | AP1 | Befunde B-13, B-14, `matsim.daten.zeiten` | erfüllt |
-| R-14 | Vergleich: Einzelversorgung, Füllschwelle, Wartezeit oder Dringlichkeit | AP4 | V1, V2, V3 in `src/matsim/regeln/verfahren.py`; Vergleichsläufe bei AP5 | teilweise (Verfahren fertig, Vergleichsläufe offen) |
-| R-15 | Eigene Verbesserung innerhalb mindestens einer Bündelungsregel | AP4 | V4 (K3, engpassabhängige Bündelung in V3) in `verfahren.py`, `tests/test_regeln_v4.py`, Steckbrief in `planungsverfahren.md` | teilweise (umgesetzt, vom Team bestätigt (#12); Parameter #14 und Vergleichsläufe offen) |
+| R-14 | Vergleich: Einzelversorgung, Füllschwelle, Wartezeit oder Dringlichkeit | AP4 | V1, V2, V3 in `src/matsim/regeln/verfahren.py`; Vergleichsläufe in `versuchsplan.md`, Abschnitt 6 | erfüllt |
+| R-15 | Eigene Verbesserung innerhalb mindestens einer Bündelungsregel | AP4 | V4 (K3, engpassabhängige Bündelung in V3, Teamentscheidung 07.12.2026) in `verfahren.py`, `tests/test_regeln_v4.py`; Vorteil in allen Szenarien: `versuchsplan.md`, Abschnitt 6 | erfüllt |
 | R-16 | Restbedarf auch bei nicht erreichter Füllschwelle bearbeiten | AP4 | Restbedarfsregel je Bündelungsverfahren (V2 `hoechstwartezeit_s`, V3 `max_wartezeit_s`/`vorlauf_s`, V4 `hoechstwartezeit_s`), `naechste_wartefrist`; Tests `test_kein_restbedarf_bleibt_dauerhaft_liegen` | erfüllt |
 | R-17 | Jeder Satz bleibt seiner Anforderung zugeordnet | AP2 | Begründung in `planungsverfahren.md`; Typen `Anforderung`, `Materialsatz` | Schnittstelle |
 
@@ -58,14 +58,14 @@ Status: **erfüllt** = Abnahmekriterium des Pakets erreicht; **Schnittstelle** =
 
 | Nr. | Anforderung | AP | Nachweis | Status |
 |---|---|---|---|---|
-| R-36 | Basisfall mit gleichmäßigen Bedarfen | AP5 | `config/szenarien/basis.yaml` | Schnittstelle, Werte Entwurf |
-| R-37 | Bedarfsspitze mit konkurrierenden Stationen | AP5 | `bedarfsspitze.yaml` | Schnittstelle, Werte Entwurf |
-| R-38 | Knappe Boxen oder Übergabeplätze | AP5 | `knappe_boxen.yaml`, `knappe_uebergabeplaetze.yaml` | Schnittstelle, Werte Entwurf |
-| R-39 | Unsicheren Transport- oder Kommissionierzeitansatz variieren | AP5 | `unsicherheit.yaml` | Schnittstelle, Verteilungen offen |
-| R-40 | Transportzahl, Fahrzeugbelegungszeit, Boxauslastung, Zeit bis zur Materialbereitstellung, materialbedingte Montageverzögerung, offener Restbedarf | AP5 | K1 bis K6 in `kennzahlen.md` und `kennzahlen.py` | Gerüst |
-| R-41 | Bündelungswarten von Warten auf Bestand, Boxen, Kommissionierung, Transport, Stationskapazität unterscheiden | AP5 | `Warteursache`, Zuordnungsregel in `kennzahlen.md` | Schnittstelle, Berechnung Gerüst |
-| R-42 | Verpasste Bearbeitungsmöglichkeiten getrennt von tatsächlichem Stationsstillstand | AP5 | K8, K9 | Gerüst |
-| R-43 | Mengenbilanz bleibt erhalten; Reservierung ist kein zusätzlicher Bestand | AP5 | `pruefe_mengenbilanz`, Invariante I-1 | Gerüst (für die Snapshots bereits getestet) |
+| R-36 | Basisfall mit gleichmäßigen Bedarfen | AP5 | `config/szenarien/basis.yaml`, Begründung `versuchsplan.md`, Abschnitt 2 | erfüllt |
+| R-37 | Bedarfsspitze mit konkurrierenden Stationen | AP5 | `bedarfsspitze.yaml` (A-22) | erfüllt |
+| R-38 | Knappe Boxen oder Übergabeplätze | AP5 | `knappe_boxen.yaml` (A-23), ergänzend `knappe_uebergabeplaetze.yaml` | erfüllt |
+| R-39 | Unsicheren Transport- oder Kommissionierzeitansatz variieren | AP5 | `unsicherheit.yaml` (A-24), `versuchsplan.md`, Abschnitt 6.2 | erfüllt |
+| R-40 | Transportzahl, Fahrzeugbelegungszeit, Boxauslastung, Zeit bis zur Materialbereitstellung, materialbedingte Montageverzögerung, offener Restbedarf | AP5 | K1 bis K6 in `kennzahlen.md` und `kennzahlen.py`, `tests/test_kennzahlen.py` | erfüllt |
+| R-41 | Bündelungswarten von Warten auf Bestand, Boxen, Kommissionierung, Transport, Stationskapazität unterscheiden | AP5 | K7, `pruefe_wartezeiten` (Zerlegung geht in allen Läufen auf) | erfüllt |
+| R-42 | Verpasste Bearbeitungsmöglichkeiten getrennt von tatsächlichem Stationsstillstand | AP5 | K8, K9 mit materialbedingtem Anteil | erfüllt |
+| R-43 | Mengenbilanz bleibt erhalten; Reservierung ist kein zusätzlicher Bestand | AP5 | `pruefe_mengenbilanz`, Invariante I-1, `tests/test_invarianten.py` | erfüllt |
 
 ## Gemeinsame Anforderungen und Abgaben
 
@@ -77,10 +77,10 @@ Status: **erfüllt** = Abnahmekriterium des Pakets erreicht; **Schnittstelle** =
 | R-47 | Hausarbeit mit Handlungsempfehlung und Gültigkeitsbedingungen | AP2 | `report/gliederung.md` | nur Gliederung |
 | R-48 | Überarbeitungen von Datenanalyse oder Modell dokumentieren und begründen | AP2 | `annahmen-und-datenluecken.md` | Schnittstelle |
 | R-49 | Vollständige Enumeration eines kleinen Falls | AP4 | `src/matsim/regeln/enumeration.py`, `notebooks/04_regeln_enumeration.ipynb`, `planungsverfahren.md`, Abschnitt 4 | erfüllt |
-| R-50 | Planung, Simulation und Ergebnisprüfung getrennt aufrufbar; unabhängige Prüfregeln mit Nachweis an fehlerhaften Ergebnissen | AP5 | `src/matsim/kennzahlen/pruefung.py`, `tests/test_pruefregeln.py` | teilweise |
-| R-51 | Gleiche Eingangsdaten je Vergleich; vorab erzeugte Eingangs- und Dauerverläufe; feste Dauern im Hauptvergleich | AP5 | `runner.erzeuge_verlaeufe`, `versuchsplan.md` | Gerüst |
-| R-52 | Sensitivitätsanalyse zu einer Datenunsicherheit oder Bereinigungsentscheidung; Parameterwahl und Abschlussprüfung auf getrennten Szenarien | AP5 | `unsicherheit.yaml`, `kalibrierung.yaml`, Feld `zweck` | Schnittstelle |
-| R-53 | Ereignisprotokoll mit Zeit, Ereignis, Identität, Ressource, Zustandsänderung; Endkriterium und maximale Laufzeit; offene Arbeit berichten | AP5 | `ereignisprotokoll.py`, `laufzeit` im Szenario | Schnittstelle |
+| R-50 | Planung, Simulation und Ergebnisprüfung getrennt aufrufbar; unabhängige Prüfregeln mit Nachweis an fehlerhaften Ergebnissen | AP5 | `src/matsim/kennzahlen/pruefung.py`, 14 verfälschte Protokolle in `tests/test_pruefregeln.py` | erfüllt |
+| R-51 | Gleiche Eingangsdaten je Vergleich; vorab erzeugte Eingangs- und Dauerverläufe; feste Dauern im Hauptvergleich | AP5 | `runner.erzeuge_verlaeufe`, `tests/test_experimente.py`, `versuchsplan.md`, Abschnitt 3 | erfüllt |
+| R-52 | Sensitivitätsanalyse zu einer Datenunsicherheit oder Bereinigungsentscheidung; Parameterwahl und Abschlussprüfung auf getrennten Szenarien | AP5 | `unsicherheit.yaml`, `kalibrierung.yaml`, `matsim.experimente.kalibrierung` | erfüllt |
+| R-53 | Ereignisprotokoll mit Zeit, Ereignis, Identität, Ressource, Zustandsänderung; Endkriterium und maximale Laufzeit; offene Arbeit berichten | AP5 | `ereignisprotokoll.py`, `Simulation.laufe` (Laufende, Restbedarf, letzter Fortschritt), K6 | erfüllt |
 
 ## Zusammenfassung
 

@@ -1,11 +1,11 @@
-# Szenario "knappe_boxen" (Schnittstelle AP5 -> AP3). Schema: docs/projekt/versuchsplan.md.
-# ENTWURF: Alle Zahlenwerte sind Szenarioannahmen und von AP5 festzulegen und zu begründen.
+# Szenario "knappe_boxen" (Schnittstelle AP5 -> AP3). Schema und Begründung aller Werte:
+# projekt/versuchsplan.md. Alle Zahlenwerte sind Szenarioannahmen (A-08, A-20 bis A-24), keine MES-Werte.
 schema_version: 1
 name: knappe_boxen
-beschreibung: "Stress 2: knapper Boxbestand bei gleichmäßigem Bedarf"
+beschreibung: "Stress 2: Basisfall mit 3 statt 7 freien Transportboxen"
 zweck: abschlusspruefung
 laufzeit:
-  max_laufzeit_s: 14400
+  max_laufzeit_s: 21600
   einschwingphase_s: 0
   endkriterium: alle_anforderungen_abgeschlossen_oder_max_laufzeit
 replikationen:
@@ -14,12 +14,15 @@ replikationen:
 bedarf:
   muster: gleichmaessig
   produkte: 12
-  zwischenankunft_s: 240
+  zwischenankunft_s: 720
 zeiten:
   modus: fest
-anlage_abweichungen: {box.transportboxen_frei: 3}
+# A-23: 3 Boxen binden in allen Verfahren (Warten auf Box in K7 > 0); bei 2 Boxen verklemmt die
+# Versorgung (versuchsplan.md, Abschnitt 6).
+anlage_abweichungen: {box.transportboxen_frei: 3, materiallager.anfangsbestand.800: 12, materiallager.anfangsbestand.814: 12, materiallager.anfangsbestand.811: 12, materiallager.anfangsbestand.813: 12, materiallager.anfangsbestand.831: 12}
 verfahren: [V0, V1, V2, V3, V4]
+# Eingefroren nach der Parameterwahl auf "kalibrierung" (versuchsplan.md, Abschnitt 5; #14).
 verfahren_parameter:
-  V2: {fuellschwelle_positionen: 8, hoechstwartezeit_s: 600}
-  V3: {max_wartezeit_s: 300}
-  V4: {hoechstwartezeit_s: 1800}
+  V2: {fuellschwelle_positionen: 8, hoechstwartezeit_s: 1200}
+  V3: {max_wartezeit_s: 900}
+  V4: {hoechstwartezeit_s: 900}
