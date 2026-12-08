@@ -49,7 +49,7 @@ Der Simulationskern ist die Klasse `Simulation` in `src/matsim/modell/simulation
 | Planungsaufruf, Chargenbindung, Wartefristen, Ereignisreihenfolge | Mehmet | #27 | offen |
 | Werkstückumlauf und Montage | Mehmet | #28 | implementiert (Abschnitt 8) |
 | Review der AP3-PRs | gegenseitig: Mehmet die von Laurens, Laurens die von Mehmet | – | – |
-| Verfahren V0 bis V4 | Luis (AP4) | #7 bis #10, #12 | V0 bis V3 fertig, V4 offen |
+| Verfahren V0 bis V4 | Luis (AP4) | #7 bis #10, #12 | V0 bis V4 fertig (V4: K3, bestätigt in #12) |
 | Bedarfsverläufe, Prüfregeln, Kennzahlen | AP5 (Team) | – | Gerüst |
 | Referenzregeln (Fahrzeugzuordnung, Übergabe, Wiederkehr …) | Dozent, Referenzpaket | #18 | fehlt |
 
