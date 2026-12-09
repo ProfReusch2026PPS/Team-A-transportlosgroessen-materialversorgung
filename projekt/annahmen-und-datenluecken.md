@@ -70,3 +70,23 @@ Regel: Wenn eine Angabe aus dem Projektauftrag nicht zu den Dateien passt, gilt 
 5. Lizenz des Projektcodes und Übernahme von `LICENSE.md`, `NOTICE.md`, `CITATION.cff` für die Lehrunterlagen in `docs/`.
 6. Format und Werkzeug der Hausarbeit (Markdown, LaTeX oder Word).
 7. Weitergabe der Dumps im Team (Kursplattform oder gemeinsamer Ordner außerhalb des Repos).
+
+
+## 5. Wissenschaftliche Belegzuordnung zu bestehenden Modellannahmen (AP2)
+
+Die bestehenden Annahmen, Datenluecken und Bewertungen in den Abschnitten 1 bis 4 bleiben unveraendert. AP2 liefert ausschliesslich Literaturverweise zur fachlichen Einordnung; die lokalen Werte, Datenbefunde und Entscheidungen werden dadurch weder ersetzt noch neu bewertet.
+
+| Bestehender Bezug | Wissenschaftlicher Verweis | Belegart und Abgrenzung |
+|---|---|---|
+| A-02/L-11: Anfangsbestand und Nachschub | [Tappia et al. 2025, S. 495-497]; [Inginshetty et al. 2025, S. 593-596] | Relevanz von Bestands- und Nachschubdaten; lokale Werte nur aus MES |
+| A-03/L-08: Transportboxbestand; begrenzte Uebergabeplaetze | [Tappia et al. 2025, S. 497]; [Tiacci 2024, PDF-S. 10-14]; [Pihnastyi et al. 2025, S. 17-19] | Kapazitaets- und Pufferwirkung; Werkstueckpuffer sind nicht Materialboxen |
+| A-04/A-11: Kommissionierplatz und Vorlauf | [Simões et al. 2025, S. 7028-7034]; [Prabhu et al. 2024, S. 51-52]; [Prabhu et al. 2025, S. 461, 465]; [Lödding et al. 2025, S. 2298-2299] | Bedeutung der Ressourcenkapazitaet; keine Bestaetigung konkreter Zahlen |
+| A-06: Satzintegritaet und Stationsreinheit | [Liang et al. 2025, S. 887-888]; [Simões et al. 2025, S. 7013]; [Schmid et al. 2024, PDF-S. 1-3] | Kitkonzept; konkrete lokale Beladungsrestriktionen nicht aus Literatur abgeleitet |
+| A-01/A-10: Weiterfahrt und Umlauf | [Castiglione et al. 2025, S. 515-518] | Analogie des Foerderbandumlaufs; keine Bestaetigung der konkreten Weiterfahrregel |
+| L-02/L-03/L-06, A-09/A-10: Zeitermittlung | [Castiglione 2024, PDF-S. 4, 12-13]; [Ambe 2024, S. 819, 824]; [Puka et al. 2025, S. 13-16] | Ereignissemantik, Zeitstempel und Unsicherheit; lokale Zeiten nicht ersetzt |
+| L-04: Momentaufnahmen statt Historie | [Castiglione 2024, PDF-S. 12-13] | Bedeutung vollstaendiger Beobachtungsfenster |
+| L-05/L-07/L-08: Reservierung und Verortung | [Jericho et al. 2024, S. 274-275]; [Bemthuis/Anbalagan 2026, S. 1492-1493] | Mengen-/Sequenzpruefung und eindeutige Ereignisidentitaet |
+| L-09: Bedarf und Bedarfstermine | [Ralfs et al. 2025, S. 101-102]; [Marques et al. 2025, PDF-S. 8, 11-12] | Bedeutung von Bedarfsvorschau und Lastzustand; keine Prognose |
+| Vorhandene empirische Verteilungen und Szenarioannahmen | [Frey et al. 2025, S. 547-548, 553, 556-558] | Abgrenzung aleatorischer und epistemischer Unsicherheit |
+
+Die Verweise sind ausschliesslich wissenschaftliche Zuarbeit. Sie formulieren keine neuen Annahmen, Forschungsfragen, Versuchsvorschlaege oder Aufgaben.
