@@ -1,6 +1,6 @@
 # Planungsverfahren
 
-Verantwortlich: AP2 (Steckbriefe, Einordnung), AP4 (Umsetzung). Stand: V0 bis V4 umgesetzt, Auswahl von V4 durch das Team offen (#12). Parameterwerte sind Entwürfe bis zur Kalibrierung (#14).
+Verantwortlich fuer die Umsetzung: AP4. Stand: V0 bis V4 umgesetzt, Auswahl von V4 durch das Team offen (#12). Parameterwerte sind Entwürfe bis zur Kalibrierung (#14).
 
 ## 1. Einordnung
 
@@ -190,9 +190,9 @@ Eine optimale Einzelentscheidung beweist keinen insgesamt optimalen Ablauf; daf�
 Parameterwahl und abschließende Prüfung erfolgen auf getrennten Szenarien.
 
 
-## 6. Wissenschaftliche Belegzuordnung (AP2)
+## 6. Wissenschaftliche Belegzuordnung
 
-AP2 ergaenzt ausschliesslich die wissenschaftlichen Belege zu den bereits dokumentierten Projektentscheidungen und Ergebnissen. Massgeblich sind die Abschnitte 1 bis 5, die dort genannten lokalen Nachweise und die Implementierung in `src/matsim/regeln/verfahren.py`. Die folgenden Verweise sind keine neuen Projektergebnisse und keine Aenderung des Entscheidungsmodells. Vollstaendige bibliografische Angaben stehen in [literatur-ergaenzung.md](literatur-ergaenzung.md).
+Die folgenden Belege beziehen sich auf die bereits dokumentierten Projektentscheidungen und Ergebnisse. Massgeblich sind die Abschnitte 1 bis 5, die dort genannten lokalen Nachweise und die Implementierung in `src/matsim/regeln/verfahren.py`. Die folgenden Verweise sind keine neuen Projektergebnisse und keine Aenderung des Entscheidungsmodells. Vollstaendige bibliografische Angaben stehen in [literatur-ergaenzung.md](literatur-ergaenzung.md).
 
 | Bestehender Projektinhalt | Lokaler Nachweis | Wissenschaftlicher Verweis | Belegart |
 |---|---|---|---|
