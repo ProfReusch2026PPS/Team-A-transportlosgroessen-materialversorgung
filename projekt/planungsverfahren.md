@@ -1,6 +1,6 @@
 # Planungsverfahren
 
-Verantwortlich: AP2 (Steckbriefe, Einordnung), AP4 (Umsetzung). Stand: V0 bis V4 umgesetzt, Auswahl von V4 durch das Team offen (#12). Parameterwerte sind Entwürfe bis zur Kalibrierung (#14).
+Verantwortlich: AP2 (Steckbriefe, Einordnung), AP4 (Umsetzung). V0 bis V4 sind umgesetzt; K3 ist als V4 bestätigt. Die im Folgenden als Entwurf bzw. Vorabvergleich bezeichneten Werte sind historisch. Die für den Abschlussvergleich eingefrorenen Werte und ihre Auswahl stehen im [AP5-Ergebnisbericht](ap5-ergebnisse.md).
 
 ## 1. Einordnung
 
@@ -82,7 +82,7 @@ Was das MES tut, wenn mehr als 8 Positionen offen sind, ist aus einem Ablauf mit
 
 - Die Regel braucht nur die Eingangszeit der Sätze, die jeder Planungszustand enthält.
 - Die Bedingung „Bedarfsende des Szenarios“ ist bewusst nicht umgesetzt. Sie bräuchte einen neuen `zusatz`-Schlüssel und damit eine Änderung der Schnittstelle S2 mit AP3. Die Höchstwartezeit deckt das Bedarfsende mit ab, weil auch der letzte Restbedarf spätestens nach dieser Frist versendet wird.
-- Abgrenzung zu V3: Bei V2 bestimmt die Füllschwelle die Charge, die Frist ist nur ein Sicherheitsnetz. Sie ist deshalb deutlich länger als bei V3 (Entwurf in allen Szenarien: 600 s gegenüber 300 s bei V3).
+- Abgrenzung zu V3: Bei V2 bestimmt die Füllschwelle die Charge, die Frist ist ein Sicherheitsnetz. Der ursprüngliche Entwurf setzte 600 s gegenüber 300 s bei V3. Im AP5-Abschlussvergleich ergab die unabhängige Parameterwahl für beide 1.500 s; bei Schwelle acht sind die beiden wirksamen Auslösebedingungen dann gleich.
 
 Umgesetzt in `V2Fuellschwelle` (#35); der Parameter steht seit #43 in allen Szenarien.
 
@@ -107,7 +107,7 @@ Die Dringlichkeitsgrenze ist aus dem Produktionsbedarf abgeleitet: Ein Satz ist 
 
 Für einen Satz mit zwei Teilen ergibt das 264 + 2 × 23 + 1 × 62 + 96 = 468 s. Wartezeiten auf Kommissionierplatz, Box oder Fahrzeug sind nicht enthalten. Ob ein Zuschlag nötig ist, zeigt die Kalibrierung (#14).
 
-**Parameter:** `max_wartezeit_s` (> 0), `vorlauf_s` (≥ 0) oder beide; sind beide gesetzt, gilt die zuerst erreichte Grenze. Die Szenarien setzen derzeit nur `max_wartezeit_s: 300`.
+**Parameter:** `max_wartezeit_s` (> 0), `vorlauf_s` (≥ 0) oder beide; sind beide gesetzt, gilt die zuerst erreichte Grenze. Die Abschlussszenarien verwenden `max_wartezeit_s: 1500`.
 
 ### V4 Engpassabhängige Bündelung (Kandidat K3, vom Team bestätigt)
 

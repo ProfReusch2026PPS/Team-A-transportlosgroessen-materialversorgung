@@ -54,7 +54,7 @@ def test_ressourcen_im_basisfall(anlage, szenarien):
 
 
 def test_bestand_und_materialsaetze_aus_der_anlage(anlage, szenarien):
-    sim = simulation(anlage, szenarien["basis"])
+    sim = simulation(anlage, {**szenarien["basis"], "anlage_abweichungen": {}})
 
     assert sim.freier_bestand[800] == 4
     assert sim.freier_bestand[831] == 5
@@ -118,8 +118,11 @@ def test_offene_werte_sind_nicht_nutzbar(anlage, szenarien):
 
 
 def test_zufall_ist_reproduzierbar_und_je_zeitart_getrennt(anlage, szenarien):
-    szenario = szenarien["unsicherheit"]
     pfad = "kommissionierplatz.pickzeit_je_teil_s"
+    szenario = {
+        **szenarien["basis"],
+        "zeiten": {"modus": "verteilung", "verteilt": [pfad, "fahrzeuge.fahrauftrag_s"]},
+    }
 
     erste = simulation(anlage, szenario, seed=11)
     folge = [erste.dauer(pfad) for _ in range(20)]

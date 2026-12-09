@@ -69,7 +69,7 @@ Stand: abgeschlossen. Zeitverteilungen (`matsim.daten.zeiten.zeitverteilung`, `d
 | **Abnahme** | jedes Verfahren liefert nur zulässige Chargen (`pruefe_charge` ohne Verstoß); kein Verfahren lässt Restbedarf dauerhaft liegen; Verfahren sind ohne Simulation aufrufbar; Enumeration dokumentiert Alternativenzahl, Zielgröße und Horizont |
 | **Anforderungen** | R-03, R-04, R-14 bis R-16, R-49 |
 
-Stand: V0 bis V4 umgesetzt und mit Unit-Tests auf handgebauten Planungszuständen geprüft; Enumeration mit Vergleich aller Verfahren (#13). V4 ist K3 (engpassabhängige Bündelung), vom Team am 07.12.2026 bestätigt (#12). Offen ist die Parameterwahl auf `kalibrierung` (#14), die eine lauffähige Simulation (AP3 Schritt 8) und Kalibrierungsläufe von AP5 braucht.
+Stand: V0 bis V4 umgesetzt und mit Unit-Tests auf handgebauten Planungszuständen geprüft; Enumeration mit Vergleich aller Verfahren (#13). V4 ist K3 (engpassabhängige Bündelung), vom Team am 07.12.2026 bestätigt (#12). Die in AP5 verwendete Parameterwahl auf `kalibrierung` ist im [Ergebnisbericht](ap5-ergebnisse.md) dokumentiert.
 
 ## AP5 Experimente und Auswertung
 
@@ -82,6 +82,8 @@ Stand: V0 bis V4 umgesetzt und mit Unit-Tests auf handgebauten Planungszustände
 | **Schnittstellen** | erhält S3 von AP3; liefert S4 an AP3; liefert Ergebnisse an AP2 |
 | **Abnahme** | ein Befehl erzeugt alle Läufe eines Szenarios neu; gleiche Seeds liefern identische Protokolle; Prüfung erkennt jeden eingebauten Fehler; Kennzahlen stammen nur aus dem Protokoll; K4 geht in der Wartezeit-Zerlegung auf |
 | **Anforderungen** | R-36 bis R-43, R-50 bis R-53 |
+
+Ergebnisse: [AP5-Bericht mit Handlungsempfehlung, Transportauslastung je RASS, Sensitivität und historischem Abgleich](ap5-ergebnisse.md). Die Reihenfolge des Referenzfalls ist bestätigt, nicht die absolute Lieferdauer.
 
 ## Meilensteine
 

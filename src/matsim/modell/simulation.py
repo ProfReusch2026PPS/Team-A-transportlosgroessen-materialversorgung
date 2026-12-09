@@ -1,19 +1,13 @@
 """SimPy-Modell der Materialversorgung (AP3).
 
-Grundgerüst, Versorgungskette sowie Werkstückumlauf und Montage sind umgesetzt.
-Planung (Schritt 6), Bedarfseingang und Laufsteuerung (Schritt 8) sind noch offen.
-
 Die Simulation verarbeitet die Entscheidungen eines Planungsverfahrens mit begrenzten
 Ressourcen. Sie übernimmt keine geplanten Fertigstellungen als Ergebnis und ruft das
 Verfahren nur zu den drei festgelegten Planungsanlässen auf.
-
-Ergänzung zu Schritt 6: Planung, Fristen und Chargenbindung sind implementiert.
 """
 
 from __future__ import annotations
 
-import random
-from collections.abc import Generator, Iterable, Sequence
+from collections.abc import Generator, Iterable, Mapping, Sequence
 from math import isfinite
 from typing import Any
 
@@ -21,7 +15,6 @@ import simpy
 from simpy.events import Event
 from simpy.resources.resource import Request
 
-from matsim.daten.zeiten import Zeitverteilung, lade_verteilungen
 from matsim.kennzahlen.ereignisprotokoll import (
     Ereignis,
     Ereignisprotokoll,
@@ -29,15 +22,23 @@ from matsim.kennzahlen.ereignisprotokoll import (
     Warteursache,
 )
 from matsim.kennzahlen.pruefung import satz_vollstaendig_in_box
-from matsim.modell.anlage import AnlagenFehler, mit_abweichungen, wert
+from matsim.modell.anlage import mit_abweichungen, wert
 from matsim.modell.typen import (
     Anforderung,
     Box,
     Boxplatz,
     BoxZustand,
     Charge,
+    Materialsatz,
     Produktauftrag,
     Werkstueck,
+)
+from matsim.modell.verlauf import (
+    MONTAGEFOLGE,
+    bandsegmente,
+    bedarfsverlauf,
+    dauerverlaeufe,
+    sekunden,
 )
 from matsim.referenz.regeln import (
     auftragsfreigabe,
@@ -66,7 +67,6 @@ ABGLEICH = 10  # Warteursachen ins Protokoll, nach allem anderen (Bauplan, Absch
 KOMMISSIONIERPLATZ = "kommissionierplatz"
 #: Ressource einer Transportbox im Protokoll; welche Box es ist, steht im Feld ``box_id``.
 BOX = "box"
-MONTAGEFOLGE = ("RASS1", "RASS2", "RASS3")  # Arbeitsplan WPNo 1000, nicht die YAML-Reihenfolge
 
 _NR_ZUSCHLAG = 1e-6  # je laufender Nummer; bei gleichem Rang kommt die kleinere Nummer zuerst
 _NR_GRENZE = 100_000  # darüber würde der Zuschlag in den nächsten Rang reichen
@@ -116,28 +116,31 @@ class Simulation:
         verfahren: Planungsverfahren,
         seed: int,
         verlauf: Sequence[Produktauftrag] | None = None,
+        *,
+        dauern: Mapping[str, Sequence[float]] | None = None,
     ) -> None:
         name = szenario.get("name", "ohne Namen")
         self.anlage = mit_abweichungen(anlage, szenario.get("anlage_abweichungen") or {}, name)
         self.szenario = szenario
         self.verfahren = verfahren
         self.seed = seed
-        #: Vorab erzeugter Bedarfsverlauf; ohne Angabe erzeugt ihn der Runner (Schritt 8).
-        self.verlauf = verlauf
+        self.verlauf = tuple(verlauf) if verlauf is not None else None
         self.env = simpy.Environment()
         self.protokoll = Ereignisprotokoll()
 
         # --- Zeiten (Bauplan, Abschnitt 4) ----------------------------------------------------
         zeiten = szenario.get("zeiten") or {}
+        if dauern is None:
+            produkte = (
+                len(self.verlauf) if self.verlauf is not None
+                else szenario.get("bedarf", {}).get("produkte", 0)
+            )
+            dauern = dauerverlaeufe(zeiten, seed, self.anlage, produkte)
         verteilt = zeiten.get("verteilt", []) if zeiten.get("modus") == "verteilung" else []
-        self._verteilungen: dict[str, Zeitverteilung] = {}
-        if verteilt:
-            alle = lade_verteilungen()
-            fehlend = [pfad for pfad in verteilt if pfad not in alle]
-            if fehlend:
-                raise AnlagenFehler(f"Szenario {name}: keine Verteilung für {fehlend}")
-            self._verteilungen = {pfad: alle[pfad] for pfad in verteilt}
-        self._stroeme: dict[str, random.Random] = {}
+        if set(dauern) != set(verteilt):
+            raise ValueError(f"Szenario {name}: Dauerverläufe passen nicht zu zeiten.verteilt")
+        # Je Simulation eigene Lesepositionen; die gemeinsamen Folgen werden nie verändert.
+        self._dauerfolgen = {pfad: iter(tuple(folge)) for pfad, folge in dauern.items()}
 
         # --- Begrenzte Ressourcen (Bauplan, Abschnitt 3) --------------------------------------
         self.stationen: tuple[str, ...] = tuple(self.anlage["stationen"])
@@ -148,7 +151,8 @@ class Simulation:
         self.fahrzeuge = self._regal(f"fahrzeug_{i}" for i in range(1, anzahl_fahrzeuge + 1))
         self.box_positionen: int = wert(self.anlage, "box.positionen")
         anzahl_boxen = wert(self.anlage, "box.transportboxen_frei")
-        self.boxen = self._regal(Box(i, self.box_positionen) for i in range(1, anzahl_boxen + 1))
+        self._alle_boxen = {i: Box(i, self.box_positionen) for i in range(1, anzahl_boxen + 1)}
+        self.boxen = self._regal(self._alle_boxen.values())
         self.uebergabeplaetze: dict[str, simpy.Store] = {}
         self.montagestationen: dict[str, simpy.PriorityResource] = {}
         for station in self.stationen:
@@ -192,6 +196,10 @@ class Simulation:
         #: Historie; alle noch nicht verarbeiteten Meldungen bilden den nächsten Sammelaufruf.
         self.anlaesse: list[Anlass] = []
         self.werkstuecke: dict[str, Werkstueck] = {}
+        self._gelieferte_chargen: set[str] = set()
+        self._fertige_produkte = 0
+        self._gestartet = False
+        self.letzter_fortschritt_s: float | None = None
 
     def _regal(self, dinge: Iterable[Any]) -> simpy.Store:
         """Ein ``simpy.Store`` mit benannten Einheiten; ``get()`` liefert die vorderste."""
@@ -204,21 +212,20 @@ class Simulation:
     def dauer(self, pfad: str) -> float:
         """Dauer in Sekunden zum Parameterpfad aus ``anlage.yaml``.
 
-        Festwert, außer der Pfad steht im Szenario unter ``zeiten.verteilt``: dann ein Messwert
-        aus der empirischen Verteilung, gezogen aus einem eigenen Zufallsstrom je Parameter.
+        Festwert, außer der Pfad steht im Szenario unter ``zeiten.verteilt``: dann der
+        nächste Wert aus der vorab für diesen Seed und Parameter gezogenen Dauerfolge.
         """
-        if pfad in self._verteilungen:
-            return float(self._verteilungen[pfad].ziehe(self._strom(pfad)))
+        if pfad in self._dauerfolgen:
+            try:
+                return sekunden(next(self._dauerfolgen[pfad]), pfad)
+            except StopIteration:
+                raise SimulationsFehler(f"Vorab erzeugte Dauerfolge für {pfad} erschöpft") from None
         return float(wert(self.anlage, pfad))
-
-    def _strom(self, pfad: str) -> random.Random:
-        """Eigener Zufallsstrom je Parameter, damit V0 bis V4 dieselben Dauerfolgen sehen."""
-        if pfad not in self._stroeme:
-            self._stroeme[pfad] = random.Random(f"{self.seed}/{pfad}")
-        return self._stroeme[pfad]
 
     def protokolliere(self, ereignis: Ereignistyp, **felder: Any) -> Ereignis:
         """Schreibt eine Zeile mit der aktuellen Simulationszeit ins Ereignisprotokoll."""
+        if ereignis in (Ereignistyp.CHARGE_GEBUNDEN, Ereignistyp.LIEFERUNG, Ereignistyp.MONTAGE_ENDE):
+            self.letzter_fortschritt_s = self.env.now
         return self.protokoll.schreibe(self.env.now, ereignis, **felder)
 
     def setze_warteursache(
@@ -274,19 +281,22 @@ class Simulation:
 
     def _erfasse_bedarf(self, _ereignis: Event) -> None:
         for anforderung in sorted(self._bedarf_je_zeit.pop(self.env.now), key=lambda a: a.id):
-            if anforderung.id in self.anforderungen:
-                raise SimulationsFehler(f"Anforderung {anforderung.id} bereits erfasst")
-            satz = anforderung.satz
-            if (
-                satz.anforderung_id != anforderung.id or satz.station != anforderung.station
-                or satz.komponenten != self.materialsatz.get(anforderung.station)
-            ):
-                raise SimulationsFehler(f"{anforderung.id}: unpassender Materialsatz")
-            self.anforderungen[anforderung.id] = self.offene[anforderung.id] = anforderung
-            ids = {"anforderung_id": anforderung.id, "ressource": anforderung.station}
-            self.protokolliere(Ereignistyp.BEDARF_EINGANG, **ids)
-            self.protokolliere(Ereignistyp.SATZ_GEBILDET, **ids)
-            self.melde_anlass(Planungsanlass.BEDARFSEINGANG, anforderung.id)
+            self._erfasse_anforderung(anforderung)
+
+    def _erfasse_anforderung(self, anforderung: Anforderung) -> None:
+        if anforderung.id in self.anforderungen:
+            raise SimulationsFehler(f"Anforderung {anforderung.id} bereits erfasst")
+        satz = anforderung.satz
+        if (
+            satz.anforderung_id != anforderung.id or satz.station != anforderung.station
+            or satz.komponenten != self.materialsatz.get(anforderung.station)
+        ):
+            raise SimulationsFehler(f"{anforderung.id}: unpassender Materialsatz")
+        self.anforderungen[anforderung.id] = self.offene[anforderung.id] = anforderung
+        ids = {"anforderung_id": anforderung.id, "ressource": anforderung.station}
+        self.protokolliere(Ereignistyp.BEDARF_EINGANG, **ids)
+        self.protokolliere(Ereignistyp.SATZ_GEBILDET, **ids)
+        self.melde_anlass(Planungsanlass.BEDARFSEINGANG, anforderung.id)
 
     def melde_anlass(self, art: Planungsanlass, detail: str = "") -> None:
         """Plant beim ersten Anlass einen Aufruf nach allen fachlichen Ereignissen dieser Zeit."""
@@ -386,8 +396,36 @@ class Simulation:
     # --- Prozesse (Bauplan, Abschnitte 5, 7 und 8) ---------------------------------------------
 
     def bedarfseingang(self):
-        """Prozess: legt je Produktauftrag die Anforderungen an und startet das Werkstück."""
-        raise NotImplementedError("AP3 Schritt 8: Bedarfseingang")
+        """Nur eingegangene Aufträge werden für den Planer sichtbar (A-16)."""
+        if self.verlauf is None:
+            self.verlauf = bedarfsverlauf(self.szenario["bedarf"])
+        if not self.verlauf:
+            return
+        zufahrt = sekunden(self.szenario["bedarf"].get("zufahrt_s"), "bedarf.zufahrt_s")
+        nummern = set()
+        for auftrag in self.verlauf:
+            if type(auftrag.nr) is not int or not 1 <= auftrag.nr < _NR_GRENZE or auftrag.nr in nummern:
+                raise ValueError(f"Doppelte oder ungültige Auftragsnummer: {auftrag.nr!r}")
+            nummern.add(auftrag.nr)
+            auftragsfreigabe(auftrag)
+        for auftrag in sorted(self.verlauf, key=lambda a: (a.eingang_s, a.nr)):
+            yield Termin(self.env, auftrag.eingang_s - self.env.now, BEDARF, nr=auftrag.nr)
+            # Plantermine sind Sollankünfte mit nominalen Zeiten, keine Vorschau auf
+            # zukünftige Ziehungen, Werkstückumläufe oder Warteschlangen.
+            soll = auftrag.freigabe_s + wert(self.anlage, "werkstueckumlauf.auslagern_s") + zufahrt
+            for i, station in enumerate(MONTAGEFOLGE):
+                if i:
+                    von = MONTAGEFOLGE[i - 1]
+                    soll += wert(self.anlage, f"stationen.{von}.belegung_je_werkstueck_s")
+                    soll += bandsegmente(self.anlage, von, station) * wert(
+                        self.anlage, "werkstueckumlauf.bandsegment_s"
+                    )
+                kennung = f"A{auftrag.nr:03d}-{station}"
+                self._erfasse_anforderung(Anforderung(
+                    kennung, station, auftrag.nr, 1, auftrag.eingang_s, soll,
+                    Materialsatz(kennung, station, self.materialsatz[station]),
+                ))
+            self.env.process(self.werkstueckumlauf(auftrag, zufahrt_s=zufahrt))
 
     def versorgung(self, charge: Charge, box: Box):
         """Prozess je Charge: Kommissionierung, dann Hintransport bis zur Lieferung.
@@ -446,7 +484,8 @@ class Simulation:
                 self.setze_warteursache([satz.anforderung_id], None)
                 for pno, menge in satz.komponenten:
                     for _ in range(menge):
-                        yield self.env.timeout(self.dauer("kommissionierplatz.pickzeit_je_teil_s"))
+                        pickzeit = self.dauer("kommissionierplatz.pickzeit_je_teil_s")
+                        yield self.env.timeout(pickzeit)
                         box.plaetze.append(Boxplatz(len(box.plaetze) + 1, pno, satz.anforderung_id))
                         self.protokolliere(
                             Ereignistyp.TEIL_GEPICKT,
@@ -454,6 +493,7 @@ class Simulation:
                             ressource=KOMMISSIONIERPLATZ,
                             pno=pno,
                             menge=1,
+                            dauer_s=pickzeit,
                             **ids,
                         )
                 self.setze_warteursache([satz.anforderung_id], Warteursache.KOMMISSIONIERUNG)
@@ -524,6 +564,7 @@ class Simulation:
         if platz in self.box_an_platz:
             raise SimulationsFehler(f"Charge {charge.id}: Übergabeplatz {platz} ist schon belegt")
         self.chargen_in_versorgung -= 1
+        self._gelieferte_chargen.add(charge.id)
         if self.chargen_in_versorgung < 0:
             raise SimulationsFehler(f"Charge {charge.id}: mehr Lieferungen als gebundene Chargen")
         box.zustand = BoxZustand.AN_STATION
@@ -619,7 +660,7 @@ class Simulation:
     def werkstueckumlauf(
         self, auftrag: Produktauftrag, *, zufahrt_s: float
     ) -> Generator[Event, None, None]:
-        """Start durch den Bedarfseingang; die Zufahrt nach dem Auslagern ist noch offen (#20)."""
+        """Start durch den Bedarfseingang; Zufahrt nach dem Auslagern gemäß Szenario."""
         werkstueck = Werkstueck(auftrag)
         freigabe = auftragsfreigabe(auftrag)
         if werkstueck.id in self.werkstuecke or freigabe < self.env.now:
@@ -629,13 +670,10 @@ class Simulation:
         self.werkstuecke[werkstueck.id] = werkstueck
         yield self.env.timeout(freigabe - self.env.now)
         fahrt = self.dauer("werkstueckumlauf.auslagern_s") + zufahrt_s
-        schleife = wert(self.anlage, "werkstueckumlauf.schleife")
 
         for index, station in enumerate(MONTAGEFOLGE):
             if index:
-                von = wert(self.anlage, f"stationen.{MONTAGEFOLGE[index - 1]}.resource_id")
-                nach = wert(self.anlage, f"stationen.{station}.resource_id")
-                segmente = (schleife.index(nach) - schleife.index(von)) % len(schleife)
+                segmente = bandsegmente(self.anlage, MONTAGEFOLGE[index - 1], station)
                 fahrt = sum(self.dauer("werkstueckumlauf.bandsegment_s") for _ in range(segmente))
 
             kennung = f"A{auftrag.nr:03d}-{station}"
@@ -670,6 +708,7 @@ class Simulation:
                     wert(self.anlage, "werkstueckumlauf.weiterfahrt_bei_materialmangel"),
                     self.dauer("werkstueckumlauf.umlaufzeit_s"),
                 )
+        self._fertige_produkte += 1
 
     def montage(
         self, bedarf: Anforderung, werkstueck: Werkstueck, box: Box, platz: str
@@ -725,5 +764,39 @@ class Simulation:
             self.protokolliere(Ereignistyp.RESERVIERUNG_AUFGELOEST, **ids)
 
     def laufe(self) -> Ereignisprotokoll:
-        """Startet die Prozesse und läuft bis zum Endkriterium oder zur maximalen Laufzeit."""
-        raise NotImplementedError("AP3 Schritt 8: Simulationslauf")
+        """Verarbeitet auch alle Ereignisse genau auf der Zeitgrenze, einschließlich Rückgaben."""
+        if self._gestartet or self.env.now != 0:
+            raise SimulationsFehler("Je Replikation ist eine neue Simulation erforderlich")
+        laufzeit = self.szenario["laufzeit"]
+        if laufzeit["endkriterium"] != "alle_anforderungen_abgeschlossen_oder_max_laufzeit":
+            raise ValueError(f"Unbekanntes Endkriterium: {laufzeit['endkriterium']!r}")
+        horizont = sekunden(laufzeit["max_laufzeit_s"], "laufzeit.max_laufzeit_s")
+        self._gestartet = True
+        self.env.process(self.bedarfseingang())
+        self.env.timeout(horizont)
+        while True:
+            t = self.env.peek()
+            while self.env.peek() == t:
+                self.env.step()
+            if (self.verlauf is not None and self._fertige_produkte == len(self.verlauf)
+                    and len(self.boxen.items) == len(self._alle_boxen)):
+                grund = "endkriterium"
+                break
+            if t == horizont:
+                grund = "max_laufzeit"
+                break
+
+        for a in self.offene.values():
+            self.protokolliere(Ereignistyp.RESTBEDARF, anforderung_id=a.id,
+                               ressource=a.station, zustand_neu="nicht_gebunden")
+        for charge in self.chargen.values():
+            if charge.id not in self._gelieferte_chargen:
+                box = self._alle_boxen[charge.box_id]
+                for satz in charge.saetze:
+                    self.protokolliere(Ereignistyp.RESTBEDARF, anforderung_id=satz.anforderung_id,
+                                       ressource=charge.station, charge_id=charge.id,
+                                       box_id=str(box.id), zustand_neu=box.zustand)
+        letzte = self.letzter_fortschritt_s
+        self.protokolliere(Ereignistyp.LAUF_ENDE, zustand_neu=grund,
+                           bemerkung=f"letzter_fortschritt_s={letzte if letzte is not None else 'null'}")
+        return self.protokoll

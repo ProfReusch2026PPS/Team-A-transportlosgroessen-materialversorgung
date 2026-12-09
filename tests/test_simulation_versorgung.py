@@ -268,7 +268,10 @@ def test_platz_ist_frei_bevor_eine_gleichzeitige_lieferung_kommt(sim):
 
 
 def test_zufaellige_pickzeiten_kommen_aus_dem_eigenen_strom(anlage, szenarien):
-    szenario = szenarien["unsicherheit"]
+    szenario = {
+        **szenarien["basis"],
+        "zeiten": {"modus": "verteilung", "verteilt": ["kommissionierplatz.pickzeit_je_teil_s"]},
+    }
     sim = Simulation(anlage, szenario, erzeuge("V1"), seed=7)
     vergleich = Simulation(anlage, szenario, erzeuge("V1"), seed=7)
     picks = [vergleich.dauer("kommissionierplatz.pickzeit_je_teil_s") for _ in range(2)]
@@ -460,10 +463,7 @@ def test_volle_station_haelt_die_box_an_der_kommissionierung(anlage, szenarien):
 
 
 def test_zufaellige_fahrzeit_kommt_aus_dem_eigenen_strom(anlage, szenarien):
-    # unsicherheit.yaml verteilt noch fahrzeuge.hintransport_s (Bauplan, Abschnitt 12, Punkt 16),
-    # deshalb ein eigenes Szenario.
-    zeiten = {"modus": "verteilung", "verteilt": ["fahrzeuge.fahrauftrag_s"]}
-    szenario = {**szenarien["basis"], "name": "test", "zeiten": zeiten}
+    szenario = szenarien["unsicherheit"]
     sim = Simulation(anlage, szenario, erzeuge("V1"), seed=7)
     fahrt = Simulation(anlage, szenario, erzeuge("V1"), seed=7).dauer("fahrzeuge.fahrauftrag_s")
     charge, box = binde_von_hand(sim, "RASS1", [1])

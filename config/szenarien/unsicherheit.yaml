@@ -1,27 +1,33 @@
 # Szenario "unsicherheit" (Schnittstelle AP5 -> AP3). Schema: docs/projekt/versuchsplan.md.
-# ENTWURF: Alle Zahlenwerte sind Szenarioannahmen und von AP5 festzulegen und zu begründen.
+# Ein Faktor: tatsächlicher Fahrauftrag, nicht die Mischzeit ab letztem Pick.
 schema_version: 1
 name: unsicherheit
-beschreibung: "Sensitivität: Kommissionier- und Transportzeit als Verteilung statt Festwert"
+beschreibung: "Sensitivität: empirische Dauer des beladenen Fahrauftrags; übrige Dauern fest"
 zweck: abschlusspruefung
 laufzeit:
-  max_laufzeit_s: 14400
+  max_laufzeit_s: 43200
   einschwingphase_s: 0
   endkriterium: alle_anforderungen_abgeschlossen_oder_max_laufzeit
 replikationen:
-  anzahl: 10
-  seeds: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+  anzahl: 60
+  seeds: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70]
 bedarf:
   muster: gleichmaessig
   produkte: 12
+  zufahrt_s: 35
   zwischenankunft_s: 240
 zeiten:
   modus: verteilung
-  # Verteilungen leitet AP1 aus tblfinstep ab (matsim.daten.zeiten.zeitverteilung).
-  verteilt: [kommissionierplatz.pickzeit_je_teil_s, fahrzeuge.hintransport_s]
-anlage_abweichungen: {}
+  verteilt: [fahrzeuge.fahrauftrag_s]
+anlage_abweichungen:
+  materiallager.anfangsbestand.800: 12
+  materiallager.anfangsbestand.811: 12
+  materiallager.anfangsbestand.813: 12
+  materiallager.anfangsbestand.814: 12
+  materiallager.anfangsbestand.831: 12
+  materiallager.vollstaendige_produkte_aus_anfangsbestand: 12
 verfahren: [V0, V1, V2, V3, V4]
 verfahren_parameter:
-  V2: {fuellschwelle_positionen: 8, hoechstwartezeit_s: 600}
-  V3: {max_wartezeit_s: 300}
-  V4: {hoechstwartezeit_s: 1800}
+  V2: {fuellschwelle_positionen: 8, hoechstwartezeit_s: 1500}
+  V3: {max_wartezeit_s: 1500}
+  V4: {hoechstwartezeit_s: 1200}
