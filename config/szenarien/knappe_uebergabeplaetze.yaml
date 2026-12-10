@@ -1,11 +1,11 @@
 # Szenario "knappe_uebergabeplaetze" (Schnittstelle AP5 -> AP3). Schema: docs/projekt/versuchsplan.md.
-# ENTWURF: Alle Zahlenwerte sind Szenarioannahmen und von AP5 festzulegen und zu begründen.
+# Gegenüber der Basis nur ein Übergabeplatz je Station.
 schema_version: 1
 name: knappe_uebergabeplaetze
 beschreibung: "Stress 2 (Alternative): ein Übergabeplatz je Station"
 zweck: abschlusspruefung
 laufzeit:
-  max_laufzeit_s: 14400
+  max_laufzeit_s: 43200
   einschwingphase_s: 0
   endkriterium: alle_anforderungen_abgeschlossen_oder_max_laufzeit
 replikationen:
@@ -14,12 +14,22 @@ replikationen:
 bedarf:
   muster: gleichmaessig
   produkte: 12
+  zufahrt_s: 35
   zwischenankunft_s: 240
 zeiten:
   modus: fest
-anlage_abweichungen: {stationen.RASS1.uebergabeplaetze: 1, stationen.RASS2.uebergabeplaetze: 1, stationen.RASS3.uebergabeplaetze: 1}
+anlage_abweichungen:
+  materiallager.anfangsbestand.800: 12
+  materiallager.anfangsbestand.811: 12
+  materiallager.anfangsbestand.813: 12
+  materiallager.anfangsbestand.814: 12
+  materiallager.anfangsbestand.831: 12
+  materiallager.vollstaendige_produkte_aus_anfangsbestand: 12
+  stationen.RASS1.uebergabeplaetze: 1
+  stationen.RASS2.uebergabeplaetze: 1
+  stationen.RASS3.uebergabeplaetze: 1
 verfahren: [V0, V1, V2, V3, V4]
 verfahren_parameter:
-  V2: {fuellschwelle_positionen: 8, hoechstwartezeit_s: 600}
-  V3: {max_wartezeit_s: 300}
-  V4: {hoechstwartezeit_s: 1800}
+  V2: {fuellschwelle_positionen: 8, hoechstwartezeit_s: 1500}
+  V3: {max_wartezeit_s: 1500}
+  V4: {hoechstwartezeit_s: 1200}

@@ -1,6 +1,6 @@
 # Kennzahlen
 
-Verantwortlich: AP5. Alle Kennzahlen werden ausschließlich aus dem Ereignisprotokoll berechnet (`src/matsim/kennzahlen/ereignisprotokoll.py`). Zeiten in Sekunden. Stand: Definitionen als Entwurf, Berechnung noch nicht umgesetzt.
+Verantwortlich: AP5. Die [Auswertung](../src/matsim/kennzahlen/kennzahlen.py) liest die gemessenen Ereignisse, die effektive Anlage liefert ausschließlich die Bezugsgrößen (z. B. Boxpositionen und Flottengröße). Zeiten in Sekunden. Ergebnisse: [AP5-Bericht](ap5-ergebnisse.md).
 
 Kennzahlen brauchen definierte Zeit-, Mengen- und Zustandsdaten; die Lehrunterlagen verweisen dafür auf [ISO 22400] ([Kapitel 12](../12-smart-factory-mes-und-zielorientierte-prozessverbesserung.md), Abschnitt „Ereignisdaten statt nur Bestandsaufnahme“). Zu jeder Kennzahl gehört die kritische Frage, was genau gezählt wird ([Kapitel 06](../06-auftragskoordination-bestand-controlling.md), Abschnitt „PPS-Controlling“).
 
@@ -12,11 +12,11 @@ Kennzahlen brauchen definierte Zeit-, Mengen- und Zustandsdaten; die Lehrunterla
 | K2 | Fahrzeugbelegungszeit | Zeit, in der Fahrzeuge an einen Auftrag gebunden sind | Summe über alle Fahrzeuge und Aufträge: Freigabe minus Bindung | enthält kein Warten vor vollem Zielpuffer: Die Box wartet darauf an der Kommissionierung, ohne Fahrzeug (A-12); Hin- und Rückfahrt getrennt ausweisen |
 | K3 | Boxauslastung | Anteil belegter Boxpositionen je Hintransport | belegte Positionen / 8, gemittelt über die Hintransporte | zusätzlich Verteilung angeben, nicht nur den Mittelwert |
 | K4 | Zeit bis zur Materialbereitstellung | je Anforderung: Zeit vom Bedarfseingang bis zur Lieferung am Übergabeplatz | t(`lieferung`) − t(`bedarf_eingang`) | Median, Mittel und 90-%-Quantil je Station |
-| K5 | Materialbedingte Montageverzögerung | je Anforderung: Verzögerung des Montagebeginns, die auf fehlendes Material entfällt | t(`montage_beginn`) − t(erste `werkstueck_ankunft` an der Station), sofern bei der ersten Ankunft der Satz fehlte; sonst 0 | Verzögerung durch belegte Station oder laufende Vorgängerarbeit zählt nicht dazu |
+| K5 | Materialbedingte Montageverzögerung | je begonnene Montage: Zeitverlust durch Weiterfahrt(en) bei Materialmangel | t(erfolgreiche Ankunft) − t(erste Ankunft an derselben Station); ohne Weiterfahrt 0 | Eine anschließende Warteschlange bis `montage_beginn` und Verzögerung aus Vorgängerstationen werden nicht als lokaler Materialmangel gezählt |
 | K6 | Offener Restbedarf | Anforderungen, die am Laufende nicht geliefert sind | Anzahl und Liste mit letztem Zustand | getrennt nach „nicht gebunden“, „in Kommissionierung“, „unterwegs“ |
 | K7 | Wartezeit-Zerlegung | je Anforderung die Wartezeit je Ursache | Summe der Intervalle `warten_beginn` bis `warten_ende` je Ursache | Regel in Abschnitt 2 |
 | K8 | Verpasste Bearbeitungsmöglichkeiten | je Station: Werkstückankünfte, bei denen der Satz fehlte | Anzahl `weiterfahrt_materialmangel` | getrennt von K9 |
-| K9 | Tatsächlicher Stationsstillstand | je Station: Zeit ohne Arbeit | Laufzeit minus Summe der Intervalle `montage_beginn` bis `montage_ende` | zusätzlich der materialbedingte Anteil: Stillstandszeit, in der ein Werkstück verfügbar gewesen wäre und nur der Satz fehlte |
+| K9 | Tatsächlicher Stationsstillstand | je Station: Zeit ohne Arbeit | Laufzeit minus Summe der Intervalle `montage_beginn` bis `montage_ende` | Der kausal materialbedingte Anteil ist bei Weiterfahrten ohne kontrafaktischen Verlauf nicht identifizierbar (`null`, nicht K8 × Umlaufzeit) |
 
 Ergänzend zu berichten: Zahl erledigter Montagevorgänge, Laufzeit bis zum Endkriterium, Stillstände ohne Fortschritt.
 
@@ -55,3 +55,4 @@ Beide fallen nicht zusammen: Eine Station kann eine Möglichkeit verpassen und t
 - Bei zufälligen Dauern: Mittelwert über die Replikationen mit Streuungsangabe; gepaarter Vergleich je Seed.
 - Die Einschwingphase des Szenarios wird aus Zeitkennzahlen ausgeschlossen, nicht aus der Mengenbilanz.
 - Kennzahlen eines Laufs werden nur berichtet, wenn die unabhängige Prüfung keinen Verstoß meldet.
+- Je Zielstation werden beladene Hinfahrten, Leerboxrückfahrten, vollständige Sätze pro Hinfahrt, Histogramm der belegten Positionen sowie die Fahrzeugbindungssekunden in beiden Richtungen ausgewiesen. Hin- und Rückzeiten zur Station / (Laufzeit × Fahrzeuganzahl) sind ihr additiver Anteil an der gemeinsamen Flottenkapazität. Fahrten für Quellboxen sind darin nicht explizit enthalten.

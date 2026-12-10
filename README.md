@@ -53,14 +53,14 @@ Vier Schnittstellen sind bereits als Dateien festgelegt, damit alle parallel sta
 | Zeitansätze aus der Schritthistorie | Median und Quantile lauffähig; empirische Verteilungen für das Unsicherheitsszenario in `data/processed/zeitverteilungen.json` |
 | Datenbankzugriff (nur lesend) | gegen eine lokale MariaDB mit allen sechs Dumps geprüft, alle Tabellen zeilengleich mit dem Import; Labordatenbank nicht nötig |
 | `config/anlage.yaml` | vollständig mit Herkunft je Wert, von AP3 freigegeben; offen nur die Wiederkehrregel (Referenzpaket) |
-| Szenario-Dateien | Schema fest, Zahlenwerte sind Entwürfe |
+| Szenario-Dateien | AP5-Versuchsannahmen und auf getrenntem Bedarfsverlauf kalibrierte Parameter |
 | Planungsschnittstelle, Ereignisprotokoll-Schema | festgelegt |
 | Prüfregeln Satzvollständigkeit und Chargenzulässigkeit | lauffähig, mit absichtlich fehlerhaften Fällen getestet |
-| Simulation (SimPy-Modell) | nur Gerüst, keine Ablauflogik |
-| Planungsverfahren V0 bis V4 | umgesetzt und mit Unit-Tests geprüft; Parameter und Vergleichsläufe offen |
+| Simulation (SimPy-Modell) | Versorgung, Montage, Leerboxrücklauf, Planung und Laufsteuerung ausführbar |
+| Planungsverfahren V0 bis V4 | umgesetzt, getestet und in AP5 verglichen |
 | Referenzregeln | nur Signaturen; das Referenzpaket des Dozenten fehlt im Repo |
-| Kennzahlen, Wartezeit-Zerlegung, Mengenbilanz- und Kapazitätsprüfung | nur Gerüst |
-| Szenario-Runner, Ergebnisse, Diagramme | nur Gerüst |
+| Kennzahlen, Wartezeit-Zerlegung, Mengenbilanz- und Kapazitätsprüfung | aus Ereignisprotokollen, einschließlich Hin-/Rückfahrten je Zielstation und Manipulationstests |
+| Szenario-Runner, Ergebnisse, Diagramme | [AP5: Handlungsempfehlung, Tabellen und Grenzen](projekt/ap5-ergebnisse.md); reproduzierbar mit `python -m matsim.experimente.kampagne` |
 | Hausarbeit | nur Gliederung |
 
 Offene Entscheidungen und fehlende Unterlagen stehen in [docs/projekt/annahmen-und-datenluecken.md](docs/projekt/annahmen-und-datenluecken.md).
@@ -85,7 +85,7 @@ Dumps ablegen: Die sechs SQL-Dumps aus dem Kursmaterial (`MES_database_snapschot
 .venv\Scripts\python -m ruff check .
 ```
 
-Erwartetes Ergebnis: Der Import erzeugt sechs SQLite-Dateien in `data/interim/` mit je 62 Tabellen. `pytest` meldet mit den Dumps 61 bestandene, 2 übersprungene (Vergleich mit einer MariaDB, nur wenn eine erreichbar ist) und 25 erwartbar fehlschlagende Tests (`xfailed`); letztere sind die Invarianten der Simulation, die scharf werden, sobald die Simulation existiert. Ohne Dumps werden die Datentests übersprungen. Der Smoke-Test endet mit „Smoke-Test bestanden“ und simuliert nichts.
+Erwartetes Ergebnis: Der Import erzeugt sechs SQLite-Dateien in `data/interim/` mit je 62 Tabellen. Die Simulationsinvarianten sind reguläre Tests. Ohne Dumps werden die betreffenden Datentests übersprungen; die zwei Live-Vergleiche benötigen eine entsprechend konfigurierte MariaDB. Der Smoke-Test endet mit „Smoke-Test bestanden“ und simuliert nichts. Für die AP5-Simulation sind weder Live-Zugriff noch Rohdumps nötig.
 
 Live-Zugriff (optional, nur im Labornetz, nur lesend): `.env.example` nach `.env` kopieren, die Zugangsdaten aus den Kursunterlagen eintragen und das Extra installieren.
 

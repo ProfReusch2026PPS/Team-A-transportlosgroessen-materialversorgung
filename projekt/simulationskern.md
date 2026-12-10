@@ -6,6 +6,8 @@ Dieser Bauplan beschreibt, wie der Simulationskern in `src/matsim/modell/simulat
 
 ## Stand der Umsetzung
 
+Nachtrag AP5: Die Laufsteuerung verarbeitet jetzt Bedarfseingänge, Freigaben, Endkriterium und Zeitabbruch. Die Invarianten werden ohne `xfail` geprüft. Der [historische Vergleich und die Abschlussläufe](ap5-ergebnisse.md) dokumentieren auch die Abweichungen des Modells. Die folgende Übersicht und die Prototypzahlen weiter unten sind der ursprüngliche Bauplan.
+
 Nachtrag #27: **Schritt 6 ist auf dem Planungsbranch umgesetzt und getestet**. Der Nachweis für diesen Schritt steht in Abschnitt 6; die folgende Übersicht beschreibt seinen Ausgangsstand.
 
 | Schritt | Inhalt | Issue | Stand |
@@ -187,7 +189,7 @@ Das `min` weicht bewusst von der Formel in `anlage.yaml` ab: Eine Charge mit nur
 
 **Vorab erzeugte Eingangsverläufe:** Der Bedarf kommt nicht aus dem Kern, sondern aus `erzeuge_verlaeufe(szenario, seed)` im Runner (AP5). `Simulation` nimmt einen fertigen Verlauf als optionalen Parameter `verlauf` und ruft den Runner nur auf, wenn keiner übergeben wird. Tests geben kleine Verläufe von Hand vor. Für M2 reicht eine Minimalfassung für `muster: gleichmaessig` (Abschnitt 5).
 
-**Zu korrigieren:** `unsicherheit.yaml` nennt `fahrzeuge.hintransport_s` als verteilte Zeit. Weil der Kern `fahrauftrag_s` nutzt, hätte die Verteilung keine Wirkung. AP5 sollte den Eintrag auf `fahrzeuge.fahrauftrag_s` ändern.
+**In AP5 korrigiert:** `unsicherheit.yaml` verteilt `fahrzeuge.fahrauftrag_s`. Die Mischzeit `hintransport_s` wird nicht zusätzlich zur simulierten Wartezeit gezogen.
 
 ## 5 Bedarfseingang
 

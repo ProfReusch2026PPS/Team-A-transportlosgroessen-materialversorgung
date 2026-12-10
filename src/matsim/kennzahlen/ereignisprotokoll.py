@@ -8,7 +8,7 @@ Zeiten sind Sekunden. Gleichzeitige Ereignisse werden über ``lfd_nr`` eindeutig
 from __future__ import annotations
 
 import csv
-from dataclasses import asdict, dataclass, fields
+from dataclasses import dataclass, fields
 from enum import StrEnum
 from pathlib import Path
 
@@ -35,6 +35,7 @@ class Ereignistyp(StrEnum):
     MONTAGE_ENDE = "montage_ende"
     LEERBOX_RUECK_BEGINN = "leerbox_rueck_beginn"
     LEERBOX_RUECK_ENDE = "leerbox_rueck_ende"
+    RESTBEDARF = "restbedarf"
     LAUF_ENDE = "lauf_ende"
 
 
@@ -70,6 +71,8 @@ class Ereignis:
     pno: int = 0
     menge: int = 0
     bemerkung: str = ""
+    #: Bei TEIL_GEPICKT: beobachtete Bearbeitungsdauer (kein Szenario-Sollwert).
+    dauer_s: float | None = None
 
 
 SPALTEN: tuple[str, ...] = tuple(feld.name for feld in fields(Ereignis))
@@ -97,10 +100,10 @@ class Ereignisprotokoll:
     def speichere_csv(self, pfad: Path) -> None:
         pfad.parent.mkdir(parents=True, exist_ok=True)
         with pfad.open("w", encoding="utf-8", newline="") as datei:
-            schreiber = csv.DictWriter(datei, fieldnames=SPALTEN, lineterminator="\n")
-            schreiber.writeheader()
+            schreiber = csv.writer(datei, lineterminator="\n")
+            schreiber.writerow(SPALTEN)
             for eintrag in self.ereignisse:
-                schreiber.writerow(asdict(eintrag))
+                schreiber.writerow(getattr(eintrag, spalte) for spalte in SPALTEN)
 
 
 def lade_csv(pfad: Path) -> list[Ereignis]:
@@ -115,6 +118,7 @@ def lade_csv(pfad: Path) -> list[Ereignis]:
                     "ereignis": Ereignistyp(zeile["ereignis"]),
                     "pno": int(zeile["pno"]),
                     "menge": int(zeile["menge"]),
+                    "dauer_s": float(zeile["dauer_s"]) if zeile.get("dauer_s") else None,
                 }
             )
             for zeile in csv.DictReader(datei)
