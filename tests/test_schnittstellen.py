@@ -29,9 +29,7 @@ def test_anlage_laedt_und_kennzeichnet_offene_parameter():
         wert(anlage, "werkstueckumlauf.wiederkehrregel")
 
 
-def _schreibe_anlage(
-    tmp_path: Path, aenderungen: dict[tuple[str | int, ...], object]
-) -> Path:
+def _schreibe_anlage(tmp_path: Path, aenderungen: dict[tuple[str | int, ...], object]) -> Path:
     anlage = lade_anlage()
     for pfad, neuer_wert in aenderungen.items():
         knoten = anlage
@@ -54,7 +52,11 @@ def _schreibe_anlage(
         (("stationen", "RASS1", "materialsatz", 800), 0, "positive ganze Zahl"),
         (("kommissionierplatz", "vorlauf_s"), -1, "endliche, nichtnegative Zahl"),
         (("fahrzeuge", "fahrauftrag_s"), float("inf"), "endliche, nichtnegative Zahl"),
-        (("stationen", "RASS1", "montagezeit_s", 800), float("nan"), "endliche, nichtnegative Zahl"),
+        (
+            ("stationen", "RASS1", "montagezeit_s", 800),
+            float("nan"),
+            "endliche, nichtnegative Zahl",
+        ),
         (("werkstueckumlauf", "bandsegment_s"), False, "endliche, nichtnegative Zahl"),
         (("stationen", "RASS1", "zulaessige_teile"), [814], "nicht zulässig"),
         (("stationen", "RASS1", "materialsatz", 800), 8, "ein Satz benötigt 9 Positionen"),
@@ -66,7 +68,9 @@ def test_anlage_lehnt_fachlich_ungueltige_werte_ab(tmp_path, pfad, neuer_wert, m
     fehlerpfad = {
         ("stationen", "RASS1", "zulaessige_teile"): "stationen.RASS1.materialsatz.800",
         ("stationen", "RASS1", "materialsatz", 800): (
-            "stationen.RASS1.materialsatz" if neuer_wert == 8 else "stationen.RASS1.materialsatz.800"
+            "stationen.RASS1.materialsatz"
+            if neuer_wert == 8
+            else "stationen.RASS1.materialsatz.800"
         ),
     }.get(pfad, ".".join(map(str, pfad)))
 
@@ -99,7 +103,9 @@ def test_anlage_erlaubt_geaenderte_gueltige_mengen_und_engpaesse(tmp_path, oberg
 def test_anlage_meldet_fehlende_satzobergrenze_und_erhaelt_offene_dauer(tmp_path):
     anlage = lade_anlage()
     anlage["kommissionierplatz"]["vorlauf_s"] = {
-        "wert": None, "herkunft": "offen", "beleg": "Testdaten: Vorlauf noch nicht bekannt",
+        "wert": None,
+        "herkunft": "offen",
+        "beleg": "Testdaten: Vorlauf noch nicht bekannt",
     }
     datei = tmp_path / "anlage.yaml"
     datei.write_text(yaml.safe_dump(anlage), encoding="utf-8")

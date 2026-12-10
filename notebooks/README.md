@@ -11,3 +11,13 @@ Explorative Analysen. Wiederverwendbare Logik gehört nach `src/matsim/`, nicht 
 | `05_` | AP5 Auswertung | `05_auswertung_vergleich.ipynb` |
 
 Jedes Paket ändert nur Notebooks mit dem eigenen Präfix. Installation: `pip install -e ".[notebooks]"`. Notebooks ohne Ausgaben speichern, wenn die Ausgaben Rohdaten zeigen.
+
+## Vorhandene Notebooks (Stand 10.12.2026)
+
+| Notebook | Paket | Status |
+|---|---|---|
+| `03_modell_simpy_einstieg.ipynb` | AP3 | Lernnotebook zur SimPy-Einarbeitung (#17); kein Ergebnis für den Verfahrensvergleich, ohne gespeicherte Ausgaben |
+| `04_regeln_enumeration.ipynb` | AP4 | aktuell: Enumeration eines kleinen Falls (#13) mit den eingefrorenen Parametern aus `config/szenarien/basis.yaml`; Zusammenfassung in [planungsverfahren.md](../projekt/planungsverfahren.md), Abschnitt 4 |
+| `04_v4_vorabvergleich.ipynb` | AP4 | historisch: Vorab-Vergleich vor der Wahl von V4 (#12) mit Beispielparametern; nicht die Ergebnisse der Abgabe |
+
+Die Ergebnisse der Abgabe entstehen nicht in Notebooks, sondern mit `python -m matsim.experimente.kampagne` ([AP5-Ergebnisbericht](../projekt/ap5-ergebnisse.md)).

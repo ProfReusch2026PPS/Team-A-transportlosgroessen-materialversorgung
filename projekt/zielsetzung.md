@@ -1,7 +1,9 @@
 # Zielsetzung
 
 Projekt: Transportlosgrößen und Materialversorgung (Team A), Prüfungsprojekt im Modul Produktionsplanung und -steuerung, Operations Management in der IoT Factory.
-Stand: Entwurf vom 24.11.2026. Das Team bestätigt den Entwurf gemeinsam. Bis dahin sind die als „Vorschlag“ markierten Punkte offen.
+Stand: Entwurf vom 24.11.2026, mit PR #31 nach `main` übernommen; nach Auskunft des Teams gültig (siehe Nachtrag).
+
+Nachtrag 10.12.2026: Die Hausarbeit entfällt; Bewertungsgrundlage sind das Repository und die Abschlusspräsentation (Z-E1 und M6 angepasst). Nach Auskunft des Teams gilt diese Zielsetzung einschließlich der Zielhierarchie in Abschnitt 5.2; sie wurde mit PR #31 am 24.11.2026 nach `main` übernommen. Der Erfüllungsstand der Anforderungen steht in der [Anforderungsmatrix](anforderungsmatrix.md), die Ergebnisse im [AP5-Ergebnisbericht](ap5-ergebnisse.md).
 
 Dieses Dokument fasst zusammen, was das Projekt erreichen soll und woran wir den Erfolg messen. Wie wir dabei vorgehen, steht in den Fachdokumenten:
 
@@ -53,7 +55,7 @@ Die Empfehlung nennt ihre Gültigkeitsbedingungen. Sie ist so dokumentiert, dass
 
 | Nr. | Ziel | Erfüllt, wenn | Anforderungen |
 |---|---|---|---|
-| Z-E1 | **Hausarbeit** mit Datenqualitätsanalyse, Entscheidungsmodell, begründeten Verfahren, Simulationsmodell, Ergebnissen und Handlungsempfehlung | alle Gliederungspunkte aus `report/` sind ausgearbeitet; jede Fachaussage hat einen Kurzbeleg; die Empfehlung nennt Gültigkeitsbedingungen | R-02, R-46, R-47 |
+| Z-E1 | **Dokumentation im Repository** (statt Hausarbeit, die entfällt) mit Datenqualitätsanalyse, Entscheidungsmodell, begründeten Verfahren, Simulationsmodell, Ergebnissen und Handlungsempfehlung; dazu die Abschlusspräsentation | jeder Punkt des [Lesewegs](../report/gliederung.md) verweist auf ausgearbeitete Inhalte; jede Fachaussage hat einen Kurzbeleg; die Empfehlung nennt Gültigkeitsbedingungen | R-02, R-46, R-47 |
 | Z-E2 | **Lauffähiger Python-Code**: Planung, Simulation und Prüfung getrennt aufrufbar | auf einem frischen Klon laufen Installation, `pytest`, `ruff check .` und der Beispielaufruf je Baustein ohne Fehler; Ein- und Ausgaben sind dokumentiert | R-50 |
 | Z-E3 | **Reproduzierbare Nachweise**: Datenherkunft, Befundregister, Parameter, Ereignisprotokolle, Basis- und Stressvergleiche, Sensitivitätsanalyse | ein Befehl erzeugt alle Läufe eines Szenarios neu; gleiche Seeds liefern identische Protokolle | R-44, R-51 bis R-53 |
 
@@ -112,7 +114,9 @@ Die Verfahren werden an den Kennzahlen aus [kennzahlen.md](kennzahlen.md) gemess
 | muss 0 sein | K6 offener Restbedarf am Laufende im Basisfall | Vollständigkeit der Versorgung |
 | erklären | K7 Wartezeit-Zerlegung, K9 Stationsstillstand | trennt Bündelungswarten von Warten auf Bestand, Box, Kommissionierung, Transport und Stationskapazität |
 
-### 5.2 Zielhierarchie (Vorschlag, Entscheidung durch das Team)
+### 5.2 Zielhierarchie
+
+Stand 10.12.2026: Nach Auskunft des Teams gilt diese Zielhierarchie (ursprünglich als Vorschlag im Entwurf vom 24.11.2026). Die Parameterwahl in der AP5-Kampagne folgt derselben Reihenfolge (vollständiger Abschluss, dann geringste materialbedingte Montageverzögerung, bei Gleichstand verpasste Gelegenheiten, Fahrten und Bereitstellungszeit; [AP5-Ergebnisbericht](ap5-ergebnisse.md), Abschnitt 1). Die Handlungsempfehlung gewichtet die Ziele nicht, sondern stellt die Abwägung je Bedingung dar.
 
 1. **Restriktionen sind einzuhalten.** Es gibt nur vollständige Sätze in zulässigen Boxen. Die Mengenbilanz bleibt erhalten, und eine Reservierung ist kein zusätzlicher Bestand. Es gibt keine Doppelbindungen. Kein Restbedarf bleibt dauerhaft liegen. Ein Verfahren, das hier verletzt, scheidet aus.
 2. **Hauptziel: die Montage nicht durch Material bremsen.** Das heißt K5 und K8 möglichst klein. Die Versorgung dient der Montage, und genau diese Folge bewertet die Aufgabenstellung.
@@ -160,7 +164,7 @@ Wir orientieren uns an den Zwischenständen der Aufgabenstellung. Kalenderdaten 
 | M3 Referenzplaner | Ende Woche 4 | V0 bis V3 laufen; V0 ist gegen den 09.11.2026 validiert; die unabhängige Prüfung ist vollständig |
 | M4 Verbesserung und Versuche | Wochen 5 bis 6 | V4 ist umgesetzt, die Parameter sind eingefroren, Basis- und Stressfälle sind gelaufen, die Enumeration ist dokumentiert |
 | M5 Sensitivität und Auswertung | Woche 7 | das Unsicherheitsszenario mit Replikationen, Ergebnistabellen und Diagrammen liegt vor |
-| M6 Abgabe | Ende Woche 8 | Hausarbeit, Code mit Beispielaufruf und reproduzierbare Nachweise sind abgegeben |
+| M6 Abgabe | Januar 2027 (Abgabe des Repositorys) | Repository mit Code, Beispielaufruf, Dokumentation und reproduzierbaren Nachweisen sowie die Abschlusspräsentation liegen vor; die Hausarbeit entfällt |
 
 ## 10. Erfolgskriterien
 

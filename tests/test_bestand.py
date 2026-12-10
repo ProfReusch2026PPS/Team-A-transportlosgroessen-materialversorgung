@@ -127,10 +127,14 @@ def test_bedarfsdeckung_zaehlt_nur_bereinigten_freien_bestand():
 
     assert bericht.teile == (
         bedarfsdeckung.Teiledeckung(
-            800, 3, 2, 1, (
+            800,
+            3,
+            2,
+            1,
+            (
                 bedarfsdeckung.Bedarfsbeitrag(a.id, "RASS1", 1),
                 bedarfsdeckung.Bedarfsbeitrag(b.id, "RASS1", 2),
-            )
+            ),
         ),
         bedarfsdeckung.Teiledeckung(
             831, 1, 0, 1, (bedarfsdeckung.Bedarfsbeitrag(c.id, "RASS3", 1),)

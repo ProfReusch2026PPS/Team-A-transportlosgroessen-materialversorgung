@@ -1,7 +1,7 @@
 """Lesender Zugriff auf eine MariaDB mit dem MES4-Schema.
 
 Das ist entweder die Labordatenbank (nur im Labornetz erreichbar) oder eine lokale MariaDB, in
-die die Dumps des Dozenten geladen sind (Anleitung: docs/projekt/datenmodell-mes.md, Abschnitt
+die die Dumps des Dozenten geladen sind (Anleitung: projekt/datenmodell-mes.md, Abschnitt
 4.3). Zugangsdaten kommen ausschließlich aus Umgebungsvariablen (``DB_HOST``, ``DB_USER``,
 ``DB_PASSWORD``, ``DB_NAME``, optional ``DB_PORT``), z. B. aus einer lokalen, nicht versionierten
 ``.env``. Es werden nur ``SELECT``-Abfragen ausgeführt.

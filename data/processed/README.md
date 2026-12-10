@@ -1,6 +1,6 @@
 # Aufbereitete Daten (versioniert)
 
-Kleine Eingabe- und Ergebnistabellen (CSV, Parquet oder JSON), die aus den Dumps abgeleitet sind und von der Simulation oder der Hausarbeit gebraucht werden.
+Kleine Eingabe- und Ergebnistabellen (CSV, Parquet oder JSON), die aus den Dumps abgeleitet sind und von der Simulation oder der Dokumentation gebraucht werden.
 
 Regeln:
 

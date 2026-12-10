@@ -2,7 +2,7 @@
 
 Stand: V0 bis V4 umgesetzt. V4 ist Kandidat K3 (engpassabhängige Bündelung), die
 Teamentscheidung zu V4 steht noch aus (Issue #12).
-Steckbriefe und Begründungen: docs/projekt/planungsverfahren.md.
+Steckbriefe und Begründungen: projekt/planungsverfahren.md.
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ from matsim.regeln.basis import Anlass, Chargenentscheidung, Planungsverfahren, 
 def _in_eingangsfolge(anforderungen: tuple[Anforderung, ...]) -> list[Anforderung]:
     """Sortiert nach Eingangszeit; bei gleicher Zeit entscheidet die kleinere Identität.
 
-    Die Gleichstandsregel folgt docs/projekt/logikstruktur.md, Abschnitt „Gleichzeitige
+    Die Gleichstandsregel folgt projekt/logikstruktur.md, Abschnitt „Gleichzeitige
     Ereignisse“.
     """
     return sorted(anforderungen, key=lambda anforderung: (anforderung.eingang_s, anforderung.id))
@@ -50,7 +50,7 @@ def _bestand_abziehen(anforderung: Anforderung, bestand: dict[int, int]) -> None
 
 #: Schlüssel in ``Planungszustand.zusatz``: Anzahl gebundener Chargen, deren Box noch nicht am
 #: Übergabeplatz abgeliefert ist (vom Ereignis ``charge_gebunden`` bis ``lieferung``).
-#: Dokumentiert in docs/projekt/logikstruktur.md, Abschnitt 4. Wird nur von V0 gelesen.
+#: Dokumentiert in projekt/logikstruktur.md, Abschnitt 4. Wird nur von V0 gelesen.
 CHARGEN_IN_VERSORGUNG = "chargen_in_versorgung"
 
 
@@ -63,7 +63,7 @@ def _chargen_in_versorgung(zustand: Planungszustand) -> int:
     if CHARGEN_IN_VERSORGUNG not in zustand.zusatz:
         raise ValueError(
             f"V0 braucht zusatz[{CHARGEN_IN_VERSORGUNG!r}] im Planungszustand "
-            "(siehe docs/projekt/logikstruktur.md, Abschnitt 4)"
+            "(siehe projekt/logikstruktur.md, Abschnitt 4)"
         )
     wert = zustand.zusatz[CHARGEN_IN_VERSORGUNG]
     if isinstance(wert, bool) or not isinstance(wert, int) or wert < 0:
@@ -300,7 +300,7 @@ class V2Fuellschwelle(Planungsverfahren):
         if self._hoechstwartezeit_s is None:
             raise ValueError(
                 "V2 braucht den Parameter hoechstwartezeit_s (Restbedarfsregel, "
-                "siehe docs/projekt/planungsverfahren.md, Abschnitt V2)"
+                "siehe projekt/planungsverfahren.md, Abschnitt V2)"
             )
         return self._hoechstwartezeit_s
 
@@ -581,7 +581,7 @@ class V4EngpassBuendelung(Planungsverfahren):
         if self._hoechstwartezeit_s is None:
             raise ValueError(
                 "V4 braucht den Parameter hoechstwartezeit_s (Restbedarfsregel, "
-                "siehe docs/projekt/planungsverfahren.md, Abschnitt V4)"
+                "siehe projekt/planungsverfahren.md, Abschnitt V4)"
             )
         return self._hoechstwartezeit_s
 

@@ -1,6 +1,6 @@
 """Bestands- und Reservierungsauswertung eines Snapshots.
 
-Zählregeln (siehe docs/projekt/datenmodell-mes.md):
+Zählregeln (siehe projekt/datenmodell-mes.md):
 
 * Teilebestand wird ausschließlich aus ``tblboxpos`` gezählt (ein Boxplatz = höchstens ein Teil).
 * Boxbestand wird ausschließlich aus ``tblbufferpos`` gezählt (Zeilen mit ``BoxID > 0``).

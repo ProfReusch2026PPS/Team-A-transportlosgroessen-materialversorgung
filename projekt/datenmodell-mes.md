@@ -4,7 +4,7 @@ Verantwortlich: AP1. Stand: Befundregister mit wiederholbaren Prüfungen, Startb
 
 Quelle ist die Datenbank `MES4` (Festo MES4, MariaDB 10.4.32, 64 Tabellen). Der Import (`python -m matsim.daten importiere`) überführt jeden Dump in eine SQLite-Datei mit 62 Tabellen; `tblcustomer` und `tblusercontrol` werden wegen personenbezogener Daten ausgeschlossen. Die Rohdateien bleiben unverändert.
 
-Das Vorgehen folgt den Lesefragen für ein unbekanntes MES-Datenmodell aus [Kapitel 12](../12-smart-factory-mes-und-zielorientierte-prozessverbesserung.md): zuerst Definitionen, aktuelle Auftragsdaten und Historie trennen, dann Auftrag, Position und Arbeitsganginstanz unterscheiden, dann Material, Bestandseinheit und Reservierung verknüpfen.
+Das Vorgehen folgt den Lesefragen für ein unbekanntes MES-Datenmodell aus Kapitel 12 der Lehrunterlagen, Datei `12-smart-factory-mes-und-zielorientierte-prozessverbesserung.md`: zuerst Definitionen, aktuelle Auftragsdaten und Historie trennen, dann Auftrag, Position und Arbeitsganginstanz unterscheiden, dann Material, Bestandseinheit und Reservierung verknüpfen.
 
 Jeder Wert ist einer von vier Arten: **MES-Wert** (direkt gelesen), **abgeleiteter Wert** (berechnet, mit Filter), **Beobachtung** (aus dem Ablauf vom 09.11.2026) oder **Annahme** (steht in [annahmen-und-datenluecken.md](annahmen-und-datenluecken.md)).
 
@@ -412,7 +412,7 @@ den konkreten Versuchsbedarf noch die Entscheidungen des Planers ab.
 
 ## 6. Zeitansätze aus der Historie
 
-Zeitraum 11.06.2025 bis 09.11.2026, 552 abgeschlossene Aufträge. Dauer = `End` minus `Start` je Schritt, Filter wie in B-13 (Start und Ende vorhanden, `ErrorRetVal = 0`). Nach [Kapitel 12](../12-smart-factory-mes-und-zielorientierte-prozessverbesserung.md), Abschnitt „Historische Istzeiten als Rückfluss“, werden Median und Quantile statt des Mittelwerts verwendet, weil einzelne Störungen den Mittelwert verzerren. Alle Werte erzeugt `python -m matsim.daten zeiten`; die Funktionen stehen in `src/matsim/daten/zeiten.py`, die Tests in `tests/test_zeiten.py`.
+Zeitraum 11.06.2025 bis 09.11.2026, 552 abgeschlossene Aufträge. Dauer = `End` minus `Start` je Schritt, Filter wie in B-13 (Start und Ende vorhanden, `ErrorRetVal = 0`). Nach Kapitel 12 der Lehrunterlagen, Datei `12-smart-factory-mes-und-zielorientierte-prozessverbesserung.md`, Abschnitt „Historische Istzeiten als Rückfluss“, werden Median und Quantile statt des Mittelwerts verwendet, weil einzelne Störungen den Mittelwert verzerren. Alle Werte erzeugt `python -m matsim.daten zeiten`; die Funktionen stehen in `src/matsim/daten/zeiten.py`, die Tests in `tests/test_zeiten.py`.
 
 ### 6.1 Schrittdauern
 

@@ -1,4 +1,4 @@
-# Szenario "unsicherheit" (Schnittstelle AP5 -> AP3). Schema: docs/projekt/versuchsplan.md.
+# Szenario "unsicherheit" (Schnittstelle AP5 -> AP3). Schema: projekt/versuchsplan.md.
 # Ein Faktor: tatsächlicher Fahrauftrag, nicht die Mischzeit ab letztem Pick.
 schema_version: 1
 name: unsicherheit

@@ -29,8 +29,11 @@ PFLICHTABSCHNITTE = (
 )
 _ANZAHLEN = {
     "box": (
-        "anzahl_stammdaten", "anzahl_verortet", "anzahl_ohne_ort",
-        "transportboxen_frei", "quellboxen_mit_teilen",
+        "anzahl_stammdaten",
+        "anzahl_verortet",
+        "anzahl_ohne_ort",
+        "transportboxen_frei",
+        "quellboxen_mit_teilen",
     ),
     "materiallager": ("lagerplaetze", "vollstaendige_produkte_aus_anfangsbestand"),
     "kommissionierplatz": ("gleichzeitige_chargen", "quellboxen_je_auftrag", "baender"),
@@ -72,9 +75,7 @@ def _parameterwert(knoten: object, pfad: str, fehler: list[str]) -> object:
     return knoten["wert"]
 
 
-def _ganzzahl(
-    knoten: object, pfad: str, fehler: list[str], *, mindestens: int = 0
-) -> int | None:
+def _ganzzahl(knoten: object, pfad: str, fehler: list[str], *, mindestens: int = 0) -> int | None:
     zahl = _parameterwert(knoten, pfad, fehler)
     if zahl is None:
         return None
@@ -93,7 +94,9 @@ def _pruefe_dauer(knoten: object, pfad: str, fehler: list[str]) -> None:
         (type(dauer) is int and dauer >= 0)
         or (type(dauer) is float and isfinite(dauer) and dauer >= 0)
     ):
-        fehler.append(f"{pfad}: Dauer muss eine endliche, nichtnegative Zahl sein, erhalten {dauer!r}")
+        fehler.append(
+            f"{pfad}: Dauer muss eine endliche, nichtnegative Zahl sein, erhalten {dauer!r}"
+        )
 
 
 def _pruefe_dauern(knoten: dict[Any, Any], pfad: str, fehler: list[str]) -> None:
@@ -112,7 +115,9 @@ def _pruefe_dauern(knoten: dict[Any, Any], pfad: str, fehler: list[str]) -> None
 
 
 def _pruefe_fachwerte(daten: dict[str, Any], fehler: list[str]) -> None:
-    boxpositionen = _ganzzahl(daten["box"].get("positionen"), "box.positionen", fehler, mindestens=1)
+    boxpositionen = _ganzzahl(
+        daten["box"].get("positionen"), "box.positionen", fehler, mindestens=1
+    )
     for abschnitt, namen in _ANZAHLEN.items():
         for name in namen:
             _ganzzahl(daten[abschnitt].get(name), f"{abschnitt}.{name}", fehler)

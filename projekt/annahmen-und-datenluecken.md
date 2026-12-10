@@ -6,7 +6,7 @@ Inhalte von allen Arbeitspaketen. Jede Annahme wird hier eingetragen, bevor sie 
 
 | Nr. | Lücke | Folge | Wer klärt | Stand |
 |---|---|---|---|---|
-| L-01 | **Referenzpaket fehlt im Repo.** Die Aufgabenstellung verweist auf ein Referenzpaket mit Daten, Formaten, Produktionsabschnitt, festen Umgebungsregeln und einem SimPy-Grundgerüst. Vorgegeben sein sollen: Warte- und Übergaberegel bei vollem Zielpuffer, Weiterfahr- und Wiederkehrregel bei Materialmangel, Montagepriorität, Auftragsfreigabe, Fahrzeugzuordnung, Leerboxrückführung | Die Referenzregeln in `src/matsim/referenz/` sind nur Signaturen. Eigene Festlegungen wären erfunden | Team beim Dozenten anfragen | offen, blockiert AP3 ab Meilenstein M2 |
+| L-01 | **Referenzpaket fehlt im Repo.** Die Aufgabenstellung verweist auf ein Referenzpaket mit Daten, Formaten, Produktionsabschnitt, festen Umgebungsregeln und einem SimPy-Grundgerüst. Vorgegeben sein sollen: Warte- und Übergaberegel bei vollem Zielpuffer, Weiterfahr- und Wiederkehrregel bei Materialmangel, Montagepriorität, Auftragsfreigabe, Fahrzeugzuordnung, Leerboxrückführung | Ohne Referenzpaket gibt es keine vorgegebenen Regeln. Die Simulation verwendet dafür die dokumentierten Übergangsregeln A-01, A-10 und A-12 bis A-16 (`src/matsim/referenz/regeln.py`, `src/matsim/modell/simulation.py`); sie sind in allen Vergleichen gleich | Team beim Dozenten anfragen | Referenzpaket liegt nicht vor. Nach Auskunft des Teams (Stand 10.12.2026) dürfen die dokumentierten Annahmen verwendet werden; als reale Anlagenregeln sind sie damit nicht bestätigt |
 | L-02 | Bandlaufzeiten und Umlaufzeit eines Werkstücks sind nicht aufgezeichnet. `tblfinstep.TransportTime` ist im geprüften Ablauf 0. Messbar sind nur 3 der 10 Segmente der inneren Schleife ohne Wartezeit (14 s, datenmodell-mes.md Abschnitt 6.5) | Umlaufzeit nur als Annahme (A-10) | AP1 | geklärt, als Lücke ausgewiesen; Umlaufzeit als Annahme A-10 |
 | L-03 | Fahrten der Robotinos (Ressourcen 20 bis 25) erscheinen nicht als Schritte in `tblfinstep`. Aus `tblmachinereport` lässt sich „Ende letzter Pick bis Ablieferung“ in Warten (Median 15 s) und Fahrauftrag (Median 96 s) zerlegen, für 170 von 229 Ablieferungen (B-22). Rückfahrten der Leerbox und Fahrten der Quellboxen sind nicht erkennbar | Hinfahrt belegt, Rückfahrt als Annahme (A-09); Fahrzeuglast durch Quellboxen nur über deren Anzahl je Auftrag (1 bis 5) | AP1 | geklärt, als Lücke ausgewiesen; Rückfahrt als Annahme A-09 |
 | L-04 | Zustandstabellen ohne Historie (`tblorder`, `tblorderpos`, `tblstep`, `tblbufferpos`, `tblboxpos`, `tblbox`, `tblcarrier`) | Bestandsverläufe nur als sechs Momentaufnahmen; keine Rekonstruktion historischer Bestandsfolgen | als Datenlücke ausweisen | festgestellt |
@@ -19,6 +19,8 @@ Inhalte von allen Arbeitspaketen. Jede Annahme wird hier eingetragen, bevor sie 
 | L-10 | Die Labordatenbank ist nur im Labornetz erreichbar und wurde nicht abgefragt. Grundlage der Arbeit sind die sechs Dumps des Dozenten | Ersatzprüfung: Dumps in eine lokale MariaDB geladen; alle 62 Tabellen aller sechs Snapshots stimmen Zeile für Zeile mit dem SQLite-Import überein, der lesende Zugriff funktioniert (datenmodell-mes.md, Abschnitt 4.4) | AP1 | geklärt |
 
 ## 2. Annahmen
+
+Stand 10.12.2026: Das Referenzpaket (L-01) liegt nicht vor. Nach Auskunft des Teams dürfen die hier dokumentierten Annahmen für die Abgabe verwendet werden. Damit ist keine Bestätigung als reale Anlagenregel verbunden; die Spalte „Zu bestätigen durch“ nennt weiterhin, womit eine Annahme später geprüft werden könnte.
 
 | Nr. | Annahme | Begründung und Beleg | Wirkung | Zu bestätigen durch |
 |---|---|---|---|---|
@@ -48,28 +50,31 @@ Regel: Wenn eine Angabe aus dem Projektauftrag nicht zu den Dateien passt, gilt 
 
 | Nr. | Angabe im Projektauftrag | Tatsächlicher Stand | Umgang |
 |---|---|---|---|
-| D-01 | `docs/00-…` bis `docs/14-…` liegen im Repo | Zu Beginn nicht vorhanden; während des Durchlaufs vom Team ergänzt, inhaltlich identisch mit dem Repo der Lehrmaterialsammlung | unverändert übernommen |
+| D-01 | `docs/00-…` bis `docs/14-…` liegen im Repo | Zu Beginn nicht vorhanden; während der Arbeit lokal ergänzt, inhaltlich identisch mit der Lehrmaterialsammlung. Im versionierten Repo liegen sie nicht | Verweise auf Kapitel der Lehrunterlagen stehen als Textverweis (Kapitelnummer und Dateiname), nicht als Link |
 | D-02 | Sechs Dumps in `MES_database_snapschots/MES_database_snapschots/` | Im Repo lag nur der Dump von 15:57 und die `Readme.md`. Die übrigen fünf wurden aus dem lokalen Download-Ordner kopiert | alle sechs liegen in `data/raw/mes_snapshots/`; der Ursprungsordner ist entfallen |
 | D-03 | `.gitignore` schließt `*.sql`, `*.db`, `*.pdf`, Office-Dateien und Archive aus | Die `.gitignore` war die Python-Standardvorlage ohne diese Einträge. Versioniert waren nur `.gitignore` und `README.md` | Einträge ergänzt |
 | D-04 | `CONTRIBUTING.md`, `NOTICE.md`, `LICENSE.md`, `CITATION.cff`, `assets/`, `.editorconfig`, `.gitattributes` vorhanden | In diesem Repo nicht vorhanden (nur in der Lehrmaterialsammlung) | `CONTRIBUTING.md`, `.editorconfig`, `.gitattributes` neu angelegt; Lizenzdateien nicht kopiert (Teamentscheidung) |
 | D-05 | README beschreibt die Lehrmaterialsammlung | README bestand aus Titel und einem Satz zum Projekt | ersetzt |
 | D-06 | Aufgabenstellung nur als Text zu Team A | Das PDF der Prüfungsprojekte liegt im Repo-Ordner und enthält zusätzlich gemeinsame Anforderungen und Abgaben (Befundregister, Enumeration, unabhängige Prüfung, feste Dauern im Hauptvergleich) sowie den Verweis auf ein Referenzpaket | in `aufgabenstellung.md` und der Anforderungsmatrix aufgenommen; PDF wird nicht versioniert |
-| D-07 | Mehrere Replikationen für jedes Szenario | Laut PDF verwendet der Hauptvergleich feste Dauern; Wiederholungen sind nur bei zufälligen Dauern nötig | Basis- und Stressfälle mit einer Replikation, `unsicherheit` mit zehn |
+| D-07 | Mehrere Replikationen für jedes Szenario | Laut PDF verwendet der Hauptvergleich feste Dauern; Wiederholungen sind nur bei zufälligen Dauern nötig | Basis- und Stressfälle mit einer Replikation, `unsicherheit` mit 60 gepaarten Seeds (Stand der Abschlusskampagne; früher zehn) |
 | D-08 | Bandumlauf mit Weiche an Station 10 zurück zu 1 oder 8 | Station 10 hat drei Ausgänge (1, 8, 11); die Montagestationen liegen in einer geschlossenen Schleife (B-02) | Topologie aus der Datei übernommen |
 | D-09 | Pufferplätze tragen eine Zone, die auf eine Materialgruppe verweist | Alle Box-Pufferplätze tragen Zone 7 („Boxes“), alle Boxplätze Gruppe 9 (B-05) | Stationsreinheit als abgeleitete Regel (A-06) |
 | D-10 | Stichprobengrößen und Kennwerte der Zeitansätze | Mediane stimmen; n weicht um wenige Fälle ab, die indirekte Transportzeit deutlicher (B-13, B-14) | Werte aus der eigenen Auswertung mit dokumentiertem Filter |
 | D-11 | 21 bis 22 Boxen verortet | 21 Boxen in jedem Snapshot; die 22 im letzten Snapshot sind Zeilen, weil Box 11 doppelt steht (B-11) | Befund aufgenommen |
 | D-12 | Snapshot-`Readme.md` bleibt | In `Readme_Dozent.md` umbenannt, weil daneben die eigene `README.md` liegt und Windows Groß- und Kleinschreibung nicht unterscheidet | Inhalt unverändert |
 
-## 4. Offene Entscheidungen des Teams
+## 4. Entscheidungen des Teams und offene Punkte
 
-1. Referenzpaket beim Dozenten anfordern (L-01). Ohne es bleiben die Referenzregeln offen.
+Stand 10.12.2026.
+
+1. Referenzpaket (L-01): liegt nicht vor. Nach Auskunft des Teams dürfen die dokumentierten Annahmen verwendet werden (siehe Abschnitt 2).
 2. Eigene Verbesserung V4: entschieden. Das Team hat am 07.12.2026 K3 (engpassabhängige Bündelung) aus [planungsverfahren.md](planungsverfahren.md) bestätigt (#12).
-3. Zweiter Stressfall: knappe Boxen, knappe Übergabeplätze oder beide.
-4. Sensitivitätsanalyse: unsichere Zeitansätze oder die Bereinigungsentscheidung zum Anfangsbestand (A-02).
-5. Lizenz des Projektcodes und Übernahme von `LICENSE.md`, `NOTICE.md`, `CITATION.cff` für die Lehrunterlagen in `docs/`.
-6. Format und Werkzeug der Hausarbeit (Markdown, LaTeX oder Word).
-7. Weitergabe der Dumps im Team (Kursplattform oder gemeinsamer Ordner außerhalb des Repos).
+3. Zweiter Stressfall: In der Abschlusskampagne sind knappe Boxen (`knappe_boxen`) und knappe Übergabeplätze (`knappe_uebergabeplaetze`) getrennt umgesetzt und ausgewertet ([AP5-Ergebnisbericht](ap5-ergebnisse.md), Abschnitt 2).
+4. Sensitivitätsanalyse: In der Abschlusskampagne variiert das Szenario `unsicherheit` die Dauer des beladenen Fahrauftrags (60 gepaarte Seeds, [AP5-Ergebnisbericht](ap5-ergebnisse.md), Abschnitt 5). Wiederkehrzeit (A-10) und Rückfahrtdauer (A-09) wurden nicht variiert.
+5. Lizenz des Projektcodes: offen. Die Lizenzhinweise der Lehrunterlagen gelten nicht automatisch für den Projektcode.
+6. Hausarbeit: entfällt. Bewertungsgrundlage sind das Repository und die Abschlusspräsentation; der Leseweg steht in [report/gliederung.md](../report/gliederung.md).
+7. Weitergabe der Dumps im Team (Kursplattform oder gemeinsamer Ordner außerhalb des Repos): offen; für die Reproduktion des Simulationsvergleichs nicht erforderlich.
+8. Zielhierarchie: Nach Auskunft des Teams (10.12.2026) gilt die in [zielsetzung.md](zielsetzung.md), Abschnitt 5.2, dokumentierte Zielhierarchie; das Dokument wurde mit PR #31 am 24.11.2026 nach `main` übernommen.
 
 
 ## 5. Wissenschaftliche Belegzuordnung zu bestehenden Modellannahmen

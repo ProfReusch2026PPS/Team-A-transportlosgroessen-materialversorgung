@@ -2,7 +2,7 @@
 
 Eine Zeitstempeldifferenz ist nicht automatisch reine Bearbeitungs- oder Fahrzeit. Jede hier
 berechnete Dauer ist ein abgeleiteter Wert; Filter und Bedeutung stehen in
-docs/projekt/datenmodell-mes.md.
+projekt/datenmodell-mes.md.
 """
 
 from __future__ import annotations

@@ -1,10 +1,10 @@
 # Transportlosgrößen und Materialversorgung – Team A
 
-Hausarbeit im Modul **Produktionsplanung und -steuerung (Operations Management in der IoT Factory)**. Wir untersuchen, wie viele vollständige Materialsätze gemeinsam in einer Box zu den Montagestationen RASS1, RASS2 und RASS3 geliefert werden sollen und wann. Dazu analysieren wir sechs MES-Snapshots, vergleichen fünf Planungsverfahren in einer ereignisdiskreten SimPy-Simulation und prüfen die Ergebnisse unabhängig anhand der Ereignisprotokolle.
+Prüfungsprojekt im Modul **Produktionsplanung und -steuerung (Operations Management in der IoT Factory)**. Bewertungsgrundlage sind dieses Repository und die [Abschlusspräsentation](praesentation/Abschlusspraesentation_Team_A.pptx); eine Hausarbeit entfällt. Wir untersuchen, wie viele vollständige Materialsätze gemeinsam in einer Box zu den Montagestationen RASS1, RASS2 und RASS3 geliefert werden sollen und wann. Dazu analysieren wir sechs MES-Snapshots, vergleichen fünf Planungsverfahren in einer ereignisdiskreten SimPy-Simulation und prüfen die Ergebnisse unabhängig anhand der Ereignisprotokolle.
 
 **Ergebnis in Kürze:** Im Basisfall kommen V2 und V3 mit **acht statt zehn beladenen Hinfahrten** gegenüber V4 aus. V4 stellt das Material im Mittel **260 Sekunden früher** bereit; bei der materialbedingten Montageverzögerung beträgt der Unterschied dagegen nur **3,9 Sekunden je Satz**. Bei einer Bedarfsspitze oder nur drei verfügbaren Boxen schneiden V2 und V3 auch bei der Montage besser ab. Die Empfehlung hängt somit von der Bedarfslage und den verfügbaren Ressourcen ab. Sie gilt für das Modell und ist kein Nachweis für eine Verbesserung an der realen Anlage.
 
-**Direkteinstieg:** [Ergebnisse und Handlungsempfehlung](projekt/ap5-ergebnisse.md) · [Hausarbeit nach Kapiteln](#dokumentationsübersicht) · [Simulation starten](#4-schnellstart)
+**Direkteinstieg:** [Ergebnisse und Handlungsempfehlung](projekt/ap5-ergebnisse.md) · [Leseweg durch das Repository](report/gliederung.md) · [Simulation starten](#4-schnellstart)
 
 ## Inhaltsverzeichnis
 
@@ -23,7 +23,7 @@ Hausarbeit im Modul **Produktionsplanung und -steuerung (Operations Management i
 
 ## Dokumentationsübersicht
 
-Die schriftliche Ausarbeitung ist auf die folgenden Kapitel verteilt. Die [Gliederung der Hausarbeit](report/gliederung.md) zeigt den Aufbau; die Tabelle führt direkt zu den fachlichen Inhalten und Nachweisen.
+Die schriftliche Dokumentation ist auf die folgenden Dokumente verteilt. Der [Leseweg](report/gliederung.md) nennt eine Lesereihenfolge und ordnet die Abgabeanforderungen der Aufgabenstellung ihren Fundstellen zu; die Tabelle führt direkt zu den fachlichen Inhalten und Nachweisen.
 
 | Kapitel | Dokumente |
 |---|---|
@@ -33,7 +33,8 @@ Die schriftliche Ausarbeitung ist auf die folgenden Kapitel verteilt. Die [Glied
 | **Simulationsmodell** | [Logikstruktur und Schnittstellen](projekt/logikstruktur.md) · [Simulationskern und Prozessablauf](projekt/simulationskern.md) |
 | **Prüfung und Kennzahlen** | [Verifikation und Validierung](projekt/logikstruktur.md#5-verifikation-und-validierung) · [Kennzahlen K1–K9 und Wartezeitzerlegung](projekt/kennzahlen.md) · [Unabhängige Protokollprüfung im Code](src/matsim/kennzahlen/pruefung.py) |
 | **Versuche, Ergebnisse und Empfehlung** | [Versuchsplan und Kalibrierung](projekt/versuchsplan.md) · [AP5-Ergebnisbericht mit MES-Abgleich und Handlungsempfehlung](projekt/ap5-ergebnisse.md) · [Ausgabeformate und Ergebnisablage](results/README.md) |
-| **Ergänzende Unterlagen** | [Arbeitspakete](projekt/arbeitspakete.md) · [Notebooks](notebooks/README.md) · [Präsentation vom 18.11.2026 – Zwischenstand](praesentation/Pr%C3%A4sentation_Team_A.pptx) · [Arbeitsweise](CONTRIBUTING.md) |
+| **Präsentation** | [Abschlusspräsentation vom 16.12.2026](praesentation/Abschlusspraesentation_Team_A.pptx) · historisch: [Zwischenstand vom 18.11.2026](praesentation/Pr%C3%A4sentation_Team_A.pptx) |
+| **Ergänzende Unterlagen** | [Arbeitspakete](projekt/arbeitspakete.md) · [Notebooks](notebooks/README.md) · [Arbeitsweise](CONTRIBUTING.md) |
 
 ## 1. Problemstellung
 
@@ -77,7 +78,7 @@ Die Zuständigkeiten, Abnahmekriterien und Abhängigkeiten sind in den [Arbeitsp
 | **Simulation** | Materialversorgung, Werkstückumlauf bei Materialmangel, Montage, Leerboxrücklauf und Laufsteuerung sind ausführbar. |
 | **Unabhängige Prüfung** | Gespeicherte Ereignisprotokolle werden unter anderem auf Mengenbilanz, Kapazitäten, Vorgängerfolge und Doppelbindungen geprüft. Tests zeigen, dass absichtlich fehlerhafte Protokolle erkannt werden. |
 | **Auswertung** | Die AP5-Kampagne umfasst 366 Läufe: 40 Kalibrierläufe, einen historischen V0-Abgleich, 25 deterministische Vergleichsläufe und 300 Läufe zur Unsicherheit. Ergebnisse, Handlungsempfehlung und Grenzen stehen im [AP5-Ergebnisbericht](projekt/ap5-ergebnisse.md). |
-| **Referenzregeln und Modellgrenzen** | Sechs MES-Snapshots liegen vor. Für nicht bestätigte Anlagenregeln verwendet die Simulation dokumentierte Übergangsregeln, die in allen Vergleichen gleich bleiben. Details: [Annahmen und Datenlücken](projekt/annahmen-und-datenluecken.md) und [Issue #18](https://github.com/ProfReusch2026PPS/Team-A-transportlosgroessen-materialversorgung/issues/18). |
+| **Referenzregeln und Modellgrenzen** | Sechs MES-Snapshots liegen vor. Das Referenzpaket des Dozenten liegt nicht vor. Für nicht bestätigte Anlagenregeln verwendet die Simulation dokumentierte Übergangsregeln, die in allen Vergleichen gleich bleiben; nach Auskunft des Teams dürfen diese Annahmen verwendet werden. Details: [Annahmen und Datenlücken](projekt/annahmen-und-datenluecken.md) und [Issue #18](https://github.com/ProfReusch2026PPS/Team-A-transportlosgroessen-materialversorgung/issues/18). |
 
 Im historischen MES-Abgleich bildet V0 die beobachtete Lieferreihenfolge nach. Die modellierten Lieferungen kommen jedoch je nach Station **3:09 bis 13:01 Minuten zu früh**. Der Abgleich stützt damit die modellierte Reihenfolge, nicht die absoluten Lieferzeiten.
 
@@ -107,7 +108,10 @@ Ein einzelnes Szenario lässt sich separat ausführen:
 .\.venv\Scripts\python.exe -m matsim.experimente.runner basis
 .\.venv\Scripts\python.exe -m pytest
 .\.venv\Scripts\python.exe -m ruff check .
+.\.venv\Scripts\python.exe -m matsim.smoke
 ```
+
+Der Runner schreibt nach `results/<szenario>/`. Ergebnisse unter `results/` werden nicht versioniert; sie entstehen bei jedem Aufruf neu aus Code, `config/` und Seeds. Der Smoke-Test prüft die Schnittstellen ohne Simulationslauf.
 
 Planung, Simulation und Ergebnisprüfung sind auch getrennt aufrufbar: über die [Planungsschnittstelle](src/matsim/regeln/basis.py), die [Simulationsklasse](src/matsim/modell/simulation.py) und den [Protokollprüfer](src/matsim/kennzahlen/pruefung.py). Der Prüfer kann ein gespeichertes Protokoll mit der zum Lauf passenden Anlagenkonfiguration prüfen, ohne die Simulation erneut zu starten.
 
@@ -128,10 +132,10 @@ Der Import erzeugt sechs lokale SQLite-Dateien mit je 62 Tabellen. Ohne Rohdumps
 
 ```text
 .
-├── README.md                 Einstieg in die Hausarbeit und Schnellstart
+├── README.md                 Einstieg und Schnellstart
 ├── CONTRIBUTING.md           Arbeitsweise des Teams
 ├── projekt/                  Fachkapitel, Befunde und Ergebnisbericht
-├── report/                   Kapitelgliederung der Hausarbeit
+├── report/                   Leseweg durch das Repository
 ├── config/                   Anlagenbeschreibung und Versuchsszenarien
 ├── data/
 │   ├── raw/mes_snapshots/    Hinweise zu den lokal abzulegenden SQL-Dumps

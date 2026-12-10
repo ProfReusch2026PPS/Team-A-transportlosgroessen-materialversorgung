@@ -1,6 +1,6 @@
 # Simulationskern: Bauplan
 
-Verantwortlich: AP3. Laurens Rüther: Grundgerüst, Versorgungskette, Durchstich und V0-Validierung; Mehmet Örücü: Planung (#27) und Montage (#28); Review gegenseitig. Stand: 28.11.2026, Schritte 1 bis 5 und 7 von 9 umgesetzt.
+Verantwortlich: AP3. Laurens Rüther: Grundgerüst, Versorgungskette, Durchstich und V0-Validierung; Mehmet Örücü: Planung (#27) und Montage (#28); Review gegenseitig. Stand: 10.12.2026, alle neun Schritte umgesetzt (Übersicht im Abschnitt „Stand der Umsetzung“).
 
 Dieser Bauplan beschreibt, wie der Simulationskern in `src/matsim/modell/simulation.py` aufgebaut ist und in welchen Schritten er entsteht. Er ergänzt die [Logikstruktur](logikstruktur.md), die [Kennzahlen](kennzahlen.md) und die [Planungsverfahren](planungsverfahren.md). Zahlen mit dem Vermerk „Prototyp“ stammen aus einem Wegwerf-Prototyp, mit dem der Plan vor der Umsetzung geprüft wurde; er liegt nicht im Repo. Maßgeblich sind die Zahlen der Tests.
 
@@ -17,12 +17,12 @@ Nachtrag #27: **Schritt 6 ist auf dem Planungsbranch umgesetzt und getestet**. D
 | 3 | Hintransport und Lieferung | #38 | erledigt (`e78f292`) |
 | 4 | Leerboxrückführung | #38 | erledigt (`bc69863`) |
 | 5 | Warteursachen der Versorgungskette | #38 | erledigt |
-| 6 | Planungsaufruf und Bindung | #27 | offen |
-| 7 | Werkstückumlauf und Montage | #28 | umgesetzt und mit Handfällen geprüft; Anlagenregeln unter Vorbehalt (#18) |
-| 8 | Durchstich (M2) | folgt | offen |
-| 9 | V0 gegen den 09.11.2026 (M3) | folgt | offen |
+| 6 | Planungsaufruf und Bindung | #27 | erledigt (`36033b4`; Tests `test_simulation_planung.py`) |
+| 7 | Werkstückumlauf und Montage | #28 | erledigt (`489b5b5`, `2302d65`; Tests `test_simulation_montage.py`); Anlagenregeln als dokumentierte Annahmen (#18, L-01) |
+| 8 | Durchstich (M2): Bedarfseingang, Laufsteuerung, Endkriterium, Restbedarf | – | erledigt (`4d6ac6f`; `Simulation.bedarfseingang`, `Simulation.laufe`; Tests `test_laufsteuerung.py`, `test_invarianten.py`) |
+| 9 | V0 gegen den 09.11.2026 (M3) | – | erledigt (`4d6ac6f`; `referenzabgleich` in `src/matsim/experimente/kampagne.py`, Ergebnis im [AP5-Ergebnisbericht](ap5-ergebnisse.md), Abschnitt 6) |
 
-Die Schritte 1 bis 5 liegen bereits auf `main`; Schritt 7 schließt an ihre Übergabepunkte für gelieferte und geleerte Boxen an.
+Stand 10.12.2026: Alle Schritte liegen auf `main`. Die Tabelle nennt die Commits, mit denen sie übernommen wurden.
 
 ## 1 Ziel und Rahmen
 
@@ -48,12 +48,12 @@ Der Simulationskern ist die Klasse `Simulation` in `src/matsim/modell/simulation
 | --- | --- | --- | --- |
 | Grundgerüst: Zustand, Ressourcen, Zeiten | Laurens | #38 | erledigt |
 | Versorgungskette: Kommissionierung bis Leerboxrückführung | Laurens | #38 | erledigt |
-| Planungsaufruf, Chargenbindung, Wartefristen, Ereignisreihenfolge | Mehmet | #27 | offen |
-| Werkstückumlauf und Montage | Mehmet | #28 | implementiert (Abschnitt 8) |
+| Planungsaufruf, Chargenbindung, Wartefristen, Ereignisreihenfolge | Mehmet | #27 | erledigt (Abschnitt 6) |
+| Werkstückumlauf und Montage | Mehmet | #28 | erledigt (Abschnitt 8) |
 | Review der AP3-PRs | gegenseitig: Mehmet die von Laurens, Laurens die von Mehmet | – | – |
 | Verfahren V0 bis V4 | Luis (AP4) | #7 bis #10, #12 | V0 bis V4 fertig (V4: K3, bestätigt in #12) |
-| Bedarfsverläufe, Prüfregeln, Kennzahlen | AP5 (Team) | – | Gerüst |
-| Referenzregeln (Fahrzeugzuordnung, Übergabe, Wiederkehr …) | Dozent, Referenzpaket | #18 | fehlt |
+| Bedarfsverläufe, Prüfregeln, Kennzahlen | AP5 (Team) | – | umgesetzt (`src/matsim/experimente/`, `src/matsim/kennzahlen/`) |
+| Referenzregeln (Fahrzeugzuordnung, Übergabe, Wiederkehr …) | Dozent, Referenzpaket | #18 | Referenzpaket fehlt; dokumentierte Übergangsregeln A-01, A-10, A-12 bis A-16 (L-01) |
 
 **Schon fertig und direkt nutzbar:** `config/anlage.yaml` mit strengem Lader (`lade_anlage`, `wert`), empirische Zeitverteilungen (`matsim.daten.zeiten.verteilung`), die Fachobjekte in `modell/typen.py`, die Planungsschnittstelle in `regeln/basis.py`, V0 bis V3, das Ereignisprotokoll mit festen Ereignistypen und Warteursachen sowie die Prüfregeln für Satzvollständigkeit und Chargenzulässigkeit.
 
@@ -478,11 +478,13 @@ Warum „letzter Fortschritt“: Kreisende Werkstücke erzeugen bis zum Schluss 
 | offener Anlagenwert genutzt | `wert()` | `AnlagenFehler` (gibt es schon) |
 | Widerspruch im eigenen Zustand, etwa negativer Bestand | Prüfungen im Kern | `SimulationsFehler` |
 
-Die Invarianten-Tests rufen die Simulation mit allen fünf Verfahren auf. Solange V2 bis V4 noch `NotImplementedError` werfen, bleiben deren Tests `xfail`. Achtung, die Marke ist streng (strict): Läuft ein Test durch, meldet pytest ihn als Fehler. Sobald V0 oder V1 und die Prüfregeln von AP5 laufen, muss die Marke für diese Verfahren weg. Das verlangt auch die Abnahme von AP3: „Invarianten-Tests laufen ohne xfail“.
+Die Invarianten-Tests rufen die Simulation mit allen fünf Verfahren auf (Stand 10.12.2026: alle fünf umgesetzt, kein Test mehr als `xfail` markiert). Historisch: Solange V2 bis V4 noch `NotImplementedError` warfen, blieben deren Tests `xfail`. Die Marke war streng (strict): Lief ein Test durch, meldete pytest ihn als Fehler. Die Abnahme von AP3 verlangt „Invarianten-Tests laufen ohne xfail“; das ist erfüllt.
 
 **Laufzeiten im Prototyp** (12 Produkte, genug Bestand angenommen): Die letzte Montage lag bei V0 nach 5 938 s, bei V1 erst nach 12 545 s. Das liegt nah an der Grenze von 14 400 s. Ursache ist der Vorlauf von 264 s je Charge (Abschnitt 12, Punkt 10).
 
 ## 12 Annahmen und offene Entscheidungen
+
+Stand 10.12.2026: Die folgende Tabelle zeigt den Planungsstand vom 25.11.2026 und ist historisch. Im umgesetzten Kern sind die Punkte entschieden; maßgeblich sind der Code und der [Annahmenkatalog](annahmen-und-datenluecken.md). Beispiele: Das Endkriterium (Punkt 14) ist wie vorgeschlagen umgesetzt; die Bedarfsspitze (Punkt 15) verteilt sechs der zwölf Produkte im 20-s-Abstand (`config/szenarien/bedarfsspitze.yaml`); die Sensitivität (Punkt 16) variiert `fahrzeuge.fahrauftrag_s`; die V0-Regel (Punkt 17) ist A-17. Die Referenzregeln (Punkte 1, 2, 4, 5 und 6) bleiben dokumentierte Annahmen (L-01).
 
 Siebzehn Punkte sind offen; sechs davon braucht schon der Durchstich (1 bis 4, 8 und 14). Jede Annahme kommt in `annahmen-und-datenluecken.md`, bevor sie im Code steht. Übergangsregeln stehen zusätzlich in `referenz/regeln.py` mit Verweis auf die Annahme, damit sie nach #18 an einer Stelle getauscht werden können.
 

@@ -1,6 +1,7 @@
-"""Smoke-Test des Gerüsts: ``python -m matsim.smoke``.
+"""Smoke-Test der Schnittstellen: ``python -m matsim.smoke``.
 
-Prüft, dass die vereinbarten Schnittstellen zusammenpassen. Es wird nichts simuliert:
+Prüft schnell, dass die vereinbarten Schnittstellen zusammenpassen. Es wird kein Simulationslauf
+ausgeführt; den vollständigen Nachweis liefern ``pytest`` und ``python -m matsim.experimente.kampagne``:
 
 1. ``config/anlage.yaml`` lädt und erfüllt das Schema.
 2. Alle Szenario-Dateien laden und erfüllen das Schema.
@@ -28,8 +29,10 @@ from matsim.regeln.verfahren import VERFAHREN, erzeuge
 def main() -> None:
     anlage = lade_anlage()
     offen = offene_parameter(anlage)
-    print(f"[1] anlage.yaml geladen: {len(anlage['stationen'])} Stationen, "
-          f"{len(offen)} offene Parameter")
+    print(
+        f"[1] anlage.yaml geladen: {len(anlage['stationen'])} Stationen, "
+        f"{len(offen)} offene Parameter"
+    )
     for pfad in offen:
         print(f"      offen: {pfad}")
 
@@ -39,7 +42,7 @@ def main() -> None:
     for name in VERFAHREN:
         verfahren = erzeuge(name)
         assert verfahren.name == name
-    print(f"[3] Verfahren erzeugt: {', '.join(VERFAHREN)} (Logik noch nicht implementiert)")
+    print(f"[3] Verfahren erzeugt: {', '.join(VERFAHREN)}")
 
     env = simpy.Environment()
     env.timeout(1)
@@ -66,7 +69,7 @@ def main() -> None:
     regeln = {verstoss.regel for verstoss in pruefe_charge(gemischt, positionen, zulaessig)}
     assert {"stationsreinheit", "zulaessiger_inhalt"} <= regeln
     print("[6] Prüfung erkennt Teillieferung und unzulässig gemischte Charge")
-    print("Smoke-Test bestanden. Simulation, Verfahren und Kennzahlen sind noch Gerüst.")
+    print("Smoke-Test bestanden. Simulationsläufe prüfen pytest und die AP5-Kampagne.")
 
 
 if __name__ == "__main__":

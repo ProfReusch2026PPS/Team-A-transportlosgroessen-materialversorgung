@@ -1,4 +1,4 @@
-# Szenario "kalibrierung" (Schnittstelle AP5 -> AP3). Schema: docs/projekt/versuchsplan.md.
+# Szenario "kalibrierung" (Schnittstelle AP5 -> AP3). Schema: projekt/versuchsplan.md.
 # Eigener Bedarfstakt: bei festen Dauern wäre ein anderer Seed allein kein anderer Verlauf.
 schema_version: 1
 name: kalibrierung
