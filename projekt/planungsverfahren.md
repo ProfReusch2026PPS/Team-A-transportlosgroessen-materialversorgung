@@ -105,7 +105,7 @@ Die Dringlichkeitsgrenze ist aus dem Produktionsbedarf abgeleitet: Ein Satz ist 
 
 `vorlauf_s = kommissionierplatz.vorlauf_s + Teile × pickzeit_je_teil_s + (quellboxen_je_auftrag − 1) × quellboxwechsel_s + fahrzeuge.fahrauftrag_s`
 
-Für einen Satz mit zwei Teilen ergibt das 264 + 2 × 23 + 1 × 62 + 96 = 468 s. Wartezeiten auf Kommissionierplatz, Box oder Fahrzeug sind nicht enthalten. Ob ein Zuschlag nötig ist, zeigt die Kalibrierung (#14).
+Für einen Satz mit zwei Teilen ergibt das 264 + 2 × 23 + 1 × 62 + 96 = 468 s. Wartezeiten auf Kommissionierplatz, Box oder Fahrzeug sind nicht enthalten. Die Kalibrierung (#14) hat die Dringlichkeitsvariante mit diesem Vorlauf nicht gewählt; der Abschlussvergleich verwendet `max_wartezeit_s` ohne `vorlauf_s`.
 
 **Parameter:** `max_wartezeit_s` (> 0), `vorlauf_s` (≥ 0) oder beide; sind beide gesetzt, gilt die zuerst erreichte Grenze. Die Abschlussszenarien verwenden `max_wartezeit_s: 1500`.
 
@@ -144,7 +144,7 @@ Umgesetzte Regel (`V4EngpassBuendelung` in `src/matsim/regeln/verfahren.py`), je
 
 **Restbedarfsregel:** Die Freigabe des Platzes kommt nach jeder Kommissionierung; ein offener Satz wird also spätestens dann gebunden. Als Sicherheitsnetz meldet V4 über `naechste_wartefrist` den Zeitpunkt an, zu dem der älteste Satz `hoechstwartezeit_s` offen ist. Dann wird auch bei belegtem Platz gebunden.
 
-**Wahl der Höchstwartezeit:** Sie muss deutlich über der Belegung des Platzes durch eine Charge liegen (bis 264 + 8 × 23 + 62 = 510 s). Sonst greift die Restbedarfsregel bei Last ständig, und V4 stellt wie V1 kleine Chargen in die Warteschlange. Im Vorab-Vergleich (`notebooks/04_v4_vorabvergleich.ipynb`) war 600 s zu knapp, 1 800 s bei allen drei Lasten am besten. Entwurf in den Szenarien: 1 800 s, endgültig auf `kalibrierung` (#14).
+**Wahl der Höchstwartezeit:** Sie muss deutlich über der Belegung des Platzes durch eine Charge liegen (bis 264 + 8 × 23 + 62 = 510 s). Sonst greift die Restbedarfsregel bei Last ständig, und V4 stellt wie V1 kleine Chargen in die Warteschlange. Im Vorab-Vergleich (`notebooks/04_v4_vorabvergleich.ipynb`) war 600 s zu knapp, 1 800 s bei allen drei Lasten am besten. Auf `kalibrierung` (#14) gewählt: 1 200 s. Die Fristen 1 200, 1 800, 2 400 und 3 600 s waren dort gleichwertig, es gilt die kürzeste. Die Enumeration in Abschnitt 4 rechnet noch mit 1 800 s.
 
 **Vorab-Vergleich im Simulationskern** (von Hand getrieben, weil die Laufsteuerung noch fehlt; 12 Produkte, feste Dauern, Bestand erhöht; keine Ergebnisse für die Abgabe): Mit `hoechstwartezeit_s = 1800` hat V4 bei 240 s, 480 s und 900 s Zwischenankunftszeit die kürzeste mittlere Bereitstellung (1 479, 1 130 und 991 s; V0: 1 816, 1 410 und 1 150 s) und die wenigsten Weiterfahrten. Weniger Transporte braucht nur V0 bei schwächerer Last.
 
@@ -180,14 +180,17 @@ Eine optimale Einzelentscheidung beweist keinen insgesamt optimalen Ablauf; daf�
 
 ## 5. Parameter
 
-| Verfahren | Parameter | Wertebereich | Festlegung |
-|---|---|---|---|
-| V2 | `fuellschwelle_positionen` | 2 bis 8, je Station an der Satzgröße auszurichten | auf dem Szenario `kalibrierung` |
-| V2 | `hoechstwartezeit_s` (Restbedarfsregel) | > 0 s, deutlich über der Frist von V3; Entwurf 600 s | auf dem Szenario `kalibrierung` |
-| V3 | `max_wartezeit_s`, `vorlauf_s` oder beide | `max_wartezeit_s` > 0 s, Entwurf 300 s; `vorlauf_s` ≥ 0 s, Richtwert 468 s je Satz mit zwei Teilen | auf dem Szenario `kalibrierung` |
-| V4 | `hoechstwartezeit_s` (Restbedarfsregel) | deutlich über der Belegung des Platzes durch eine Charge (bis 510 s); Entwurf 1 800 s | auf dem Szenario `kalibrierung` |
+Die Parameter von V2 bis V4 wurden auf dem Szenario `kalibrierung` gewählt (#14) und vor den Abschlussläufen eingefroren. Grundlage sind 40 Kandidaten auf einem getrennten 360-s-Bedarfstakt; gewählt wurde je Verfahren zuerst der vollständige Abschluss, dann die geringste mittlere materialbedingte Montageverzögerung (K5). Raster und Auswahlregel: [Versuchsplan](versuchsplan.md), Abschnitt 4; Begründung und Gleichstände: [AP5-Ergebnisbericht](ap5-ergebnisse.md), Abschnitt 1.
 
-Parameterwahl und abschließende Prüfung erfolgen auf getrennten Szenarien.
+| Verfahren | Parameter | Wertebereich | Festgelegter Wert |
+|---|---|---|---|
+| V2 | `fuellschwelle_positionen` | 2 bis 8, je Station an der Satzgröße auszurichten | 8 |
+| V2 | `hoechstwartezeit_s` (Restbedarfsregel) | > 0 s | 1 500 s |
+| V3 | `max_wartezeit_s` | > 0 s | 1 500 s |
+| V3 | `vorlauf_s` | ≥ 0 s, Richtwert 468 s je Satz mit zwei Teilen | nicht verwendet; die Dringlichkeitsvariante gewann die Kalibrierung nicht |
+| V4 | `hoechstwartezeit_s` (Restbedarfsregel) | deutlich über der Belegung des Platzes durch eine Charge (bis 510 s) | 1 200 s |
+
+V2 und V3 lösen mit diesen Werten gleich aus (volle Box oder 1 500 s); ihre übereinstimmenden Ergebnisse sind kein zweiter unabhängiger Nachweis. Parameterwahl und abschließende Prüfung erfolgten auf getrennten Szenarien.
 
 
 ## 6. Wissenschaftliche Belegzuordnung
