@@ -2,7 +2,7 @@
 
 Verantwortlich: AP5. Die [Auswertung](../src/matsim/kennzahlen/kennzahlen.py) liest die gemessenen Ereignisse, die effektive Anlage liefert ausschließlich die Bezugsgrößen (z. B. Boxpositionen und Flottengröße). Zeiten in Sekunden. Ergebnisse: [AP5-Bericht](ap5-ergebnisse.md).
 
-Kennzahlen brauchen definierte Zeit-, Mengen- und Zustandsdaten; die Lehrunterlagen verweisen dafür auf [ISO 22400] ([Kapitel 12](../12-smart-factory-mes-und-zielorientierte-prozessverbesserung.md), Abschnitt „Ereignisdaten statt nur Bestandsaufnahme“). Zu jeder Kennzahl gehört die kritische Frage, was genau gezählt wird ([Kapitel 06](../06-auftragskoordination-bestand-controlling.md), Abschnitt „PPS-Controlling“).
+Kennzahlen brauchen definierte Zeit-, Mengen- und Zustandsdaten; die Lehrunterlagen verweisen dafür auf [ISO 22400] (Kapitel 12 der Lehrunterlagen, Datei `12-smart-factory-mes-und-zielorientierte-prozessverbesserung.md`, Abschnitt „Ereignisdaten statt nur Bestandsaufnahme“). Zu jeder Kennzahl gehört die kritische Frage, was genau gezählt wird (Kapitel 06 der Lehrunterlagen, Datei `06-auftragskoordination-bestand-controlling.md`, Abschnitt „PPS-Controlling“).
 
 ## 1. Kennzahlen
 
@@ -56,3 +56,13 @@ Beide fallen nicht zusammen: Eine Station kann eine Möglichkeit verpassen und t
 - Die Einschwingphase des Szenarios wird aus Zeitkennzahlen ausgeschlossen, nicht aus der Mengenbilanz.
 - Kennzahlen eines Laufs werden nur berichtet, wenn die unabhängige Prüfung keinen Verstoß meldet.
 - Je Zielstation werden beladene Hinfahrten, Leerboxrückfahrten, vollständige Sätze pro Hinfahrt, Histogramm der belegten Positionen sowie die Fahrzeugbindungssekunden in beiden Richtungen ausgewiesen. Hin- und Rückzeiten zur Station / (Laufzeit × Fahrzeuganzahl) sind ihr additiver Anteil an der gemeinsamen Flottenkapazität. Fahrten für Quellboxen sind darin nicht explizit enthalten.
+
+## 5. Warum K6 in den Abschlussläufen null ist
+
+In allen 325 Abschlussläufen und allen 40 Kalibrierläufen der [AP5-Kampagne](ap5-ergebnisse.md) ist K6 = 0. Das ist eine Folge der Laufsteuerung, kein Ausfall der Kennzahl:
+
+- Ein Lauf endet regulär (`laufende = endkriterium`) erst, wenn alle Produkte des Bedarfsverlaufs montiert und alle Boxen zurückgekehrt sind (`Simulation.laufe` in `src/matsim/modell/simulation.py`). Zu diesem Zeitpunkt ist jeder Satz geliefert.
+- Alle Läufe erreichen dieses Endkriterium vor der Zeitgrenze von 43 200 s; der längste Abschlusslauf dauert 22 640 s (`schwacher_bedarf`). Der Szenariobestand von zwölf Einheiten je Teilenummer deckt alle zwölf Produkte, und jedes Bündelungsverfahren hat eine Restbedarfsregel (R-16).
+- K6 kann daher nur größer als null werden, wenn ein Lauf an der Zeitgrenze abbricht (`laufende = max_laufzeit`). Dann schreibt die Simulation für jeden nicht gelieferten Satz ein Ereignis `restbedarf` mit dem letzten Zustand („nicht gebunden“ oder Zustand der Box).
+
+Dass die Kennzahl in diesem Fall zählt und unabhängig geprüft wird, belegen die Tests `test_kennzahlen.py` (Zeitgrenze 400 s: sechs offene Sätze, darunter „unterwegs“), `test_laufsteuerung.py` (Abbruch genau beim ersten Transport) und `test_protokollpruefung.py::test_offener_restbedarf_wird_unabhaengig_ueberprueft`. Für die Abschlussläufe wurde kein zusätzlicher Lauf mit verkürzter Zeitgrenze durchgeführt.

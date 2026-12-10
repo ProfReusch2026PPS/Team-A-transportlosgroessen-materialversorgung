@@ -1,6 +1,6 @@
 """Laden und Prüfen der Szenario-Dateien (Schnittstelle AP5 → AP3).
 
-Schema: docs/projekt/versuchsplan.md. Alle Szenariowerte sind Szenarioannahmen, keine MES-Werte.
+Schema: projekt/versuchsplan.md. Alle Szenariowerte sind Szenarioannahmen, keine MES-Werte.
 """
 
 from __future__ import annotations
@@ -31,8 +31,16 @@ def pruefe_szenario(daten: dict[str, Any], quelle: str = "") -> None:
             fehler.append(meldung)
 
     verlange(daten.get("schema_version") == SCHEMA_VERSION, "schema_version falsch")
-    for schluessel in ("name", "beschreibung", "zweck", "laufzeit", "replikationen", "bedarf",
-                       "zeiten", "verfahren"):
+    for schluessel in (
+        "name",
+        "beschreibung",
+        "zweck",
+        "laufzeit",
+        "replikationen",
+        "bedarf",
+        "zeiten",
+        "verfahren",
+    ):
         verlange(schluessel in daten, f"'{schluessel}' fehlt")
     if not fehler:
         verlange(daten["zweck"] in ZWECKE, f"zweck muss eines von {sorted(ZWECKE)} sein")
@@ -41,7 +49,9 @@ def pruefe_szenario(daten: dict[str, Any], quelle: str = "") -> None:
             verlange(schluessel in laufzeit, f"laufzeit.{schluessel} fehlt")
         replikationen = daten["replikationen"]
         seeds = replikationen.get("seeds", [])
-        verlange(len(seeds) == replikationen.get("anzahl"), "Anzahl der Seeds ≠ replikationen.anzahl")
+        verlange(
+            len(seeds) == replikationen.get("anzahl"), "Anzahl der Seeds ≠ replikationen.anzahl"
+        )
         verlange(len(set(seeds)) == len(seeds), "Seeds müssen verschieden sein")
         verlange(daten["bedarf"].get("muster") in BEDARFSMUSTER, "bedarf.muster unbekannt")
         verlange(daten["zeiten"].get("modus") in ZEITMODI, "zeiten.modus unbekannt")

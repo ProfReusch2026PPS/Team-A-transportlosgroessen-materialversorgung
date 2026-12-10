@@ -1,6 +1,6 @@
 # Arbeitsweise im Team
 
-Diese Regeln gelten für alle fünf Arbeitspakete. Die Rollen stehen in der [README](README.md), die Pakete in [docs/projekt/arbeitspakete.md](docs/projekt/arbeitspakete.md).
+Diese Regeln gelten für alle fünf Arbeitspakete. Die Rollen stehen in der [README](README.md), die Pakete in [projekt/arbeitspakete.md](projekt/arbeitspakete.md).
 
 ## Branches und Pull Requests
 
@@ -20,11 +20,11 @@ Diese Regeln gelten für alle fünf Arbeitspakete. Die Rollen stehen in der [REA
 
 | Ordner oder Datei | Paket |
 |---|---|
-| `src/matsim/daten/`, `data/`, `docs/projekt/datenmodell-mes.md`, `notebooks/01_*` | AP1 |
-| `docs/projekt/planungsverfahren.md`, `literatur-ergaenzung.md`, `annahmen-und-datenluecken.md`, `aufgabenstellung.md`, `anforderungsmatrix.md`, `report/` | AP2 |
-| `src/matsim/modell/`, `src/matsim/referenz/`, `docs/projekt/logikstruktur.md` | AP3 |
+| `src/matsim/daten/`, `data/`, `projekt/datenmodell-mes.md`, `notebooks/01_*` | AP1 |
+| `projekt/planungsverfahren.md`, `literatur-ergaenzung.md`, `annahmen-und-datenluecken.md`, `aufgabenstellung.md`, `anforderungsmatrix.md`, `report/` | AP2 |
+| `src/matsim/modell/`, `src/matsim/referenz/`, `projekt/logikstruktur.md` | AP3 |
 | `src/matsim/regeln/`, `notebooks/04_*` | AP4 |
-| `src/matsim/kennzahlen/`, `src/matsim/experimente/`, `config/szenarien/`, `results/`, `docs/projekt/kennzahlen.md`, `versuchsplan.md`, `notebooks/05_*` | AP5 |
+| `src/matsim/kennzahlen/`, `src/matsim/experimente/`, `config/szenarien/`, `results/`, `projekt/kennzahlen.md`, `versuchsplan.md`, `notebooks/05_*` | AP5 |
 | `config/anlage.yaml` | AP1 und AP3 gemeinsam |
 | `README.md`, `CONTRIBUTING.md`, `pyproject.toml`, `.gitignore` | Team, Änderung nur per Pull Request mit zwei Freigaben |
 
@@ -47,15 +47,15 @@ Die vier Schnittstellen (Anlagenbeschreibung, Planungsschnittstelle, Ereignispro
 ## Belege und Annahmen
 
 - Fachaussagen brauchen einen Kurzbeleg im Format der Lehrunterlagen, zum Beispiel `[Schmidt/Nyhuis 2021, S. 141-151]`.
-- Seitenangaben nur, wenn sie so in `docs/` stehen oder am Volltext geprüft wurden. Neue Quellen zuerst in `docs/projekt/literatur-ergaenzung.md` eintragen.
-- Was nicht aus Dateien belegbar ist, ist eine Annahme und kommt mit Begründung in `docs/projekt/annahmen-und-datenluecken.md`, bevor es im Code oder in `config/` verwendet wird.
+- Seitenangaben nur, wenn sie so in den Lehrunterlagen stehen oder am Volltext geprüft wurden. Neue Quellen zuerst in `projekt/literatur-ergaenzung.md` eintragen.
+- Was nicht aus Dateien belegbar ist, ist eine Annahme und kommt mit Begründung in `projekt/annahmen-und-datenluecken.md`, bevor es im Code oder in `config/` verwendet wird.
 - Jeder Wert in `config/anlage.yaml` trägt `herkunft` und `beleg`.
-- Die Lehrunterlagen in `docs/00-…` bis `docs/14-…`, `docs/literatur.md` und `docs/README.md` werden nicht verändert.
+- Die Lehrunterlagen des Kurses liegen nicht in diesem Repository und werden nicht verändert. Verweise auf ihre Kapitel stehen als Textverweis mit Kapitelnummer und Dateiname.
 
 ## Code
 
 - Python ab 3.11, Formatierung und Lint mit ruff, Tests mit pytest.
-- Zeiten in Sekunden. Fachbegriffe im Code auf Deutsch, wie in `docs/projekt/logikstruktur.md`.
+- Zeiten in Sekunden. Fachbegriffe im Code auf Deutsch, wie in `projekt/logikstruktur.md`.
 - Nicht umgesetzte Funktionen lösen `NotImplementedError` aus. Keine Platzhalterlogik, die Ergebnisse vortäuscht.
 - Die Planungsverfahren kennen keine MES-Tabellen und keinen Simulationscode. Die Prüfung kennt weder Verfahren noch Simulation.
 

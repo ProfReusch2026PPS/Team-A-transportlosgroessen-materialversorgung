@@ -29,12 +29,25 @@ def szenario():
 
 def test_spitze_enthaelt_nicht_mehr_produkte_als_basis(anlage, szenario):
     szenario["bedarf"].update(
-        muster="spitze", produkte=12, zwischenankunft_s=240,
+        muster="spitze",
+        produkte=12,
+        zwischenankunft_s=240,
         spitze={"beginn_s": 1200, "produkte": 6, "zwischenankunft_s": 20},
     )
     plan = erzeuge_verlaeufe(szenario, 1, anlage)["bedarf"]
     assert [a.eingang_s for a in plan] == [
-        0, 240, 480, 720, 960, 1200, 1220, 1240, 1260, 1280, 1300, 1540,
+        0,
+        240,
+        480,
+        720,
+        960,
+        1200,
+        1220,
+        1240,
+        1260,
+        1280,
+        1300,
+        1540,
     ]
     assert all(a.eingang_s == a.freigabe_s for a in plan)
 
@@ -67,7 +80,9 @@ def test_bedarf_und_werkstueckfreigabe_sind_getrennt(anlage, szenario):
             erste.setdefault(e.werkstueck_id, e.zeit_s)
     assert erste == {"W001": 204, "W002": 245, "W003": 294}
     assert [sim.anforderungen[f"A001-RASS{i}"].bedarfszeitpunkt_s for i in (1, 2, 3)] == [
-        204, 368, 517,
+        204,
+        368,
+        517,
     ]
 
 

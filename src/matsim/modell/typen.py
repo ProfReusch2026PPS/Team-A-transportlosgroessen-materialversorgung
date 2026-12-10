@@ -1,4 +1,4 @@
-"""Fachobjekte des Modells (docs/projekt/logikstruktur.md, Abschnitt 2).
+"""Fachobjekte des Modells (projekt/logikstruktur.md, Abschnitt 2).
 
 Zeiten sind Sekunden seit Simulationsbeginn. Teile werden über ihre MES-Teilenummer (PNo)
 bezeichnet, Stationen über ihren Schlüssel in ``config/anlage.yaml`` (z. B. ``"RASS1"``).

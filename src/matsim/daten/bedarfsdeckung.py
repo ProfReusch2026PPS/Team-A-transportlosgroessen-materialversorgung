@@ -124,5 +124,7 @@ def pruefe_bedarfsdeckung(
     for pno, beitraege_je_teil in sorted(beitraege.items()):
         bedarf = sum(beitrag.menge for beitrag in beitraege_je_teil)
         frei = bestand.get(pno, 0)
-        teile.append(Teiledeckung(pno, bedarf, frei, max(0, bedarf - frei), tuple(beitraege_je_teil)))
+        teile.append(
+            Teiledeckung(pno, bedarf, frei, max(0, bedarf - frei), tuple(beitraege_je_teil))
+        )
     return Deckungsbericht(datenstand, tuple(teile), annahmen)

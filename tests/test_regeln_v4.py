@@ -134,8 +134,7 @@ def test_zwei_freie_plaetze_zwei_chargen_in_dringlichkeitsfolge():
 
 def test_box_wird_nach_dringlichkeit_gefuellt_wenn_nicht_alles_passt():
     offene = [
-        anforderung(f"R1-{nr}", "RASS1", 900.0 + nr, bedarf_s=3000.0 - 100 * nr)
-        for nr in range(5)
+        anforderung(f"R1-{nr}", "RASS1", 900.0 + nr, bedarf_s=3000.0 - 100 * nr) for nr in range(5)
     ]
     z = zustand(offene)
     chargen = v4().entscheide(z, PLATZ_FREI)
@@ -181,9 +180,7 @@ def test_faelliger_satz_wird_auch_bei_belegtem_platz_gebunden():
 
 def test_faelliger_satz_steht_vorn_auch_wenn_juengere_dringender_sind():
     faellig = anforderung("ALT", "RASS1", 50.0, bedarf_s=9000.0)
-    dringend = [
-        anforderung(f"R1-{nr}", "RASS1", 950.0, bedarf_s=1100.0 + nr) for nr in range(4)
-    ]
+    dringend = [anforderung(f"R1-{nr}", "RASS1", 950.0, bedarf_s=1100.0 + nr) for nr in range(4)]
     z = zustand([faellig, *dringend], platz_frei=0)
     chargen = v4().entscheide(z, Anlass(Planungsanlass.WARTEFRIST_ABGELAUFEN, 1000.0))
     assert ids(chargen) == [("ALT", "R1-0", "R1-1", "R1-2")]

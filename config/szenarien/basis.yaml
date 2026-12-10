@@ -1,4 +1,4 @@
-# Szenario "basis" (Schnittstelle AP5 -> AP3). Schema: docs/projekt/versuchsplan.md.
+# Szenario "basis" (Schnittstelle AP5 -> AP3). Schema: projekt/versuchsplan.md.
 # AP5: endlicher Auftragsvorrat, ausreichender Materialbestand; keine MES-Bestandsprognose.
 schema_version: 1
 name: basis

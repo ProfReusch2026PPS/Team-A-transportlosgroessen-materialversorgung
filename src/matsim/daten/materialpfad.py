@@ -18,7 +18,7 @@ Nr.    Bedeutung
 11     Teilenummer
 =====  ==========================================================
 
-Die Rohdaten werden nur gelesen. Details und Belege: docs/projekt/datenmodell-mes.md, Abschnitt 5.
+Die Rohdaten werden nur gelesen. Details und Belege: projekt/datenmodell-mes.md, Abschnitt 5.
 """
 
 from __future__ import annotations

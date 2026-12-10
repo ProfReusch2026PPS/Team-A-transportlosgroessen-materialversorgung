@@ -51,7 +51,7 @@ from matsim.regeln.verfahren import CHARGEN_IN_VERSORGUNG
 from . import typen
 from .planung import Planungsfehler, bereite_chargen_vor, endliche_zeit, lesekopie
 
-# --- Reihenfolge gleichzeitiger Ereignisse (docs/projekt/logikstruktur.md, Abschnitt 3) ---------
+# --- Reihenfolge gleichzeitiger Ereignisse (projekt/logikstruktur.md, Abschnitt 3) ---------
 # SimPy arbeitet Ereignisse derselben Zeit nach Priorität ab, kleinere zuerst. Es selbst nutzt
 # 0 (Prozessstart, Unterbrechung) und 1 (alles Übrige, auch die Zuteilung einer Ressource).
 # Die eigenen Ränge liegen dahinter und legen die Reihenfolge fest, die das Team vereinbart hat.
@@ -132,7 +132,8 @@ class Simulation:
         zeiten = szenario.get("zeiten") or {}
         if dauern is None:
             produkte = (
-                len(self.verlauf) if self.verlauf is not None
+                len(self.verlauf)
+                if self.verlauf is not None
                 else szenario.get("bedarf", {}).get("produkte", 0)
             )
             dauern = dauerverlaeufe(zeiten, seed, self.anlage, produkte)
@@ -224,7 +225,11 @@ class Simulation:
 
     def protokolliere(self, ereignis: Ereignistyp, **felder: Any) -> Ereignis:
         """Schreibt eine Zeile mit der aktuellen Simulationszeit ins Ereignisprotokoll."""
-        if ereignis in (Ereignistyp.CHARGE_GEBUNDEN, Ereignistyp.LIEFERUNG, Ereignistyp.MONTAGE_ENDE):
+        if ereignis in (
+            Ereignistyp.CHARGE_GEBUNDEN,
+            Ereignistyp.LIEFERUNG,
+            Ereignistyp.MONTAGE_ENDE,
+        ):
             self.letzter_fortschritt_s = self.env.now
         return self.protokoll.schreibe(self.env.now, ereignis, **felder)
 
@@ -288,7 +293,8 @@ class Simulation:
             raise SimulationsFehler(f"Anforderung {anforderung.id} bereits erfasst")
         satz = anforderung.satz
         if (
-            satz.anforderung_id != anforderung.id or satz.station != anforderung.station
+            satz.anforderung_id != anforderung.id
+            or satz.station != anforderung.station
             or satz.komponenten != self.materialsatz.get(anforderung.station)
         ):
             raise SimulationsFehler(f"{anforderung.id}: unpassender Materialsatz")
@@ -301,7 +307,11 @@ class Simulation:
     def melde_anlass(self, art: Planungsanlass, detail: str = "") -> None:
         """Plant beim ersten Anlass einen Aufruf nach allen fachlichen Ereignissen dieser Zeit."""
         self.anlaesse.append(Anlass(Planungsanlass(art), self.env.now, detail))
-        if self._letzte_planung_s == self.env.now and not self.offene and art == Planungsanlass.KAPAZITAET_FREI:
+        if (
+            self._letzte_planung_s == self.env.now
+            and not self.offene
+            and art == Planungsanlass.KAPAZITAET_FREI
+        ):
             # Eine nachgelagerte Nullzeit-Freigabe ohne Restbedarf ändert keine Entscheidung.
             self._verarbeitete_anlaesse = len(self.anlaesse)
         elif len(self.anlaesse) == self._verarbeitete_anlaesse + 1:
@@ -311,12 +321,17 @@ class Simulation:
         """Momentaufnahme für das Planungsverfahren (nur der jetzt bekannte Zustand)."""
         return Planungszustand(
             zeit_s=self.env.now,
-            offene_anforderungen=tuple(sorted(self.offene.values(), key=lambda a: (a.eingang_s, a.id))),
+            offene_anforderungen=tuple(
+                sorted(self.offene.values(), key=lambda a: (a.eingang_s, a.id))
+            ),
             freier_bestand=lesekopie(self.freier_bestand),
             freie_boxen=len(self.boxen.items),
-            freie_kommissionierplaetze=int(self.kommissionierplatz.capacity) - self.kommissionierplatz.count,
+            freie_kommissionierplaetze=int(self.kommissionierplatz.capacity)
+            - self.kommissionierplatz.count,
             freie_fahrzeuge=len(self.fahrzeuge.items),
-            freie_uebergabeplaetze=lesekopie({s: len(p.items) for s, p in self.uebergabeplaetze.items()}),
+            freie_uebergabeplaetze=lesekopie(
+                {s: len(p.items) for s, p in self.uebergabeplaetze.items()}
+            ),
             box_positionen=self.box_positionen,
             zulaessige_teile=lesekopie(self.zulaessige_teile),
             zusatz=lesekopie({CHARGEN_IN_VERSORGUNG: self.chargen_in_versorgung}),
@@ -325,13 +340,16 @@ class Simulation:
     def plane(self):
         """Prozess: ruft das Verfahren auf, prüft die Entscheidungen und bindet die Chargen."""
         yield Termin(self.env, 0, PLANUNG)
-        meldungen = self.anlaesse[self._verarbeitete_anlaesse:]
+        meldungen = self.anlaesse[self._verarbeitete_anlaesse :]
         if not meldungen:
             raise SimulationsFehler("Planungsaufruf ohne neuen Planungsanlass")
         self._verarbeitete_anlaesse = len(self.anlaesse)
         self._letzte_planung_s = self.env.now
-        rang = {Planungsanlass.BEDARFSEINGANG: BEDARF, Planungsanlass.WARTEFRIST_ABGELAUFEN: FRIST,
-                Planungsanlass.KAPAZITAET_FREI: PLANUNG}
+        rang = {
+            Planungsanlass.BEDARFSEINGANG: BEDARF,
+            Planungsanlass.WARTEFRIST_ABGELAUFEN: FRIST,
+            Planungsanlass.KAPAZITAET_FREI: PLANUNG,
+        }
         fuehrend = min(meldungen, key=lambda a: rang[a.art])
         detail = "; ".join(f"{a.art}: {a.detail}" for a in meldungen)
         anlass = Anlass(fuehrend.art, self.env.now, detail)
@@ -342,7 +360,9 @@ class Simulation:
                 entscheidungen, zustand, self.boxen.items, self.anlage, len(self.chargen) + 1
             )
         except Planungsfehler as fehler:
-            self.protokolliere(Ereignistyp.PLANUNG_AUFRUF, bemerkung=f"{detail}; abgelehnt: {fehler}")
+            self.protokolliere(
+                Ereignistyp.PLANUNG_AUFRUF, bemerkung=f"{detail}; abgelehnt: {fehler}"
+            )
             raise
 
         self.protokolliere(Ereignistyp.PLANUNG_AUFRUF, bemerkung=detail, menge=len(chargen))
@@ -365,16 +385,31 @@ class Simulation:
         self.chargen[charge.id] = charge
         self.chargen_in_versorgung += 1
         ids = {"charge_id": charge.id, "box_id": str(box.id)}
-        self.protokolliere(Ereignistyp.RESERVIERT, ressource=BOX, zustand_alt=BoxZustand.FREI,
-                           zustand_neu=box.zustand, **ids)
+        self.protokolliere(
+            Ereignistyp.RESERVIERT,
+            ressource=BOX,
+            zustand_alt=BoxZustand.FREI,
+            zustand_neu=box.zustand,
+            **ids,
+        )
         for satz in charge.saetze:
             del self.offene[satz.anforderung_id]
-            self.protokolliere(Ereignistyp.CHARGE_GEBUNDEN, anforderung_id=satz.anforderung_id,
-                               ressource=charge.station, **ids)
+            self.protokolliere(
+                Ereignistyp.CHARGE_GEBUNDEN,
+                anforderung_id=satz.anforderung_id,
+                ressource=charge.station,
+                **ids,
+            )
             for pno, menge in satz.komponenten:
                 self.freier_bestand[pno] -= menge
-                self.protokolliere(Ereignistyp.RESERVIERT, anforderung_id=satz.anforderung_id,
-                                   ressource="lager", pno=pno, menge=menge, **ids)
+                self.protokolliere(
+                    Ereignistyp.RESERVIERT,
+                    anforderung_id=satz.anforderung_id,
+                    ressource="lager",
+                    pno=pno,
+                    menge=menge,
+                    **ids,
+                )
         self.setze_warteursache((s.anforderung_id for s in charge.saetze), None)
         self.env.process(self.versorgung(charge, box))
 
@@ -383,7 +418,9 @@ class Simulation:
             self._frist = None
             return
         if not endliche_zeit(zeit_s) or zeit_s <= self.env.now:
-            raise Planungsfehler(f"Wartefrist {zeit_s!r} muss endlich und nach {self.env.now} s liegen")
+            raise Planungsfehler(
+                f"Wartefrist {zeit_s!r} muss endlich und nach {self.env.now} s liegen"
+            )
         self._frist = Termin(self.env, zeit_s - self.env.now, FRIST)
         self._frist.callbacks.append(self._frist_abgelaufen)
 
@@ -404,7 +441,11 @@ class Simulation:
         zufahrt = sekunden(self.szenario["bedarf"].get("zufahrt_s"), "bedarf.zufahrt_s")
         nummern = set()
         for auftrag in self.verlauf:
-            if type(auftrag.nr) is not int or not 1 <= auftrag.nr < _NR_GRENZE or auftrag.nr in nummern:
+            if (
+                type(auftrag.nr) is not int
+                or not 1 <= auftrag.nr < _NR_GRENZE
+                or auftrag.nr in nummern
+            ):
                 raise ValueError(f"Doppelte oder ungültige Auftragsnummer: {auftrag.nr!r}")
             nummern.add(auftrag.nr)
             auftragsfreigabe(auftrag)
@@ -421,10 +462,17 @@ class Simulation:
                         self.anlage, "werkstueckumlauf.bandsegment_s"
                     )
                 kennung = f"A{auftrag.nr:03d}-{station}"
-                self._erfasse_anforderung(Anforderung(
-                    kennung, station, auftrag.nr, 1, auftrag.eingang_s, soll,
-                    Materialsatz(kennung, station, self.materialsatz[station]),
-                ))
+                self._erfasse_anforderung(
+                    Anforderung(
+                        kennung,
+                        station,
+                        auftrag.nr,
+                        1,
+                        auftrag.eingang_s,
+                        soll,
+                        Materialsatz(kennung, station, self.materialsatz[station]),
+                    )
+                )
             self.env.process(self.werkstueckumlauf(auftrag, zufahrt_s=zufahrt))
 
     def versorgung(self, charge: Charge, box: Box):
@@ -778,8 +826,11 @@ class Simulation:
             t = self.env.peek()
             while self.env.peek() == t:
                 self.env.step()
-            if (self.verlauf is not None and self._fertige_produkte == len(self.verlauf)
-                    and len(self.boxen.items) == len(self._alle_boxen)):
+            if (
+                self.verlauf is not None
+                and self._fertige_produkte == len(self.verlauf)
+                and len(self.boxen.items) == len(self._alle_boxen)
+            ):
                 grund = "endkriterium"
                 break
             if t == horizont:
@@ -787,16 +838,28 @@ class Simulation:
                 break
 
         for a in self.offene.values():
-            self.protokolliere(Ereignistyp.RESTBEDARF, anforderung_id=a.id,
-                               ressource=a.station, zustand_neu="nicht_gebunden")
+            self.protokolliere(
+                Ereignistyp.RESTBEDARF,
+                anforderung_id=a.id,
+                ressource=a.station,
+                zustand_neu="nicht_gebunden",
+            )
         for charge in self.chargen.values():
             if charge.id not in self._gelieferte_chargen:
                 box = self._alle_boxen[charge.box_id]
                 for satz in charge.saetze:
-                    self.protokolliere(Ereignistyp.RESTBEDARF, anforderung_id=satz.anforderung_id,
-                                       ressource=charge.station, charge_id=charge.id,
-                                       box_id=str(box.id), zustand_neu=box.zustand)
+                    self.protokolliere(
+                        Ereignistyp.RESTBEDARF,
+                        anforderung_id=satz.anforderung_id,
+                        ressource=charge.station,
+                        charge_id=charge.id,
+                        box_id=str(box.id),
+                        zustand_neu=box.zustand,
+                    )
         letzte = self.letzter_fortschritt_s
-        self.protokolliere(Ereignistyp.LAUF_ENDE, zustand_neu=grund,
-                           bemerkung=f"letzter_fortschritt_s={letzte if letzte is not None else 'null'}")
+        self.protokolliere(
+            Ereignistyp.LAUF_ENDE,
+            zustand_neu=grund,
+            bemerkung=f"letzter_fortschritt_s={letzte if letzte is not None else 'null'}",
+        )
         return self.protokoll

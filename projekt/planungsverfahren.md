@@ -6,32 +6,32 @@ Verantwortlich: AP2 (Steckbriefe, Einordnung), AP4 (Umsetzung). V0 bis V4 sind u
 
 Die Entscheidung über die Anzahl gemeinsam gelieferter Materialsätze ist eine Losgrößenentscheidung für den innerbetrieblichen Transport. Die Lehrunterlagen liefern dafür drei Bezüge:
 
-- **Materialbereitstellung:** Sie entscheidet, wann, wo und in welcher Menge Material an der Verbrauchsstelle verfügbar ist ([Kapitel 11](../11-produktionslogistik-materialfluss-und-synchrones-produktionssystem.md), Abschnitt „Materialbereitstellung“). Einzelversorgung entspricht einer bedarfssynchronen Bereitstellung mit geringen Puffern, Bündelung nähert sich einem Routenzug, dessen Takt zur Verbrauchsrate passen muss. Die Einordnung von JIT und bedarfssynchroner Versorgung stützt sich dort auf [Schönsleben 2024, S. 293-334].
-- **Losgröße:** Lot-for-Lot hält den Bestand niedrig und erzeugt viele Vorgänge; feste Lose sind einfach, aber nicht bedarfsgerecht ([Kapitel 04](../04-produktionsbedarfs-und-mengenplanung.md), Abschnitt „Losgrößenverfahren“, mit Verweis auf [Schuh/Stich 2012a, S. 215-216]). V1 ist das Gegenstück zu Lot-for-Lot, V2 das zu einer festen Losgröße.
-- **Zielkonflikte:** Große Lose senken Wechselkosten, erhöhen aber Bestand (Nr. 14) und verschlechtern Reaktionsfähigkeit und Durchlaufzeit (Nr. 15); hohe Auslastung erzeugt Warteschlangen (Nr. 16); Bestand schützt die termingerechte Bereitstellung (Nr. 7) ([Kapitel 13](../13-hannoveraner-lieferkettenmodell-und-logistische-zielkonflikte.md), Abschnitt „Die 19 zentralen PPS-Zielkonflikte“; Seitenanker dort: Nr. 6-8 [Schmidt/Nyhuis 2021, S. 115-124], Nr. 14-16 [Schmidt/Nyhuis 2021, S. 141-151]).
+- **Materialbereitstellung:** Sie entscheidet, wann, wo und in welcher Menge Material an der Verbrauchsstelle verfügbar ist (Kapitel 11 der Lehrunterlagen, Datei `11-produktionslogistik-materialfluss-und-synchrones-produktionssystem.md`, Abschnitt „Materialbereitstellung“). Einzelversorgung entspricht einer bedarfssynchronen Bereitstellung mit geringen Puffern, Bündelung nähert sich einem Routenzug, dessen Takt zur Verbrauchsrate passen muss. Die Einordnung von JIT und bedarfssynchroner Versorgung stützt sich dort auf [Schönsleben 2024, S. 293-334].
+- **Losgröße:** Lot-for-Lot hält den Bestand niedrig und erzeugt viele Vorgänge; feste Lose sind einfach, aber nicht bedarfsgerecht (Kapitel 04 der Lehrunterlagen, Datei `04-produktionsbedarfs-und-mengenplanung.md`, Abschnitt „Losgrößenverfahren“, mit Verweis auf [Schuh/Stich 2012a, S. 215-216]). V1 ist das Gegenstück zu Lot-for-Lot, V2 das zu einer festen Losgröße.
+- **Zielkonflikte:** Große Lose senken Wechselkosten, erhöhen aber Bestand (Nr. 14) und verschlechtern Reaktionsfähigkeit und Durchlaufzeit (Nr. 15); hohe Auslastung erzeugt Warteschlangen (Nr. 16); Bestand schützt die termingerechte Bereitstellung (Nr. 7) (Kapitel 13 der Lehrunterlagen, Datei `13-hannoveraner-lieferkettenmodell-und-logistische-zielkonflikte.md`, Abschnitt „Die 19 zentralen PPS-Zielkonflikte“; Seitenanker dort: Nr. 6-8 [Schmidt/Nyhuis 2021, S. 115-124], Nr. 14-16 [Schmidt/Nyhuis 2021, S. 141-151]).
 
 Übertragung auf unser Problem: Der „Auftragswechsel“ ist der Transport, der „Bestand“ ist Material, das in einer wartenden Box oder am Übergabeplatz gebunden ist, die „Logistikleistung“ ist die Zeit bis zur Materialbereitstellung. Diese Übertragung ist unsere Auslegung und in der Hausarbeit zu begründen.
 
 Zwei weitere Bezüge sind für alle Verfahren bindend:
 
-- **Reservierung:** Physisch vorhandenes Material ist nicht automatisch frei verfügbar; reservierter Bestand, der als frei behandelt wird, erzeugt Scheindeckung und spätere Fehlteile ([Kapitel 04](../04-produktionsbedarfs-und-mengenplanung.md), Abschnitt „Dispositives Konto und Reservierung“, mit [Scheer 2025, S. 97-99]).
-- **Zuordnung:** Bei der Losbildung geht ohne Zusatzbeziehung verloren, welcher Bedarf welches Los verursacht hat ([Kapitel 04](../04-produktionsbedarfs-und-mengenplanung.md), Abschnitt „Bedarfsverfolgung und Pegging“, mit [Scheer 2025, S. 99-106]). Deshalb bleibt jeder Satz in der Charge seiner Anforderung zugeordnet.
+- **Reservierung:** Physisch vorhandenes Material ist nicht automatisch frei verfügbar; reservierter Bestand, der als frei behandelt wird, erzeugt Scheindeckung und spätere Fehlteile (Kapitel 04 der Lehrunterlagen, Datei `04-produktionsbedarfs-und-mengenplanung.md`, Abschnitt „Dispositives Konto und Reservierung“, mit [Scheer 2025, S. 97-99]).
+- **Zuordnung:** Bei der Losbildung geht ohne Zusatzbeziehung verloren, welcher Bedarf welches Los verursacht hat (Kapitel 04 der Lehrunterlagen, Datei `04-produktionsbedarfs-und-mengenplanung.md`, Abschnitt „Bedarfsverfolgung und Pegging“, mit [Scheer 2025, S. 99-106]). Deshalb bleibt jeder Satz in der Charge seiner Anforderung zugeordnet.
 
-Die Referenzregeln sind nicht Gegenstand des Vergleichs. Für ihre Einordnung dienen [Kapitel 05](../05-eigenfertigungsplanung-und-steuerung.md), Abschnitte „Vertiefung: Verfügbarkeitsprüfung und Fehlteile“ (Materialzustände frei, reserviert, unterwegs, fehlend), „Vertiefung: Auftragsfreigabe als WIP-Regelkreis“ und „Vertiefung: Reihenfolgeregeln richtig interpretieren“ (mit [Lödding 2016, S. 507-523]).
+Die Referenzregeln sind nicht Gegenstand des Vergleichs. Für ihre Einordnung dienen Kapitel 05 der Lehrunterlagen, Datei `05-eigenfertigungsplanung-und-steuerung.md`, Abschnitte „Vertiefung: Verfügbarkeitsprüfung und Fehlteile“ (Materialzustände frei, reserviert, unterwegs, fehlend), „Vertiefung: Auftragsfreigabe als WIP-Regelkreis“ und „Vertiefung: Reihenfolgeregeln richtig interpretieren“ (mit [Lödding 2016, S. 507-523]).
 
 ## 2. Entscheidungsmodell
 
 | Element | Festlegung |
 |---|---|
 | Entscheidungsgrößen | je Planungsanlass: welche offenen Sätze bilden jetzt eine Charge, und ab wann darf sie bereitgestellt und versendet werden |
-| Ziele | geringer Transportaufwand, kurze Zeit bis zur Materialbereitstellung, geringe materialbedingte Montageverzögerung; Zielhierarchie legt das Team fest |
+| Ziele | geringer Transportaufwand, kurze Zeit bis zur Materialbereitstellung, geringe materialbedingte Montageverzögerung; Zielhierarchie in [zielsetzung.md](zielsetzung.md), Abschnitt 5.2: Restriktionen einhalten, dann geringe materialbedingte Montageverzögerung, dann geringer Transportaufwand |
 | Nebenbedingungen | nur vollständige Sätze; höchstens 8 Boxpositionen; nur Sätze einer Station je Charge (A-06); nur freier, nicht reservierter Bestand; freie Box erforderlich; Satz bleibt seiner Anforderung zugeordnet |
 | Entscheidungshorizont | der zum Anlass bekannte Zustand; keine Vorschau auf künftige Bedarfe |
 | Modellgrenze | Produktionsabschnitt RASS1 bis RASS3; Referenzregeln fest |
 
 ## 3. Steckbriefe
 
-Schema nach [Kapitel 13](../13-hannoveraner-lieferkettenmodell-und-logistische-zielkonflikte.md), Abschnitt „Aufgabensteckbrief als Lernschema“ (dort mit [Schmidt/Nyhuis 2021, S. 165-208]): Aufgabe, Eingaben, Ergebnis, Verfahren, Zielkonflikt, Rückkopplung.
+Schema nach Kapitel 13 der Lehrunterlagen, Datei `13-hannoveraner-lieferkettenmodell-und-logistische-zielkonflikte.md`, Abschnitt „Aufgabensteckbrief als Lernschema“ (dort mit [Schmidt/Nyhuis 2021, S. 165-208]): Aufgabe, Eingaben, Ergebnis, Verfahren, Zielkonflikt, Rückkopplung.
 
 ### V0 Referenz (beobachtetes MES-Verhalten)
 
@@ -122,7 +122,7 @@ Drei Kandidaten standen zur Wahl. AP4 hat K3 umgesetzt; das Team hat K3 am 07.12
 **Warum K3:**
 
 - **Der Engpass ist bekannt und im Planungszustand sichtbar.** Der Kommissionierplatz bearbeitet eine Charge zur Zeit (A-04), jede Charge belegt ihn zusätzlich zu den Picks mit 264 s Vorlauf (A-11). Im AP3-Prototyp ist er im Basisfall etwa vierfach überlastet (`simulationskern.md`, Abschnitt 12, Punkt 10). `freie_kommissionierplaetze` steht schon im Planungszustand; K3 braucht keine Änderung an S2.
-- **Die Enumeration zeigt den Hebel.** Warten ist unschädlich, solange der Platz ohnehin belegt ist (Abschnitt 4, Befund 3). V2 und V3 erreichen die optimale Aufteilung, aber erst zur Frist.
+- **Die Enumeration zeigt den Hebel.** Warten ist nur so lange unschädlich, wie der Platz ohnehin belegt ist (Abschnitt 4, Befund 3). V2 und V3 erreichen die optimale Aufteilung, aber erst zur Frist.
 - **K1 und K2 tragen mehr Risiko.** K1 hängt an einer aktualisierten Ankunftsprognose (#11), K2 an unsicheren Zeitansätzen und einem Sicherheitszuschlag.
 
 | Feld | Inhalt |
@@ -144,7 +144,7 @@ Umgesetzte Regel (`V4EngpassBuendelung` in `src/matsim/regeln/verfahren.py`), je
 
 **Restbedarfsregel:** Die Freigabe des Platzes kommt nach jeder Kommissionierung; ein offener Satz wird also spätestens dann gebunden. Als Sicherheitsnetz meldet V4 über `naechste_wartefrist` den Zeitpunkt an, zu dem der älteste Satz `hoechstwartezeit_s` offen ist. Dann wird auch bei belegtem Platz gebunden.
 
-**Wahl der Höchstwartezeit:** Sie muss deutlich über der Belegung des Platzes durch eine Charge liegen (bis 264 + 8 × 23 + 62 = 510 s). Sonst greift die Restbedarfsregel bei Last ständig, und V4 stellt wie V1 kleine Chargen in die Warteschlange. Im Vorab-Vergleich (`notebooks/04_v4_vorabvergleich.ipynb`) war 600 s zu knapp, 1 800 s bei allen drei Lasten am besten. Auf `kalibrierung` (#14) gewählt: 1 200 s. Die Fristen 1 200, 1 800, 2 400 und 3 600 s waren dort gleichwertig, es gilt die kürzeste. Die Enumeration in Abschnitt 4 rechnet noch mit 1 800 s.
+**Wahl der Höchstwartezeit:** Sie muss deutlich über der Belegung des Platzes durch eine Charge liegen (bis 264 + 8 × 23 + 62 = 510 s). Sonst greift die Restbedarfsregel bei Last ständig, und V4 stellt wie V1 kleine Chargen in die Warteschlange. Im Vorab-Vergleich (`notebooks/04_v4_vorabvergleich.ipynb`) war 600 s zu knapp, 1 800 s bei allen drei Lasten am besten. Auf `kalibrierung` (#14) gewählt: 1 200 s. Die Fristen 1 200, 1 800, 2 400 und 3 600 s waren dort gleichwertig, es gilt die kürzeste. Die Enumeration in Abschnitt 4 rechnet mit den eingefrorenen 1 200 s; das Ergebnis von V4 ist dort dasselbe wie mit 1 800 s.
 
 **Vorab-Vergleich im Simulationskern** (von Hand getrieben, weil die Laufsteuerung noch fehlt; 12 Produkte, feste Dauern, Bestand erhöht; keine Ergebnisse für die Abgabe): Mit `hoechstwartezeit_s = 1800` hat V4 bei 240 s, 480 s und 900 s Zwischenankunftszeit die kürzeste mittlere Bereitstellung (1 479, 1 130 und 991 s; V0: 1 816, 1 410 und 1 150 s) und die wenigsten Weiterfahrten. Weniger Transporte braucht nur V0 bei schwächerer Last.
 
@@ -157,6 +157,7 @@ Umgesetzt in `src/matsim/regeln/enumeration.py` (Tests: `tests/test_regeln_enume
 - **Entscheidungshorizont:** genau eine Entscheidung zum Zeitpunkt 0 s mit allen offenen Sätzen; künftige Bedarfe sind unbekannt. Wartende Verfahren werden über ihre Wartefristen und die Freigabe des Kommissionierplatzes weitergeführt, bis alle Sätze gebunden sind.
 - **Zielgrößen:** Zahl der Transporte (Boxen) sowie mittlere und größte Bereitstellungszeit der Sätze ab der Entscheidung, im Bewertungsmodell mit einem Kommissionierplatz (A-04), der Belegungsformel aus A-11 und `hintransport_s`.
 - **Alternativen:** alle Mengenpartitionen der Sätze je Station, die `pruefe_charge` bestehen, in jeder Kommissionierreihenfolge.
+- **Parameter:** V2 bis V4 mit den eingefrorenen Werten aus Abschnitt 5, wie im Simulationsvergleich. Bis zum 10.12.2026 stand hier eine Rechnung mit Beispielwerten (V2 600 s, V3 300 s, V4 1 800 s); damals erreichten V2 und V3 in Fall 2 das Optimum.
 
 | | Fall 1 | Fall 2 | Fall 1 ohne Vorlauf |
 |---|---|---|---|
@@ -164,19 +165,19 @@ Umgesetzt in `src/matsim/regeln/enumeration.py` (Tests: `tests/test_regeln_enume
 | Aufteilungen / Alternativen | 10 / 242 | 51 / 2 610 | 10 / 242 |
 | Optimum (Transporte, Ø s) | 2, 718 | 3, 798 | Zielkonflikt: 2, 259 bis 5, 227 |
 | V1 | 5, 1 161 | 6, 1 390 | 5, 245 |
-| V2 (Schwelle 8, Frist 600 s) | 2, 1 198 | 3, 798 | 2, 766 |
-| V3 (Frist 300 s) | 2, 898 | 3, 798 | 2, 466 |
-| V4 (Höchstwartezeit 1 800 s) | 2, 718 | 3, 798 | 2, 286 |
+| V2 (Schwelle 8, Frist 1 500 s) | 2, 2 098 | 3, 1 098 | 2, 1 666 |
+| V3 (Frist 1 500 s) | 2, 2 098 | 3, 1 098 | 2, 1 666 |
+| V4 (Höchstwartezeit 1 200 s) | 2, 718 | 3, 798 | 2, 286 |
 
 Befunde:
 
 1. Mit den gemessenen Zeiten gibt es im Kleinen keinen Zielkonflikt: Weil der Vorlauf je Kommissionierauftrag einmal anfällt, ist je Station eine Box zugleich die Lösung mit den wenigsten Transporten und der kürzesten Bereitstellungszeit.
-2. V2 und V3 finden in Fall 1 die optimale Aufteilung, binden sie aber erst zur Frist.
-3. Warten ist unschädlich, solange der Kommissionierplatz ohnehin belegt ist (Fall 2). Darauf baut V4.
+2. V2 und V3 finden in Fall 1 die optimale Aufteilung, binden sie aber erst zur Frist von 1 500 s ab dem ältesten Satz.
+3. Warten ist nur so lange unschädlich, wie der Kommissionierplatz ohnehin belegt ist. In Fall 2 ist er bis 510 s belegt; V2 und V3 warten bis zur Frist und verfehlen deshalb das Optimum bei gleicher Transportzahl. Darauf baut V4.
 4. V4 erreicht in Fall 1 und Fall 2 das Optimum ohne Wartefrist.
 5. Ohne Vorlauf entsteht ein Zielkonflikt zwischen Transportzahl und Bereitstellungszeit.
 
-Eine optimale Einzelentscheidung beweist keinen insgesamt optimalen Ablauf; dafür ist der Simulationsvergleich (AP5) da. Annahmen der Enumeration: A-18 und A-19.
+Ohne künftige Bedarfe kann Warten in der Enumeration keinen weiteren Satz in die Box bringen; sie bewertet nur Aufteilung und Zeitpunkt der vorhandenen Sätze. Eine optimale Einzelentscheidung beweist keinen insgesamt optimalen Ablauf; dafür ist der Simulationsvergleich (AP5) da. Annahmen der Enumeration: A-18 und A-19.
 
 ## 5. Parameter
 

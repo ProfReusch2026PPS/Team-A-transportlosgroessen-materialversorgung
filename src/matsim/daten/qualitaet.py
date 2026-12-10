@@ -1,4 +1,4 @@
-"""Wiederholbare Datenqualitätsprüfungen zum Befundregister (docs/projekt/datenmodell-mes.md).
+"""Wiederholbare Datenqualitätsprüfungen zum Befundregister (projekt/datenmodell-mes.md).
 
 Jede Prüfung liest einen importierten Snapshot und liefert ein :class:`Pruefergebnis` mit
 Prüfumfang (``geprueft``), Anzahl auffälliger Datensätze (``auffaellig``) und einem Beispiel.

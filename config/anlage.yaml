@@ -2,8 +2,8 @@
 #
 # Jeder Parameter hat die Form {wert, herkunft, beleg}.
 #   herkunft: mes        = direkt aus einer MES-Tabelle gelesen
-#             abgeleitet = aus MES-Daten berechnet (Filter siehe docs/projekt/datenmodell-mes.md)
-#             annahme    = Szenario- oder Modellannahme (docs/projekt/annahmen-und-datenluecken.md)
+#             abgeleitet = aus MES-Daten berechnet (Filter siehe projekt/datenmodell-mes.md)
+#             annahme    = Szenario- oder Modellannahme (projekt/annahmen-und-datenluecken.md)
 #             offen      = noch nicht belegbar; wert ist null, die Simulation darf ihn nicht nutzen
 # Zeiten in Sekunden. Stand der MES-Werte: Snapshot 2026-11-09 15:57.
 #
@@ -50,7 +50,7 @@ box:
     herkunft: abgeleitet
     beleg: "verortete Boxen mit freien Teilen im Lager 17, Snapshot 15:57; ihr Inhalt ist materiallager.anfangsbestand"
 
-# Beladungsregeln (Issue #4). Belege: docs/projekt/datenmodell-mes.md, Abschnitt 5. "mes" heißt:
+# Beladungsregeln (Issue #4). Belege: projekt/datenmodell-mes.md, Abschnitt 5. "mes" heißt:
 # im hinterlegten SQL oder Arbeitsplan festgelegt; "abgeleitet": aus der Historie belegt, aber
 # vom MES nicht erzwungen.
 beladung:

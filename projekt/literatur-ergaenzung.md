@@ -1,11 +1,12 @@
 # Literaturergänzung
 
-Die Literaturrecherche dient ausschliesslich als Zuarbeit: wissenschaftliche Belegverweise zu vorhandenen Projektentscheidungen, Methoden und Ergebnissen; keine eigenen neuen Projekterkenntnisse, Empfehlungen oder Aufgaben. Hier stehen Quellen, die über [docs/literatur.md](../literatur.md) hinausgehen.
+Die Literaturrecherche dient ausschliesslich als Zuarbeit: wissenschaftliche Belegverweise zu vorhandenen Projektentscheidungen, Methoden und Ergebnissen; keine eigenen neuen Projekterkenntnisse, Empfehlungen oder Aufgaben. Hier stehen Quellen, die über das Literaturverzeichnis der Lehrunterlagen (`literatur.md`) hinausgehen.
 
 ## Regeln
 
-- Quellen aus `docs/literatur.md` werden im Kurzbelegformat der Lehrunterlagen zitiert, zum Beispiel `[Schmidt/Nyhuis 2021, S. 141-151]`. Seitenangaben werden nur übernommen, wenn sie so in `docs/` stehen.
-- Neue Quellen erhalten hier einen Eintrag mit Status. Erst mit Status „geprüft“ dürfen sie in der Hausarbeit mit Seitenangabe erscheinen.
+- Quellen aus dem Literaturverzeichnis der Lehrunterlagen (`literatur.md`) werden im Kurzbelegformat der Lehrunterlagen zitiert, zum Beispiel `[Schmidt/Nyhuis 2021, S. 141-151]`. Seitenangaben werden nur übernommen, wenn sie so in den Lehrunterlagen stehen.
+- Neue Quellen erhalten hier einen Eintrag. Seitenangaben erscheinen in der Projektdokumentation erst nach Prüfung am Volltext.
+- Stand 10.12.2026: Nach Auskunft des Teams sind die Seitenangaben der Belegverweise am Volltext geprüft.
 - Herstellerquellen dienen nur als Beleg für Produktfunktionen.
 
 ## Weitere Literaturkandidaten (nicht Teil der Belegliste)
@@ -21,9 +22,9 @@ Die Literaturrecherche dient ausschliesslich als Zuarbeit: wissenschaftliche Bel
 | Festo-MES4-Dokumentation | Herstellerdokumentation zum MES4 der CP Factory | Bedeutung von Tabellen und Feldern |
 ## Bereits in den Lehrunterlagen, für uns zu vertiefen
 
-Diese Quellen stehen in `docs/literatur.md`. Die Lehrunterlagen zitieren daraus bestimmte Seitenbereiche; weitere Stellen (zum Beispiel zu Transportlosen oder Transferlosen) dürfen erst nach Prüfung am Volltext mit Seitenangabe zitiert werden.
+Diese Quellen stehen im Literaturverzeichnis der Lehrunterlagen (`literatur.md`). Die Lehrunterlagen zitieren daraus bestimmte Seitenbereiche; weitere Stellen (zum Beispiel zu Transportlosen oder Transferlosen) dürfen erst nach Prüfung am Volltext mit Seitenangabe zitiert werden.
 
-| Kurzbeleg | In `docs/` belegter Bereich | Thema für uns |
+| Kurzbeleg | In den Lehrunterlagen belegter Bereich | Thema für uns |
 |---|---|---|
 | [Schmidt/Nyhuis 2021, S. 141-151] | Zielkonflikte Nr. 14 bis 16 | Losgröße gegen Bestand und Logistikleistung, Auslastung gegen Durchlaufzeit |
 | [Schmidt/Nyhuis 2021, S. 165-208] | Aufgabensteckbriefe | Schema der Steckbriefe |

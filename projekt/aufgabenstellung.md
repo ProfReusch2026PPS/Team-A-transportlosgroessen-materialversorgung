@@ -77,6 +77,8 @@ Werkstückankünfte und Weiterfahrt bei Materialmangel folgen der vorgegebenen A
 
 ### Gemeinsame Abgaben
 
+> **Vermerk des Teams (Stand 10.12.2026):** Für Team A entfällt die Hausarbeit. Bewertungsgrundlage sind dieses Repository und die Abschlusspräsentation ([`praesentation/Abschlusspraesentation_Team_A.pptx`](../praesentation/Abschlusspraesentation_Team_A.pptx)). Die geforderten Inhalte der Hausarbeit sind über den [Leseweg](../report/gliederung.md) im Repository auffindbar. Der folgende Text gibt die ursprüngliche Aufgabenstellung wieder.
+
 - **Hausarbeit:** Datenqualitätsanalyse, Entscheidungsmodell mit Definition aller Größen, begründete Verfahren, Simulationsmodell, Ergebnisse und Handlungsempfehlung mit Gültigkeitsbedingungen.
 - **Lauffähiger Python-Code:** Planung, SimPy-Simulation und unabhängige Prüfung mit dokumentierten Ein- und Ausgaben, Abhängigkeiten und Beispielaufruf.
 - **Reproduzierbare Nachweise:** Datenherkunft und Aufbereitung, Befundregister, Parameter, Ereignisprotokolle, Basis- und Stressvergleiche sowie Sensitivitätsanalyse. Parameterwahl und abschließende Prüfung erfolgen auf getrennten Szenarien.

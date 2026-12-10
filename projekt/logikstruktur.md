@@ -1,6 +1,6 @@
 # Logikstruktur
 
-Verantwortlich: AP3 (Pflege), abgestimmt mit AP4 und AP5. Dieses Dokument beschreibt die Architektur der Daten-, Planungs- und Simulationslogik. Versorgungskette, Werkstückumlauf und Montage sind umgesetzt; Planungsanbindung und Laufsteuerung sind noch offen.
+Verantwortlich: AP3 (Pflege), abgestimmt mit AP4 und AP5. Dieses Dokument beschreibt die Architektur der Daten-, Planungs- und Simulationslogik. Stand 10.12.2026: Versorgungskette, Werkstückumlauf, Montage, Planungsanbindung und Laufsteuerung sind umgesetzt; alle Invarianten werden unabhängig geprüft. Die Referenzregeln sind dokumentierte Annahmen, weil das Referenzpaket fehlt (L-01).
 
 ## 1. Schichten
 
@@ -65,13 +65,13 @@ Invarianten. Jede ist eine unabhängige Prüfregel in `src/matsim/kennzahlen/pru
 
 | Nr. | Invariante | Prüfregel | Stand |
 |---|---|---|---|
-| I-1 | Je Teil gilt jederzeit: frei + reserviert + in Boxen unterwegs oder an Station + verbaut = Anfangsbestand | `pruefe_mengenbilanz` | Gerüst, Test als `xfail` |
+| I-1 | Je Teil gilt jederzeit: frei + reserviert + in Boxen unterwegs oder an Station + verbaut = Anfangsbestand | `pruefe_mengenbilanz` | umgesetzt; Test in `tests/test_invarianten.py` ohne `xfail`, Fehlerfälle in `tests/test_pruefregeln.py` und `tests/test_protokollpruefung.py` |
 | I-2 | Kein Satz gilt als geliefert, wenn nicht alle Komponenten in derselben Box liegen und ihm zugeordnet sind | `satz_vollstaendig_in_box` | umgesetzt und getestet |
 | I-3 | Eine Charge überschreitet die Boxkapazität nicht, enthält nur Sätze einer Station und nur zulässige Teile | `pruefe_charge` | umgesetzt und getestet |
-| I-4 | Fahrzeug, Box und Platz sind nie doppelt belegt | `pruefe_doppelbindungen` | Gerüst, Test als `xfail` |
-| I-5 | Kapazitäten von Kommissionierplatz, Boxbestand, Fahrzeugen und Übergabeplätzen werden nie überschritten | `pruefe_kapazitaeten` | Gerüst, Test als `xfail` |
-| I-6 | Je Satz gilt die Reihenfolge Reservierung, Pick, Transport, Lieferung, Montage | `pruefe_vorgaenger` | Gerüst, Test als `xfail` |
-| I-7 | Jede Anforderung ist am Laufende geliefert oder als offener Restbedarf ausgewiesen | `pruefe_abschluss` | Gerüst, Test als `xfail` |
+| I-4 | Fahrzeug, Box und Platz sind nie doppelt belegt | `pruefe_doppelbindungen` | umgesetzt; Test in `tests/test_invarianten.py` ohne `xfail`, Fehlerfälle in `tests/test_pruefregeln.py` und `tests/test_protokollpruefung.py` |
+| I-5 | Kapazitäten von Kommissionierplatz, Boxbestand, Fahrzeugen und Übergabeplätzen werden nie überschritten | `pruefe_kapazitaeten` | umgesetzt; Test in `tests/test_invarianten.py` ohne `xfail`, Fehlerfälle in `tests/test_pruefregeln.py` und `tests/test_protokollpruefung.py` |
+| I-6 | Je Satz gilt die Reihenfolge Reservierung, Pick, Transport, Lieferung, Montage | `pruefe_vorgaenger` | umgesetzt; Test in `tests/test_invarianten.py` ohne `xfail`, Fehlerfälle in `tests/test_pruefregeln.py` und `tests/test_protokollpruefung.py` |
+| I-7 | Jede Anforderung ist am Laufende geliefert oder als offener Restbedarf ausgewiesen | `pruefe_abschluss` | umgesetzt; Test in `tests/test_invarianten.py` ohne `xfail`, Fehlerfälle in `tests/test_pruefregeln.py` und `tests/test_protokollpruefung.py` |
 
 Verstöße werden gemeldet und nie stillschweigend repariert.
 
@@ -183,7 +183,7 @@ Nachweis: [Planungstests](../tests/test_simulation_planung.py). Sie prüfen unte
 
 ## 5. Verifikation und Validierung
 
-Die Lehrunterlagen grenzen Simulation als eigenes Modul ab ([Kapitel 00](../00-uebersicht-und-modulzuschnitt.md), Abschnitt „Abgrenzung zu anderen Modulen“). Deshalb wird das Vorgehen hier festgelegt; Quellen dazu stehen in [literatur-ergaenzung.md](literatur-ergaenzung.md).
+Die Lehrunterlagen grenzen Simulation als eigenes Modul ab (Kapitel 00 der Lehrunterlagen, Datei `00-uebersicht-und-modulzuschnitt.md`, Abschnitt „Abgrenzung zu anderen Modulen“). Deshalb wird das Vorgehen hier festgelegt; Quellen dazu stehen in [literatur-ergaenzung.md](literatur-ergaenzung.md).
 
 | Stufe | Frage | Mittel |
 |---|---|---|
@@ -191,5 +191,7 @@ Die Lehrunterlagen grenzen Simulation als eigenes Modul ab ([Kapitel 00](../00-u
 | Validierung der Daten | Stimmen die Parameter? | Herkunft je Wert in `config/anlage.yaml`; Befundregister |
 | Validierung des Ablaufs | Bildet V0 den beobachteten Ablauf nach? | Vergleich mit dem 09.11.2026: Ablieferung der RASS1-Box 15:17:47, RASS2-Box 15:34:58, RASS3-Box 15:45:09; erste Montagen 15:17:56, 15:35:31, 15:46:07 |
 | Güte der Verfahren | Wie nah liegt das Verfahren am Bestmöglichen? | vollständige Enumeration zulässiger Chargenbildungen für einen kleinen Fall |
+
+Ergebnisse: Verifikation über die Tests und die Prüfberichte aller Kampagnenläufe; historischer Abgleich und Enumeration im [AP5-Ergebnisbericht](ap5-ergebnisse.md), Abschnitt 6, und in [planungsverfahren.md](planungsverfahren.md), Abschnitt 4. Der Abgleich bestätigt die Stationsfolge, nicht die absoluten Lieferzeiten (Modell 3:09 bis 13:01 min zu früh).
 
 Grenze: Der Referenzfall umfasst drei Produkte. Er prüft die Abfolge, nicht die Übertragbarkeit auf Lastfälle. Eine Verbesserung im Modell belegt keine Verbesserung der realen Anlage.

@@ -111,7 +111,9 @@ WARTEN = (Ereignistyp.WARTEN_BEGINN, Ereignistyp.WARTEN_ENDE)
 def versorgungszeilen(sim):
     """Die Prozesstrace ohne separat geprüfte Warteintervalle und Planungsaufrufe."""
     return [
-        z for z in sim.protokoll.ereignisse if z.ereignis not in (*WARTEN, Ereignistyp.PLANUNG_AUFRUF)
+        z
+        for z in sim.protokoll.ereignisse
+        if z.ereignis not in (*WARTEN, Ereignistyp.PLANUNG_AUFRUF)
     ]
 
 

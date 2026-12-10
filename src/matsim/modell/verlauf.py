@@ -21,7 +21,12 @@ def _anzahl(zahl: object, name: str) -> int:
 
 
 def sekunden(zahl: object, name: str) -> float:
-    if isinstance(zahl, bool) or not isinstance(zahl, int | float) or not isfinite(zahl) or zahl < 0:
+    if (
+        isinstance(zahl, bool)
+        or not isinstance(zahl, int | float)
+        or not isfinite(zahl)
+        or zahl < 0
+    ):
         raise ValueError(f"{name}: endliche, nichtnegative Dauer erwartet")
     return float(zahl)
 
@@ -36,7 +41,9 @@ def bedarfsverlauf(bedarf: dict[str, Any]) -> tuple[Produktauftrag, ...]:
         spitze = bedarf["spitze"]
         k = _anzahl(spitze["produkte"], "spitze.produkte")
         if not 1 <= k <= n or takt == 0:
-            raise ValueError("Spitze braucht 1 bis bedarf.produkte Produkte und positiven Grundtakt")
+            raise ValueError(
+                "Spitze braucht 1 bis bedarf.produkte Produkte und positiven Grundtakt"
+            )
         start = sekunden(spitze["beginn_s"], "spitze.beginn_s")
         intervall = sekunden(spitze["zwischenankunft_s"], "spitze.zwischenankunft_s")
         vor = min(n - k, ceil(start / takt))
@@ -72,7 +79,8 @@ def dauerverlaeufe(
         raise ValueError("Zeitpfade dürfen nicht mehrfach verteilt werden")
     teile = sum(
         wert(anlage, f"stationen.{s}.materialsatz.{pno}")
-        for s in MONTAGEFOLGE for pno in anlage["stationen"][s]["materialsatz"]
+        for s in MONTAGEFOLGE
+        for pno in anlage["stationen"][s]["materialsatz"]
     )
     saetze = len(MONTAGEFOLGE)
     je_produkt = {

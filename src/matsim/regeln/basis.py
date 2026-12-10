@@ -55,7 +55,7 @@ class Planungszustand:
     #: Zulässige Teilenummern je Station (Gruppenregel des Materialpfads).
     zulaessige_teile: Mapping[str, frozenset[int]]
     #: Weitere, vom Verfahren lesbare Größen (z. B. erwartete Werkstückankünfte), dokumentiert
-    #: in docs/projekt/logikstruktur.md, sobald AP3 und AP4 sie vereinbaren.
+    #: in projekt/logikstruktur.md, sobald AP3 und AP4 sie vereinbaren.
     zusatz: Mapping[str, Any] = field(default_factory=dict)
 
 

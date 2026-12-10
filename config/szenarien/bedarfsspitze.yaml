@@ -1,4 +1,4 @@
-# Szenario "bedarfsspitze" (Schnittstelle AP5 -> AP3). Schema: docs/projekt/versuchsplan.md.
+# Szenario "bedarfsspitze" (Schnittstelle AP5 -> AP3). Schema: projekt/versuchsplan.md.
 # Die sechs Spitzenprodukte sind in den zwölf Produkten enthalten.
 schema_version: 1
 name: bedarfsspitze

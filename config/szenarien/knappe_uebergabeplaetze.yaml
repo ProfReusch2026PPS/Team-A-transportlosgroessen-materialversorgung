@@ -1,4 +1,4 @@
-# Szenario "knappe_uebergabeplaetze" (Schnittstelle AP5 -> AP3). Schema: docs/projekt/versuchsplan.md.
+# Szenario "knappe_uebergabeplaetze" (Schnittstelle AP5 -> AP3). Schema: projekt/versuchsplan.md.
 # Gegenüber der Basis nur ein Übergabeplatz je Station.
 schema_version: 1
 name: knappe_uebergabeplaetze
