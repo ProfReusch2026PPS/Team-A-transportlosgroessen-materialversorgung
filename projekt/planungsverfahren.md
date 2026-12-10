@@ -1,6 +1,6 @@
 # Planungsverfahren
 
-Verantwortlich: AP2 (Steckbriefe, Einordnung), AP4 (Umsetzung). Stand: V0 bis V4 umgesetzt, Auswahl von V4 durch das Team offen (#12). Parameterwerte sind Entwürfe bis zur Kalibrierung (#14).
+Verantwortlich fuer die Umsetzung: AP4. Stand: V0 bis V4 umgesetzt, Auswahl von V4 durch das Team offen (#12). Parameterwerte sind Entwürfe bis zur Kalibrierung (#14).
 
 ## 1. Einordnung
 
@@ -188,3 +188,25 @@ Eine optimale Einzelentscheidung beweist keinen insgesamt optimalen Ablauf; daf�
 | V4 | `hoechstwartezeit_s` (Restbedarfsregel) | deutlich über der Belegung des Platzes durch eine Charge (bis 510 s); Entwurf 1 800 s | auf dem Szenario `kalibrierung` |
 
 Parameterwahl und abschließende Prüfung erfolgen auf getrennten Szenarien.
+
+
+## 6. Wissenschaftliche Belegzuordnung
+
+Die folgenden Belege beziehen sich auf die bereits dokumentierten Projektentscheidungen und Ergebnisse. Massgeblich sind die Abschnitte 1 bis 5, die dort genannten lokalen Nachweise und die Implementierung in `src/matsim/regeln/verfahren.py`. Die folgenden Verweise sind keine neuen Projektergebnisse und keine Aenderung des Entscheidungsmodells. Vollstaendige bibliografische Angaben stehen in [literatur-ergaenzung.md](literatur-ergaenzung.md).
+
+| Bestehender Projektinhalt | Lokaler Nachweis | Wissenschaftlicher Verweis | Belegart |
+|---|---|---|---|
+| Stationsbezogene Versorgung mit vollstaendigen Materialsaetzen | Abschnitte 1-2; `config/anlage.yaml` | [Schmid et al. 2024, PDF-S. 1-3]; [Simões et al. 2025, S. 7013]; [Liang et al. 2025, S. 887-888] | Fachliche Einordnung als Kitbereitstellung; konkrete Boxregeln lokal belegt |
+| V0: beobachtete sequenzielle MES-Versorgung | Abschnitt 3, V0; MES-Befund B-08 | [Reinhardt et al. 2025a, S. 528-530]; [Reinhardt et al. 2025b, S. 564-565] | Methodik des Referenzvergleichs; V0 selbst folgt dem lokalen Ablauf |
+| V1: Einzelversorgung, Eingangsfolge | Abschnitt 3, V1; Klasse `V1Einzelversorgung` | [Liang et al. 2025, S. 887-888]; [Peng et al. 2025, S. 19-21]; [Tappia et al. 2025, S. 495-498] | Vollstaendige Saetze und Vergleich kleiner Lose; FCFS-Analogie |
+| V2: Fuellschwelle mit Hoechstwartezeit | Abschnitt 3, V2; Klasse `V2Fuellschwelle` | [Wei et al. 2023, S. 12-16]; [Zhang et al. 2026, S. 35-36]; [Peng et al. 2025, S. 19-21] | Mengen-/Zeit-Hybridprinzip und Buendelung; keine lokalen Grenzwerte |
+| V3: volle Box oder Zeitgrenze, Bedarf minus Vorlauf | Abschnitt 3, V3; Klasse `V3WartezeitDringlichkeit` | [Wei et al. 2023, S. 12-16]; [Ralfs et al. 2025, S. 101-102]; [Tappia et al. 2025, S. 495-498]; [Puka et al. 2025, S. 13-16] | Zeitgrenzen, Bedarfsvorschau und Zeitunsicherheit |
+| V4: engpassabhaengige Buendelung bei freiem Kommissionierplatz oder Hoechstwartezeit | Abschnitt 3, V4; Klasse `V4EngpassBuendelung`; Teamentscheidung K3 | [Prabhu et al. 2024, S. 51-52]; [Prabhu et al. 2025, S. 461, 465]; [Simões et al. 2025, S. 7028-7034]; [Gianassi et al. 2025, S. 649-650] | Analogie zu engpassbezogener Freigabe; V4 ist keine publizierte PFB-/CONWIP-Regel |
+| Ereignisbezogene Aufrufe der fest gewaehlten Regel | Abschnitt 3; `projekt/logikstruktur.md` | [Marques et al. 2025, PDF-S. 11-12]; [Tappia et al. 2025, S. 495-498] | Relevanz zeitnaher Zustandsinformation; kein Nachweis fuer die konkreten Ausloeser |
+| Enumeration und dokumentierte Ergebnisse der Kleinfaelle | Abschnitt 4; `src/matsim/regeln/enumeration.py`; `notebooks/04_regeln_enumeration.ipynb` | [Liang et al. 2025, S. 897-898]; [Wei et al. 2023, S. 12-16] | Literatur zur gemeinsamen Bewertung von Versorgung und Ressourcen; konkrete Optima und Zahlen sind ausschliesslich lokale Ergebnisse |
+| Vorhandene Zielgroessen K1 bis K9 | Abschnitt 2; `projekt/kennzahlen.md` | [Schmid et al. 2024, PDF-S. 15-17]; [Peng et al. 2025, S. 19-21]; [Lödding et al. 2025, S. 2298-2299]; [Völker/Mönch 2027, S. 94-95, 108-110, online 2026]; [Tiacci 2024, PDF-S. 10-14]; [Castiglione et al. 2025, S. 515-518]; [Pihnastyi et al. 2025, S. 17-19] | Literaturbezug der mehrdimensionalen Bewertung, keine neue Kennzahl oder Zielgewichtung |
+| Vorhandener Versuchsplan, feste Dauern sowie Replikationen bei Zufallsdauern | `projekt/versuchsplan.md`, Abschnitt 2 | [Law 2023, S. 1487-1495]; [Frey et al. 2025, S. 547-548, 553, 556-558] | Terminierende Simulation und Unsicherheitsarten; kein neuer Versuchsplan |
+| Unabhaengige Pruefregeln und Ereignisprotokoll | `projekt/anforderungsmatrix.md`, R-50/R-53; `projekt/kennzahlen.md` | [Thiesing 2025, PDF-S. 2]; [Wilsdorf et al. 2024, PDF-S. 9-10]; [Bemthuis/Anbalagan 2026, S. 1492-1496] | Methodische Belegzuordnung; keine Aussage ueber erreichten Abnahmestatus |
+| Einheitlicher Planungszustand und empirische Zeitansaetze | Abschnitt 2; `projekt/datenmodell-mes.md` | [Inginshetty et al. 2025, S. 593-596]; [Castiglione 2024, PDF-S. 4, 12-13]; [Ambe 2024, S. 819, 824]; [Jericho et al. 2024, S. 274-275] | Datenbedarf, Ereignissemantik und Datenqualitaet; konkrete Werte lokal |
+
+Die Literatur verweist auf wissenschaftlich untersuchte Mechanismen und Methoden. Sie ersetzt nicht die lokalen Nachweise und begruendet keine eigenstaendige Leistungsrangfolge von V0 bis V4.
