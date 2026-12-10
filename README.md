@@ -1,211 +1,230 @@
-# Transportlosgrößen und Materialversorgung (Team A)
+# Transportlosgrößen und Materialversorgung – Team A
 
-Prüfungsprojekt im Modul Produktionsplanung und -steuerung (Operations Management in der IoT Factory). Wir untersuchen, wie viele vollständige Materialsätze gemeinsam in einer Box zu den Roboter-Montagestationen der Laborfabrik geliefert werden sollen und wann. Dazu analysieren wir die Daten des Festo-MES4, entwickeln Planungsverfahren in Python und vergleichen sie in einer eigenen ereignisdiskreten SimPy-Simulation. Das Repo enthält derzeit das Projektgerüst: Datenimport, Schnittstellen, Konfiguration, Dokumentation und Arbeitspakete für fünf Personen.
+Hausarbeit im Modul **Produktionsplanung und -steuerung (Operations Management in der IoT Factory)**. Wir untersuchen, wie viele vollständige Materialsätze gemeinsam in einer Box zu den Montagestationen RASS1, RASS2 und RASS3 geliefert werden sollen und wann. Dazu analysieren wir sechs MES-Snapshots, vergleichen fünf Planungsverfahren in einer ereignisdiskreten SimPy-Simulation und prüfen die Ergebnisse unabhängig anhand der Ereignisprotokolle.
+
+**Ergebnis in Kürze:** Im Basisfall kommen V2 und V3 mit **acht statt zehn beladenen Hinfahrten** gegenüber V4 aus. V4 stellt das Material im Mittel **260 Sekunden früher** bereit; bei der materialbedingten Montageverzögerung beträgt der Unterschied dagegen nur **3,9 Sekunden je Satz**. Bei einer Bedarfsspitze oder nur drei verfügbaren Boxen schneiden V2 und V3 auch bei der Montage besser ab. Die Empfehlung hängt somit von der Bedarfslage und den verfügbaren Ressourcen ab. Sie gilt für das Modell und ist kein Nachweis für eine Verbesserung an der realen Anlage.
+
+**Direkteinstieg:** [Ergebnisse und Handlungsempfehlung](projekt/ap5-ergebnisse.md) · [Hausarbeit nach Kapiteln](#dokumentationsübersicht) · [Simulation starten](#4-schnellstart)
+
+## Inhaltsverzeichnis
+
+- [Dokumentationsübersicht](#dokumentationsübersicht)
+- [1. Problemstellung](#1-problemstellung)
+- [2. Team und Rollenverteilung](#2-team-und-rollenverteilung)
+- [3. Stand des Projekts](#3-stand-des-projekts)
+- [4. Schnellstart](#4-schnellstart)
+- [5. Repo-Struktur](#5-repo-struktur)
+- [6. Daten](#6-daten)
+- [7. Logikstruktur](#7-logikstruktur)
+- [8. Planungsverfahren und Versuchsplan](#8-planungsverfahren-und-versuchsplan)
+- [9. Arbeitsweise](#9-arbeitsweise)
+- [10. Methoden- und Literaturbasis](#10-methoden--und-literaturbasis)
+- [11. Lizenz und Hinweise](#11-lizenz-und-hinweise)
+
+## Dokumentationsübersicht
+
+Die schriftliche Ausarbeitung ist auf die folgenden Kapitel verteilt. Die [Gliederung der Hausarbeit](report/gliederung.md) zeigt den Aufbau; die Tabelle führt direkt zu den fachlichen Inhalten und Nachweisen.
+
+| Kapitel | Dokumente |
+|---|---|
+| **Fragestellung und Anforderungen** | [Aufgabenstellung](projekt/aufgabenstellung.md) · [Zielsetzung](projekt/zielsetzung.md) · [Anforderungsmatrix](projekt/anforderungsmatrix.md) |
+| **Anlage, MES-Daten und Datenqualität** | [Datenmodell, Materialpfad und Befundregister](projekt/datenmodell-mes.md) · [Manuelle Stichprobe zu Auftrag 9178](projekt/stichprobe-auftrag-9178.md) · [Annahmen und Datenlücken](projekt/annahmen-und-datenluecken.md) |
+| **Entscheidungsmodell und Planungsverfahren** | [Entscheidungsmodell, V0–V4 und Enumeration](projekt/planungsverfahren.md) · [Literaturergänzung](projekt/literatur-ergaenzung.md) |
+| **Simulationsmodell** | [Logikstruktur und Schnittstellen](projekt/logikstruktur.md) · [Simulationskern und Prozessablauf](projekt/simulationskern.md) |
+| **Prüfung und Kennzahlen** | [Verifikation und Validierung](projekt/logikstruktur.md#5-verifikation-und-validierung) · [Kennzahlen K1–K9 und Wartezeitzerlegung](projekt/kennzahlen.md) · [Unabhängige Protokollprüfung im Code](src/matsim/kennzahlen/pruefung.py) |
+| **Versuche, Ergebnisse und Empfehlung** | [Versuchsplan und Kalibrierung](projekt/versuchsplan.md) · [AP5-Ergebnisbericht mit MES-Abgleich und Handlungsempfehlung](projekt/ap5-ergebnisse.md) · [Ausgabeformate und Ergebnisablage](results/README.md) |
+| **Ergänzende Unterlagen** | [Arbeitspakete](projekt/arbeitspakete.md) · [Notebooks](notebooks/README.md) · [Präsentation vom 18.11.2026 – Zwischenstand](praesentation/Pr%C3%A4sentation_Team_A.pptx) · [Arbeitsweise](CONTRIBUTING.md) |
 
 ## 1. Problemstellung
 
-Die Montagestationen RASS1, RASS2 und RASS3 erhalten ihre Komponenten in Boxen, die an einer Kommissionierstation gefüllt und von Robotinos zur Station gefahren werden. Daraus entsteht ein Zielkonflikt:
+Die drei Roboter-Montagestationen erhalten ihre Komponenten in Boxen, die an einem gemeinsamen Kommissionierplatz befüllt und von Robotinos ausgeliefert werden. Bündelung kann die Zahl der Transporte und Kommissionieraufträge senken. Sie kann aber auch dazu führen, dass ein Werkstück seine Bearbeitungsmöglichkeit verpasst, weil sein Material noch nicht da ist. Einzelversorgung vermeidet bewusstes Sammeln, erzeugt jedoch mehr Aufträge für die begrenzten Ressourcen.
 
-- **Bündeln** mehrerer Materialsätze in einer Box spart Transporte je Satz, bindet aber Sätze, bis die Box voll genug ist. Die Versorgung kommt später an.
-- **Einzeln liefern** versorgt schnell, braucht aber mehr Fahrten, mehr Boxen und mehr Übergabeplätze.
-- Kommt ein Werkstück ohne Material an der Station an, findet die Montage nicht statt. Eine späte Lieferung verzögert also die Montage.
+**Zu entscheiden ist**, welche vollständigen Materialsätze einer Zielstation gemeinsam in eine Box kommen und wann die Charge zur Versorgung freigegeben wird.
 
-Zu entscheiden ist je Lieferung: **Anzahl und zulässige Kombination vollständiger Materialsätze in einer Box** sowie der **Bereitstellungs- und Versandzeitpunkt**. Abzuwägen sind Transportaufwand, Bündelungswarten und verzögerte Montage.
+- Ein Materialsatz zählt nur, wenn alle benötigten Komponenten in derselben zulässigen Box liegen. An RASS1 sind das beispielsweise Mainboard und Display.
+- Jeder Satz bleibt der zugehörigen Anforderung zugeordnet. Eine Reservierung ist kein zusätzlicher Bestand.
+- Boxen, Fahrzeuge, Kommissionierplatz und Übergabeplätze sind begrenzt und bleiben während der Nutzung gebunden.
+- Auch unterhalb einer Füllschwelle muss Restbedarf bearbeitet werden.
+- Fehlt einem Werkstück bei der Ankunft das Material, fährt es weiter. Die modellierte Wiederkehrzeit ist eine Annahme.
 
-Randbedingungen aus der Aufgabenstellung:
-
-- Ein Materialsatz ist nur vollständig brauchbar. Benötigt RASS1 Mainboard und Display, müssen beide in derselben Box ankommen.
-- Jeder Satz bleibt seiner Anforderung zugeordnet. Eine Reservierung ist kein zusätzlicher Bestand.
-- Box, Fahrzeug, Kommissionierplatz und Übergabeplätze sind begrenzt und während der Nutzung gebunden.
-- Auch bei nicht erreichter Füllschwelle muss Restbedarf bearbeitet werden.
-- Montagepriorität, Auftragsfreigabe, Fahrzeugzuordnung und Leerboxrückführung sind feste Referenzregeln und in allen Vergleichen gleich.
-
-Der vollständige Originaltext steht in [docs/projekt/aufgabenstellung.md](docs/projekt/aufgabenstellung.md), die Zuordnung jeder Anforderung zu einem Arbeitspaket in [docs/projekt/anforderungsmatrix.md](docs/projekt/anforderungsmatrix.md).
-
-Abgaben laut Aufgabenstellung: Hausarbeit, lauffähiger Python-Code (Planung, SimPy-Simulation und unabhängige Prüfung getrennt aufrufbar) und reproduzierbare Nachweise. Zwischenstände: Ende Woche 2 Datenqualitätsanalyse, Modellabgrenzung, Parameterherkunft und Arbeitsplan; Ende Woche 4 lauffähiger Referenzplaner mit Simulation und Ereignisprotokoll; Wochen 5 bis 8 eigene Verbesserung, Vergleichsversuche, Sensitivitätsanalyse und Ausarbeitung.
+Die [Aufgabenstellung](projekt/aufgabenstellung.md) beschreibt den Pflichtumfang. Die [Anforderungsmatrix](projekt/anforderungsmatrix.md) ordnet die Anforderungen den Arbeitspaketen und Nachweisen zu.
 
 ## 2. Team und Rollenverteilung
 
-| Paket | Rolle | Verantwortung | Eigene Ordner und Dateien | Person |
-|---|---|---|---|---|
-| AP1 | Daten und MES-Modell | Dump-Import, Materialpfad, Komponentenbedarfe, Box- und Pufferbelegung, Reservierungen, Datenqualität und Datenlücken, Zeitansätze | `src/matsim/daten/`, `data/`, `docs/projekt/datenmodell-mes.md` | Maher Darweesh |
-| AP2 | Methodik und Literatur | Einordnung nach den Lehrunterlagen, Steckbrief je Verfahren, Zielkonflikte, Annahmenkatalog, Gliederung der Hausarbeit | `docs/projekt/planungsverfahren.md`, `docs/projekt/literatur-ergaenzung.md`, `docs/projekt/annahmen-und-datenluecken.md`, `report/` | Noah Fiedler |
-| AP3 | Simulationskern | Lager, Kommissionierplatz, Boxen, Fahrzeuge, Stationen, Übergabeplätze, Werkstückumlauf, Referenzregeln | `src/matsim/modell/`, `src/matsim/referenz/`, `config/anlage.yaml`, `docs/projekt/logikstruktur.md` | Mehemt Örücü, Laurens Rüther |
-| AP4 | Planungsverfahren | V0 bis V3 hinter der gemeinsamen Schnittstelle, eigene Verbesserung V4, Restbedarfsregel, Enumeration eines kleinen Falls | `src/matsim/regeln/` | Luis Kruse |
-| AP5 | Experimente und Auswertung | Szenarien, Replikationen, Ereignisprotokoll, Kennzahlen, Wartezeit-Zerlegung, unabhängige Prüfung, Validierung, Diagramme | `src/matsim/kennzahlen/`, `src/matsim/experimente/`, `config/szenarien/`, `results/`, `docs/projekt/kennzahlen.md`, `docs/projekt/versuchsplan.md` | TODO: Name |
-
-Jedes Paket ist in [docs/projekt/arbeitspakete.md](docs/projekt/arbeitspakete.md) ausgearbeitet: Ziel, Eingaben, Ergebnisse, Schnittstellen, Abnahmekriterien, Meilensteine und Abhängigkeiten.
-
-Vier Schnittstellen sind bereits als Dateien festgelegt, damit alle parallel starten können:
-
-| Schnittstelle | Datei | Richtung |
+| Paket | Verantwortung | Beteiligte |
 |---|---|---|
-| Anlagenbeschreibung | [config/anlage.yaml](config/anlage.yaml) | AP1 → AP3 |
-| Planungsschnittstelle `entscheide(zustand, anlass)` | [src/matsim/regeln/basis.py](src/matsim/regeln/basis.py) | AP3 ↔ AP4 |
-| Ereignisprotokoll | [src/matsim/kennzahlen/ereignisprotokoll.py](src/matsim/kennzahlen/ereignisprotokoll.py) | AP3 → AP5 |
-| Szenario-Dateien | [config/szenarien/](config/szenarien/) | AP5 → AP3 |
+| **AP1 – Daten und MES-Modell** | Import, Datenqualität, Materialpfad, Bestände und Zeitansätze | Maher Darweesh, Mehmet Örücü |
+| **AP2 – Methodik und Literatur** | Entscheidungsmodell, fachliche Einordnung, Literatur und Redaktion | Noah Fiedler |
+| **AP3 – Simulationskern** | Ressourcen, Materialversorgung, Werkstückumlauf und Montage | Laurens Rüther, Mehmet Örücü |
+| **AP4 – Planungsverfahren** | V0–V4, Restbedarfsregeln und Enumeration | Luis Kruse |
+| **AP5 – Experimente und Auswertung** | Szenarien, Kalibrierung, unabhängige Prüfung, Kennzahlen und Ergebnisbericht | Team A |
+
+Die Zuständigkeiten, Abnahmekriterien und Abhängigkeiten sind in den [Arbeitspaketen](projekt/arbeitspakete.md) ausgeführt.
+
+| Schnittstelle | Datei |
+|---|---|
+| Anlagenbeschreibung | [Anlagenkonfiguration](config/anlage.yaml) |
+| Planung: `entscheide(zustand, anlass)` | [Planungsschnittstelle](src/matsim/regeln/basis.py) |
+| Ereignisse aus der Simulation | [Ereignisprotokoll](src/matsim/kennzahlen/ereignisprotokoll.py) |
+| Eingaben für die Versuche | [Szenario-Dateien](config/szenarien/) |
 
 ## 3. Stand des Projekts
 
 | Baustein | Stand |
 |---|---|
-| Dump-Import nach SQLite, Snapshot-Vergleich, Bestands- und Reservierungsauswertung | lauffähig, an allen sechs Dumps getestet |
-| Zeitansätze aus der Schritthistorie | Median und Quantile lauffähig; empirische Verteilungen für das Unsicherheitsszenario in `data/processed/zeitverteilungen.json` |
-| Datenbankzugriff (nur lesend) | gegen eine lokale MariaDB mit allen sechs Dumps geprüft, alle Tabellen zeilengleich mit dem Import; Labordatenbank nicht nötig |
-| `config/anlage.yaml` | vollständig mit Herkunft je Wert, von AP3 freigegeben; offen nur die Wiederkehrregel (Referenzpaket) |
-| Szenario-Dateien | AP5-Versuchsannahmen und auf getrenntem Bedarfsverlauf kalibrierte Parameter |
-| Planungsschnittstelle, Ereignisprotokoll-Schema | festgelegt |
-| Prüfregeln Satzvollständigkeit und Chargenzulässigkeit | lauffähig, mit absichtlich fehlerhaften Fällen getestet |
-| Simulation (SimPy-Modell) | Versorgung, Montage, Leerboxrücklauf, Planung und Laufsteuerung ausführbar |
-| Planungsverfahren V0 bis V4 | umgesetzt, getestet und in AP5 verglichen |
-| Referenzregeln | nur Signaturen; das Referenzpaket des Dozenten fehlt im Repo |
-| Kennzahlen, Wartezeit-Zerlegung, Mengenbilanz- und Kapazitätsprüfung | aus Ereignisprotokollen, einschließlich Hin-/Rückfahrten je Zielstation und Manipulationstests |
-| Szenario-Runner, Ergebnisse, Diagramme | [AP5: Handlungsempfehlung, Tabellen und Grenzen](projekt/ap5-ergebnisse.md); reproduzierbar mit `python -m matsim.experimente.kampagne` |
-| Hausarbeit | nur Gliederung |
+| **MES-Daten** | SQLite-Import, Snapshot-Vergleich, Bestandsanalyse, Datenqualitätsprüfungen und Zeitansätze für die sechs bereitgestellten Exporte. |
+| **Planungsverfahren** | V0–V4 sind umgesetzt und getestet. Die engpassabhängige Bündelung K3 wurde als V4 gewählt. Für einen kleinen Fall wurden zulässige Alternativen vollständig enumeriert. |
+| **Simulation** | Materialversorgung, Werkstückumlauf bei Materialmangel, Montage, Leerboxrücklauf und Laufsteuerung sind ausführbar. |
+| **Unabhängige Prüfung** | Gespeicherte Ereignisprotokolle werden unter anderem auf Mengenbilanz, Kapazitäten, Vorgängerfolge und Doppelbindungen geprüft. Tests zeigen, dass absichtlich fehlerhafte Protokolle erkannt werden. |
+| **Auswertung** | Die AP5-Kampagne umfasst 366 Läufe: 40 Kalibrierläufe, einen historischen V0-Abgleich, 25 deterministische Vergleichsläufe und 300 Läufe zur Unsicherheit. Ergebnisse, Handlungsempfehlung und Grenzen stehen im [AP5-Ergebnisbericht](projekt/ap5-ergebnisse.md). |
+| **Referenzregeln und Modellgrenzen** | Sechs MES-Snapshots liegen vor. Für nicht bestätigte Anlagenregeln verwendet die Simulation dokumentierte Übergangsregeln, die in allen Vergleichen gleich bleiben. Details: [Annahmen und Datenlücken](projekt/annahmen-und-datenluecken.md) und [Issue #18](https://github.com/ProfReusch2026PPS/Team-A-transportlosgroessen-materialversorgung/issues/18). |
 
-Offene Entscheidungen und fehlende Unterlagen stehen in [docs/projekt/annahmen-und-datenluecken.md](docs/projekt/annahmen-und-datenluecken.md).
+Im historischen MES-Abgleich bildet V0 die beobachtete Lieferreihenfolge nach. Die modellierten Lieferungen kommen jedoch je nach Station **3:09 bis 13:01 Minuten zu früh**. Der Abgleich stützt damit die modellierte Reihenfolge, nicht die absoluten Lieferzeiten.
 
 ## 4. Schnellstart
 
-Voraussetzung: Python ab 3.11. Die Befehle sind für Windows geschrieben; unter macOS und Linux heißt der Interpreter `.venv/bin/python`.
+Voraussetzung: **Python ab 3.11**. Die folgenden Befehle werden aus dem Repository-Stammverzeichnis ausgeführt. Unter macOS und Linux entspricht `./.venv/bin/python` dem unten verwendeten Windows-Interpreter.
 
-```text
+### Installation und Ergebnisreproduktion ohne MES-Rohdaten
+
+```powershell
 python -m venv .venv
-.venv\Scripts\python -m pip install -e ".[dev]"
+.\.venv\Scripts\python.exe -m pip install -e ".[dev]"
+.\.venv\Scripts\python.exe -m matsim.experimente.kampagne
 ```
 
-Dumps ablegen: Die sechs SQL-Dumps aus dem Kursmaterial (`MES_database_snapschots.zip`) nach `data/raw/mes_snapshots/` kopieren. Sie werden nicht versioniert. Dateiliste und Prüfsummen stehen in [data/raw/mes_snapshots/README.md](data/raw/mes_snapshots/README.md).
+Die Kampagne kalibriert V2–V4, führt den historischen V0-Abgleich aus und startet die Abschlussvergleiche. Sie schreibt nach `results/ap5/`. Dort entstehen unter anderem:
 
-```text
-.venv\Scripts\python -m matsim.daten importiere
-.venv\Scripts\python -m matsim.daten bestand 2026-11-09_1516
-.venv\Scripts\python -m matsim.daten vergleiche 2026-11-09_1516 2026-11-09_1557
-.venv\Scripts\python -m pytest
-.venv\Scripts\python -m matsim.smoke
-.venv\Scripts\python -m ruff check .
+- `vergleich.csv`: Kennzahlen je Lauf, insgesamt und je Station
+- `kalibrierung.csv` und `parameter.json`: getestete Kombinationen und gewählte Parameter
+- `paarvergleich.csv`: gepaarte Unterschiede aus den Unsicherheitsläufen
+- `referenz_0911.csv`: Abgleich der ersten Lieferungen mit dem MES
+- `ereignisse.csv`, `kennzahlen.json` und `pruefbericht.json` in den einzelnen Laufordnern
+
+Ein einzelnes Szenario lässt sich separat ausführen:
+
+```powershell
+.\.venv\Scripts\python.exe -m matsim.experimente.runner basis
+.\.venv\Scripts\python.exe -m pytest
+.\.venv\Scripts\python.exe -m ruff check .
 ```
 
-Erwartetes Ergebnis: Der Import erzeugt sechs SQLite-Dateien in `data/interim/` mit je 62 Tabellen. Die Simulationsinvarianten sind reguläre Tests. Ohne Dumps werden die betreffenden Datentests übersprungen; die zwei Live-Vergleiche benötigen eine entsprechend konfigurierte MariaDB. Der Smoke-Test endet mit „Smoke-Test bestanden“ und simuliert nichts. Für die AP5-Simulation sind weder Live-Zugriff noch Rohdumps nötig.
+Planung, Simulation und Ergebnisprüfung sind auch getrennt aufrufbar: über die [Planungsschnittstelle](src/matsim/regeln/basis.py), die [Simulationsklasse](src/matsim/modell/simulation.py) und den [Protokollprüfer](src/matsim/kennzahlen/pruefung.py). Der Prüfer kann ein gespeichertes Protokoll mit der zum Lauf passenden Anlagenkonfiguration prüfen, ohne die Simulation erneut zu starten.
 
-Live-Zugriff (optional, nur im Labornetz, nur lesend): `.env.example` nach `.env` kopieren, die Zugangsdaten aus den Kursunterlagen eintragen und das Extra installieren.
+### Optional: MES-Datenanalyse nachvollziehen
 
-```text
-.venv\Scripts\python -m pip install -e ".[live]"
+Die sechs SQL-Dumps aus dem Kursmaterial nach `data/raw/mes_snapshots/` kopieren. Dateinamen und Prüfsummen stehen in der [Anleitung zu den Rohdaten](data/raw/mes_snapshots/README.md).
+
+```powershell
+.\.venv\Scripts\python.exe -m matsim.daten importiere
+.\.venv\Scripts\python.exe -m matsim.daten bestand 2026-11-09_1516
+.\.venv\Scripts\python.exe -m matsim.daten vergleiche 2026-11-09_1516 2026-11-09_1557
+.\.venv\Scripts\python.exe -m matsim.daten qualitaet 2026-11-09_1557
 ```
 
-Die `.env` wird nicht versioniert. Zugangsdaten gehören in keine versionierte Datei.
+Der Import erzeugt sechs lokale SQLite-Dateien mit je 62 Tabellen. Ohne Rohdumps werden die davon abhängigen Tests übersprungen. Der optionale, lesende MariaDB-Zugriff benötigt das Extra `.[live]` und eine lokale `.env` auf Basis von [`.env.example`](.env.example). Für den Simulationsvergleich sind weder Rohdumps noch Datenbankzugriff erforderlich.
 
 ## 5. Repo-Struktur
 
 ```text
 .
-├── README.md
-├── CONTRIBUTING.md            Arbeitsweise des Teams
-├── .env.example               Vorlage für den Live-Zugriff, ohne Werte
-├── pyproject.toml             Python-Projekt, Abhängigkeiten, pytest, ruff
-├── docs/
-│   ├── 00-…14-….md            Lehrunterlagen des Dozenten, unverändert
-│   ├── literatur.md           Quellenangaben der Lehrunterlagen
-│   └── projekt/               Projektdokumentation des Teams
+├── README.md                 Einstieg in die Hausarbeit und Schnellstart
+├── CONTRIBUTING.md           Arbeitsweise des Teams
+├── projekt/                  Fachkapitel, Befunde und Ergebnisbericht
+├── report/                   Kapitelgliederung der Hausarbeit
+├── config/                   Anlagenbeschreibung und Versuchsszenarien
 ├── data/
-│   ├── raw/mes_snapshots/     lokale Dumps, nicht versioniert
-│   ├── interim/               aus den Dumps erzeugte SQLite-Dateien, nicht versioniert
-│   └── processed/             kleine, versionierte Eingabedateien für die Simulation
-├── config/
-│   ├── anlage.yaml            Stationen, Puffer, Boxen, Fahrzeuge, Zeiten mit Herkunft
-│   └── szenarien/             Basisfall, Stressfälle, Unsicherheit, Kalibrierung
+│   ├── raw/mes_snapshots/    Hinweise zu den lokal abzulegenden SQL-Dumps
+│   ├── interim/              Lokal erzeugte SQLite-Dateien
+│   └── processed/            Versionierte, aufbereitete Eingaben
 ├── src/matsim/
-│   ├── daten/                 Dump-Import, Live-Lesezugriff, Bestand, Zeiten
-│   ├── modell/                Fachobjekte, Anlagenlader, SimPy-Modell
-│   ├── regeln/                Planungsverfahren V0 bis V4 hinter einer Schnittstelle
-│   ├── referenz/              feste Referenzregeln
-│   ├── kennzahlen/            Ereignisprotokoll, Kennzahlen, unabhängige Prüfung
-│   └── experimente/           Szenario-Lader und Runner
-├── notebooks/                 Analysen, je Arbeitspaket ein Präfix
-├── tests/                     pytest, u. a. Mengenbilanz und Satzvollständigkeit
-├── results/                   Laufergebnisse, nicht versioniert
-└── report/                    Gliederung der Hausarbeit
+│   ├── daten/                MES-Import und Datenanalyse
+│   ├── modell/               Fachobjekte und SimPy-Modell
+│   ├── regeln/               Planungsverfahren V0–V4 und Enumeration
+│   ├── referenz/             Schnittstellen und Regeln für feste Modellvorgaben
+│   ├── kennzahlen/           Ereignisprotokoll, Kennzahlen und unabhängige Prüfung
+│   └── experimente/          Szenario-Runner und AP5-Kampagne
+├── tests/                    Automatisierte Prüfungen
+├── notebooks/                Ergänzende Analysen und Beispiele
+├── praesentation/            Präsentationsunterlagen
+└── results/                  Hinweise zu lokal erzeugten Laufergebnissen
 ```
 
 ## 6. Daten
 
-Quelle ist die Datenbank `MES4` des Festo-MES4 der Laborfabrik (MariaDB, 64 Tabellen). Der Dozent hat sechs Momentaufnahmen vom 09.11.2026 bereitgestellt. In diesem Zeitraum wurden zwei Produktionsaufträge mit zusammen drei Standardprodukten (WPNo 1000) gefertigt.
+Datengrundlage sind sechs Momentaufnahmen derselben Festo-MES4-Datenbank vom **09.11.2026, 15:16 bis 15:57 Uhr**. Sie zeigen einen Produktionslauf mit zwei Produktionsaufträgen und zusammen drei Produkten des Arbeitsplans **WPNo 1000**. Die [Stichprobe zu Auftrag 9178](projekt/stichprobe-auftrag-9178.md) verfolgt eine Produktposition durch den Ablauf.
 
-| Snapshot | Zustand laut Dateiname | Was er zeigt |
-|---|---|---|
-| 15:16 | Produktion gestartet, Kommissionierung RASS1 läuft | RASS1-Box fertig kommissioniert und unterwegs, je 3 Stück 800 und 814 reserviert |
-| 15:22 | Kommissionierung RASS2 läuft | RASS1-Box an der Station, Zielplätze für RASS2 reserviert, aber noch leer |
-| 15:25 | Kommissionierung RASS2 läuft weiter | zwei von sechs RASS2-Teilen umgesetzt |
-| 15:36 | Kommissionierung RASS3 läuft | RASS2-Box an der Station, Zielplätze für RASS3 reserviert |
-| 15:41 | Kommissionierung RASS3 läuft weiter | zwei von drei RASS3-Teilen umgesetzt |
-| 15:57 | Produktion beendet | alle Aufträge abgeschlossen, vollständige Schritthistorie in `tblfin*` |
+Für die Auswertung ist entscheidend:
 
-Wichtig für die Auswertung:
+- Die Zustandstabellen zeigen Momentaufnahmen, keine lückenlose Bestands- oder Bewegungshistorie.
+- Teile werden über die Boxinhalte gezählt, Boxen über ihre Standorte. Reservierungen werden nicht als zusätzlicher Bestand gezählt.
+- Robotino-Fahrten fehlen in der Schritthistorie. Die Zeit für beladene Fahraufträge wird indirekt aus Maschinenmeldungen abgeleitet; die Rückfahrtdauer ist eine Annahme.
+- Die Abschlussversuche nutzen einen ausreichend großen **Szenariobestand für zwölf Produkte**. Das ist kein gemessener MES-Anfangsbestand.
+- Zwei Tabellen mit personenbezogenen Daten werden vom SQLite-Import ausgeschlossen. Die Rohdumps bleiben unverändert und werden nicht versioniert.
 
-- Die Zustandstabellen (`tblorder`, `tblboxpos`, `tblbufferpos` und weitere) haben keine Historie. Bestandsverläufe gibt es nur als sechs Momentaufnahmen.
-- Teilebestand wird nur aus `tblboxpos` gezählt, Boxbestand nur aus `tblbufferpos`. So werden Box und Inhalt nicht doppelt gezählt.
-- Fahrten der Robotinos stehen nicht in der Schritthistorie. Die Transportzeit ist nur indirekt ableitbar und enthält Wartezeiten.
-- `tblcustomer` und `tblusercontrol` enthalten personenbezogene Daten und werden vom Import ausgeschlossen.
-- Der Live-Zugriff ist ausschließlich lesend und nur im Labornetz möglich.
-
-Tabellen, Schlüssel und alle Befunde stehen in [docs/projekt/datenmodell-mes.md](docs/projekt/datenmodell-mes.md), die Datenlücken in [docs/projekt/annahmen-und-datenluecken.md](docs/projekt/annahmen-und-datenluecken.md).
+Prüfregeln, Auffälligkeiten und Parameterherkunft stehen im [MES-Datenmodell](projekt/datenmodell-mes.md). Hinweise zur Ablage finden sich bei den [Rohdaten](data/raw/mes_snapshots/README.md), den [SQLite-Zwischendaten](data/interim/README.md) und den [aufbereiteten Eingaben](data/processed/README.md).
 
 ## 7. Logikstruktur
 
 ```mermaid
 flowchart LR
-  A[Bedarfseingang] --> B[Satzbildung]
-  B --> C{{Chargenbildung<br/>Planungsverfahren}}
-  C --> D[Reservierung<br/>Bestand, Box, Platz]
-  D --> E[Kommissionierung]
-  E --> F[Hintransport]
-  F --> G[Lieferung am<br/>Übergabeplatz]
-  G --> H[Montage mit<br/>Komponentenverbrauch]
-  H --> I[Leerboxrückführung]
-  I -. Box frei .-> C
-  W[Werkstückankunft] --> H
-  W -. Material fehlt .-> X[Weiterfahrt]
+    A[Bedarfseingang] --> B[Satzbildung]
+    B --> C[Chargenentscheidung]
+    C --> D[Bestand und Box binden]
+    D --> E[Kommissionieren]
+    E --> F[Zielplatz reservieren]
+    F --> G[Transport und Lieferung]
+    G --> H[Montage mit Komponentenverbrauch]
+    H --> I[Leerbox zurückführen]
+    I -. Box wieder frei .-> C
+    W[Werkstück kommt an] --> H
+    W -. Material fehlt .-> X[Weiterfahrt und Wiederkehr]
+    X --> W
 ```
 
-Das Modell ist in fünf Schichten getrennt: Datenschicht (kennt als einzige die MES-Tabellen), Modellschicht (Ressourcen und Abläufe), Planungsschicht (austauschbare Verfahren), Referenzregeln (in allen Läufen gleich) und Auswertungsschicht (rechnet nur auf dem Ereignisprotokoll). Ein Planungsverfahren entscheidet ausschließlich über die Chargenbildung und den Versandzeitpunkt. Es wird nur bei Bedarfseingang, Ablauf einer Wartefrist und Freigabe relevanter Kapazität aufgerufen. Gebundene Chargen und beauftragte Transporte werden nicht umgeplant. Die Langfassung mit Objekten, Invarianten und Zustandsdiagrammen steht in [docs/projekt/logikstruktur.md](docs/projekt/logikstruktur.md).
+Der Planer entscheidet über Chargenbildung und Freigabe. Neu geplant wird bei Bedarfseingang, Fristablauf oder Freigabe relevanter Kapazität. Bereits gebundene Chargen werden nicht umgeplant. Die Simulation führt den Zustand und protokolliert die tatsächlichen Abläufe. Die Auswertung prüft und verarbeitet dieses Protokoll getrennt vom Planer.
+
+Ressourcen, Zustandsübergänge und Regeln für gleichzeitige Ereignisse stehen in der [Logikstruktur](projekt/logikstruktur.md) und in der [Beschreibung des Simulationskerns](projekt/simulationskern.md).
 
 ## 8. Planungsverfahren und Versuchsplan
 
-| Verfahren | Regel | Stand |
-|---|---|---|
-| V0 Referenz | beobachtetes MES-Verhalten: je Station alle offenen Sätze in einer Box, Stationen nacheinander | umgesetzt |
-| V1 Einzelversorgung | jeder vollständige Satz frühestmöglich in eigener Box | umgesetzt |
-| V2 Füllschwelle | bündeln bis zu einer festgelegten Füllschwelle, mit Restbedarfsregel | umgesetzt |
-| V3 Wartezeit oder Dringlichkeit | bündeln bis zu einer maximalen Wartezeit oder einer aus dem Produktionsbedarf abgeleiteten Dringlichkeitsgrenze | umgesetzt |
-| V4 Eigene Verbesserung | engpassabhängige Bündelung (Kandidat K3) innerhalb von V3: bündeln nur, solange der Kommissionierplatz belegt ist; vom Team am 07.12.2026 bestätigt | umgesetzt |
+| Verfahren | Regel im Abschlussvergleich |
+|---|---|
+| **V0 – MES-orientierte Referenz** | Die Stationen werden zyklisch bedient. Die nächste Box wird erst nach Ablieferung der vorherigen angestoßen. |
+| **V1 – Einzelversorgung** | Jeweils einen vollständigen Satz möglichst früh in einer eigenen Box binden. |
+| **V2 – Füllschwelle** | Bis acht belegte Boxpositionen bündeln; Restfrist von 1.500 s für den ältesten offenen Satz. |
+| **V3 – Höchstwartezeit** | Spätestens bei einer Wartezeit von 1.500 s auslösen, bei voller Box früher. Die alternative Dringlichkeitsregel wurde bei der Kalibrierung geprüft, aber nicht für den Abschlussvergleich gewählt. |
+| **V4 – Engpassabhängige Bündelung** | Bei freiem Kommissionierplatz die dringendste versorgbare Station sofort bedienen und weitere offene Sätze derselben Station mitnehmen. Bei belegtem Platz sammeln; 1.200 s sind die Sicherheitsfrist zur Bindung, kein Liefertermin. |
 
-Steckbriefe: [docs/projekt/planungsverfahren.md](docs/projekt/planungsverfahren.md).
+Im Abschlussvergleich haben V2 und V3 mit dieser Parameterwahl dieselbe wirksame Auslösebedingung. Ihre übereinstimmenden Ergebnisse sind daher kein zweiter unabhängiger Beleg.
 
-| Szenario | Datei | Inhalt |
-|---|---|---|
-| Basis | `basis.yaml` | gleichmäßige Bedarfe, feste Dauern |
-| Stress 1 | `bedarfsspitze.yaml` | Bedarfsspitze, die drei Stationen konkurrieren um Versorgung |
-| Stress 2 | `knappe_boxen.yaml`, `knappe_uebergabeplaetze.yaml` | knapper Boxbestand oder ein Übergabeplatz je Station |
-| Unsicherheit | `unsicherheit.yaml` | Kommissionier- und Transportzeit als Verteilung, mehrere Replikationen |
-| Kalibrierung | `kalibrierung.yaml` | Parameterwahl, getrennt von den Abschluss-Szenarien |
+| Versuch | Variation |
+|---|---|
+| **Basis** | Gleichmäßiger Bedarf und feste Dauern |
+| **Stress 1** | Bedarfsspitze mit konkurrierenden Stationen |
+| **Stress 2** | Weniger freie Boxen oder weniger Übergabeplätze, getrennt ausgewertet |
+| **Schwacher Bedarf** | Größere Abstände zwischen den Bedarfseingängen |
+| **Unsicherheit** | Nur die Dauer der beladenen Hinfahrt variiert; 60 gemeinsame Seed-Verläufe |
+| **Kalibrierung** | Separater Bedarfstakt zur Auswahl der Parameter für V2–V4 |
 
-Jedes Verfahren läuft in jedem Szenario mit denselben Seeds und denselben vorab erzeugten Eingangs- und Dauerverläufen. Details: [docs/projekt/versuchsplan.md](docs/projekt/versuchsplan.md), Kennzahlen: [docs/projekt/kennzahlen.md](docs/projekt/kennzahlen.md).
+Die verglichenen Verfahren erhalten pro Szenario und Seed denselben vorab erzeugten Bedarfs- und Dauerverlauf. Die Parameter werden vor den Abschlussläufen festgelegt. Fahrten, Fahrzeugbindung, Boxfüllung, Bereitstellungszeit, materialbedingte Montageverzögerung und Restbedarf werden gemeinsam betrachtet. Verpasste Bearbeitungsmöglichkeiten werden getrennt von der unbelegten Stationszeit ausgewiesen.
+
+Details: [Planungsverfahren und Enumeration](projekt/planungsverfahren.md) · [Versuchsplan](projekt/versuchsplan.md) · [Kennzahlen](projekt/kennzahlen.md) · [Ergebnisse und Empfehlung](projekt/ap5-ergebnisse.md).
 
 ## 9. Arbeitsweise
 
-- **Branches:** `ap<Nummer>/<kurzbeschreibung>`, zum Beispiel `ap1/zeitverteilungen` oder `ap4/v2-fuellschwelle`. Kein direkter Commit auf `main`.
-- **Pull Requests:** klein und auf ein Thema begrenzt. Vor dem PR laufen `pytest` und `ruff check .` lokal.
-- **Review:** Eine zweite Person gibt jeden PR frei. Änderungen an einer der vier Schnittstellen brauchen die Freigabe beider betroffenen Pakete.
-- **Ordnerhoheit:** Jedes Paket ändert nur seine eigenen Ordner (Tabelle in Abschnitt 2). Änderungen in fremden Ordnern laufen über die verantwortliche Person.
-- **Daten und Zugangsdaten:** keine Dumps, keine `.env`, keine Passwörter im Repo. Vor jedem Commit `git status` prüfen.
-- **Annahmen:** Was nicht aus Dateien belegbar ist, kommt mit Begründung in `docs/projekt/annahmen-und-datenluecken.md`.
+Änderungen werden auf Arbeitsbranches vorbereitet und per Pull Request nach `main` übernommen. Vor der Freigabe laufen die relevanten Tests und der Linter. Änderungen an Schnittstellen werden mit den betroffenen Arbeitspaketen abgestimmt. Annahmen werden mit Herkunft und Auswirkung im [Annahmenkatalog](projekt/annahmen-und-datenluecken.md) festgehalten.
 
-Ausführlich: [CONTRIBUTING.md](CONTRIBUTING.md).
+Die Regeln für Reviews, Daten und Zuständigkeiten stehen in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 10. Methoden- und Literaturbasis
 
-Methodische Grundlage sind die Aufgabenstellung und die Lehrunterlagen in [docs/](docs/) (Übersicht in [docs/README.md](docs/README.md)). Zitiert wird im Kurzbelegformat der Unterlagen, zum Beispiel `[Schmidt/Nyhuis 2021, S. 141-151]`; die vollständigen Angaben stehen in [docs/literatur.md](docs/literatur.md). Seitenangaben werden nur übernommen, wenn sie so in den Lehrunterlagen stehen. Quellen, die darüber hinausgehen, stehen in [docs/projekt/literatur-ergaenzung.md](docs/projekt/literatur-ergaenzung.md) und sind dort als „vom Team am Volltext zu prüfen“ markiert.
+Die Arbeit stützt sich auf die [Aufgabenstellung](projekt/aufgabenstellung.md), die separat bereitgestellten [Lehrunterlagen des PPS-Kurses](https://github.com/ProfReusch2026PPS/Lehrunterlagen) und die [Literaturergänzung des Teams](projekt/literatur-ergaenzung.md). Die fachlichen Bezüge zwischen Losbildung, Materialfluss und logistischen Zielkonflikten sind im Kapitel [Planungsverfahren](projekt/planungsverfahren.md) erläutert.
+
+MES-Beobachtungen, daraus abgeleitete Größen und Annahmen des Simulationsmodells werden getrennt ausgewiesen. Die vollständige Enumeration bewertet einen kleinen, abgegrenzten Fall; sie belegt kein globales Optimum des Anlagenablaufs.
 
 ## 11. Lizenz und Hinweise
 
-Die Dateien `docs/00-…` bis `docs/14-…`, `docs/literatur.md` und `docs/README.md` sind Lehrunterlagen des Dozenten (Autor laut `CITATION.cff` der Lehrmaterialsammlung: Reusch) und stehen unter CC BY-NC-SA 4.0. Sie werden hier unverändert verwendet. `LICENSE.md`, `NOTICE.md` und `CITATION.cff` der Lehrmaterialsammlung liegen noch nicht in diesem Repo; ob sie übernommen werden und unter welcher Lizenz der Projektcode steht, entscheidet das Team mit dem Dozenten. Die MES-Daten sind interne Labordaten und bleiben lokal.
+Die separat verlinkten Lehrunterlagen haben ihre eigenen [Lizenzhinweise](https://github.com/ProfReusch2026PPS/Lehrunterlagen/blob/main/LICENSE.md). Diese gelten nicht automatisch für den Projektcode.
+
+Die MES-Rohdaten und Zugangsdaten bleiben lokal. SQL-Dumps, daraus erzeugte Datenbanken, lokale Laufergebnisse und `.env`-Dateien werden nicht versioniert. Die dokumentierten Ergebnisse lassen sich mit dem versionierten Code und den Szenario-Eingaben neu erzeugen. Die Simulation wird ausschließlich offline verwendet; sie nimmt keine Änderungen am produktiven MES vor.
