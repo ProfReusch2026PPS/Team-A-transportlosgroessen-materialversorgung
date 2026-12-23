@@ -11,8 +11,9 @@ import json
 import random
 import sqlite3
 import statistics
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
+from itertools import pairwise
 from pathlib import Path
 
 _FORMAT = "%Y-%m-%d %H:%M:%S"
@@ -239,6 +240,41 @@ def pickluecken(verbindung: sqlite3.Connection) -> tuple[list[float], list[float
             luecke = (b.start - a.ende).total_seconds()
             (gleich if a.quellbox == b.quellbox else wechsel).append(luecke)
     return gleich, wechsel
+
+
+#: Boxgrößenklassen für die Wechselpausen (A-20): kleinste Teilezahl -> Parameter unter
+#: ``kommissionierplatz.wechselpausen_je_auftrag``. Mit nur einem Teil gibt es keinen Wechsel.
+WECHSELPAUSEN = {2: "teile_2_s", 3: "teile_3_bis_5_s", 6: "teile_ab_6_s"}
+
+
+def wechselpausen_pfad(teile: int) -> str:
+    """Parameterpfad der Wechselpausen für eine Box mit ``teile`` Teilen (mindestens 2)."""
+    if teile < min(WECHSELPAUSEN):
+        raise ValueError(f"Eine Box mit {teile} Teil(en) hat keinen Quellboxwechsel")
+    klasse = max(ab for ab in WECHSELPAUSEN if ab <= teile)
+    return f"kommissionierplatz.wechselpausen_je_auftrag.{WECHSELPAUSEN[klasse]}"
+
+
+def wechselpausen_je_auftrag(verbindung: sqlite3.Connection) -> dict[str, list[list[float]]]:
+    """Alle Lücken zwischen den Picks je Kommissionierauftrag, gruppiert nach Boxgröße.
+
+    Ein Eintrag je Auftrag mit mindestens zwei Teilen. Die Summe seiner Lücken ist die Zeit, die
+    der Kommissionierplatz auf die nächste Quellbox wartet (bei gleicher Quellbox höchstens 2 s).
+    """
+    from matsim.daten.materialpfad import umsetzungen
+
+    je_auftrag: dict[int, list] = {}
+    for u in umsetzungen(verbindung):
+        if u.start is not None and u.ende is not None:
+            je_auftrag.setdefault(u.ono, []).append(u)
+    gruppen: dict[str, list[list[float]]] = {wechselpausen_pfad(ab): [] for ab in WECHSELPAUSEN}
+    for picks in je_auftrag.values():
+        if len(picks) > 1:
+            picks.sort(key=lambda u: u.start)
+            gruppen[wechselpausen_pfad(len(picks))].append(
+                [(b.start - a.ende).total_seconds() for a, b in pairwise(picks)]
+            )
+    return gruppen
 
 
 # ---------------------------------------------------------------------------------------------
@@ -557,6 +593,15 @@ def leite_verteilungen_ab(verbindung: sqlite3.Connection) -> dict[str, Zeitverte
             bandsegmentdauern(verbindung),
         ),
     }
+    # Ein Auftrag mit einem gestörten Quellboxwechsel zählt auch hier als gestört.
+    wechselgrenze = verteilungen["kommissionierplatz.quellboxwechsel_s"].obere_grenze
+    for name, auftraege in wechselpausen_je_auftrag(verbindung).items():
+        summen = [sum(luecken) for luecken in auftraege if max(luecken) <= wechselgrenze]
+        quelle = (
+            "Summe der Lücken zwischen den Picks je Kommissionierauftrag dieser Boxgröße; ohne "
+            f"Aufträge mit einem Quellboxwechsel über {wechselgrenze:g} s"
+        )
+        verteilungen[name] = replace(bereinige(name, quelle, summen), n_roh=len(auftraege))
     for station, teile in MATERIALSATZ_WPNO_1000.items():
         name = f"stationen.{station}.belegung_je_werkstueck_s"
         verteilungen[name] = bereinige(

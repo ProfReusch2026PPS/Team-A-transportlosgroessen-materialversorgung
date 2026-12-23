@@ -456,6 +456,17 @@ Eine Charge belegt die Kommissionierung aber länger als die Summe ihrer Picks (
 
 Im Vorlauf bringen die Robotinos Zielbox und erste Quellbox an die Station (Snapshot 15:22 und 15:25: für 9179 kam Quellbox 4 um 15:21:03, Quellbox 3 um 15:22:44, Zielbox 18 um 15:24:22, erster Pick um 15:24:23). Beim Wechsel der Quellbox wartet die Station auf die nächste Box; 0 s heißt, sie stand schon an einem anderen Band (bis zu 3 Boxen gleichzeitig, B-12). Je Auftrag werden im Median 2 verschiedene Quellboxen gebraucht (1 bis 5). Für eine Simulation ohne Quellbox-Fahrten ergibt sich die Belegung einer Charge damit näherungsweise aus Vorlauf + Teile × Pickzeit + (Quellboxen − 1) × Wechselpause (A-11); in der Historie gab es 223 Wechsel bei 195 zusätzlichen Quellboxen, weil Boxen auch abwechselnd genutzt werden.
 
+**Nach Boxgröße** (`wechselpausen_je_auftrag`, Mittelwerte ohne Störungen): Mit der Zahl der Teile wachsen nur die Wechselpausen, nicht der Vorlauf. Ein Auftrag zählt als gestört, wenn ein einzelner Quellboxwechsel über der Störungsgrenze von 633 s liegt oder die Summe seiner Pausen außerhalb der Grenzen aus Abschnitt 6.6.
+
+| Teile je Box | Aufträge | Vorlauf | Pausen, Summe je Auftrag | Pausen gestört |
+|---|---:|---:|---:|---:|
+| 1 | 50 | 301 s | 0 s | – |
+| 2 | 90 | 297 s | 55 s | 2 |
+| 3 bis 5 | 31 | 281 s | 125 s | 3 |
+| 6 bis 8 | 58 | 314 s | 186 s | 5 |
+
+Verwendung in der Simulation: Annahme A-20, Szenario `zeiten_boxgroesse`.
+
 ### 6.4 Fahrzeuge aus `tblmachinereport`
 
 `tblmachinereport` enthält für jeden Robotino (Ressourcen 20 bis 25) Meldungen mit `Busy = 1` oder `0`. Ein zusammenhängender Zeitraum mit `Busy = 1` ist ein einzelnes Kommando; zwischen zwei Kommandos desselben Fahrauftrags meldet das Fahrzeug rund 3 s `Busy = 0`. Ort und Box stehen nicht in der Meldung. Beispiel 09.11.2026, Robotino 25, Zielbox 11 für RASS1:

@@ -15,6 +15,7 @@ import simpy
 from simpy.events import Event
 from simpy.resources.resource import Request
 
+from matsim.daten.zeiten import wechselpausen_pfad
 from matsim.kennzahlen.ereignisprotokoll import (
     Ereignis,
     Ereignisprotokoll,
@@ -34,7 +35,9 @@ from matsim.modell.typen import (
     Werkstueck,
 )
 from matsim.modell.verlauf import (
+    JE_WECHSEL,
     MONTAGEFOLGE,
+    NACH_BOXGROESSE,
     bandsegmente,
     bedarfsverlauf,
     dauerverlaeufe,
@@ -222,6 +225,21 @@ class Simulation:
             except StopIteration:
                 raise SimulationsFehler(f"Vorab erzeugte Dauerfolge für {pfad} erschöpft") from None
         return float(wert(self.anlage, pfad))
+
+    def wechselpausen(self, teile: int) -> list[str]:
+        """Parameterpfade der Pausen, in denen der Platz auf weitere Quellboxen wartet.
+
+        Standard (A-11): je weiterer Quellbox ein Wechsel, bei jeder Boxgröße gleich viele. Mit
+        ``zeiten.quellboxwechsel: nach_boxgroesse`` im Szenario (A-20) eine Gesamtpause passend
+        zur Teilezahl. Eine Charge mit nur einem Teil braucht keinen Wechsel.
+        """
+        if teile < 2:
+            return []
+        zeiten = self.szenario.get("zeiten") or {}
+        if zeiten.get("quellboxwechsel", JE_WECHSEL) == NACH_BOXGROESSE:
+            return [wechselpausen_pfad(teile)]
+        quellboxen = wert(self.anlage, "kommissionierplatz.quellboxen_je_auftrag")
+        return ["kommissionierplatz.quellboxwechsel_s"] * (min(quellboxen, teile) - 1)
 
     def protokolliere(self, ereignis: Ereignistyp, **felder: Any) -> Ereignis:
         """Schreibt eine Zeile mit der aktuellen Simulationszeit ins Ereignisprotokoll."""
@@ -489,7 +507,7 @@ class Simulation:
 
         Bauplan, Abschnitt 7, Schritte 0 bis 5. Die Charge ist schon gebunden: Box reserviert,
         Bestand vom freien Bestand abgezogen (Planung, Schritt 6). Dauer am Platz:
-        Vorlauf + Teile × Pickzeit + (min(Quellboxen, Teile) − 1) × Quellboxwechsel (A-11).
+        Vorlauf + Teile × Pickzeit + Wechselpausen (:meth:`wechselpausen`, A-11 oder A-20).
         Jeder Satz wartet auf die Kommissionierung, außer während seiner eigenen Picks
         (Abschnitt 10).
         """
@@ -547,9 +565,8 @@ class Simulation:
                 self.setze_warteursache([satz.anforderung_id], Warteursache.KOMMISSIONIERUNG)
 
             # 4  Quellboxwechsel; eine Charge mit nur einem Teil braucht keinen.
-            quellboxen = wert(self.anlage, "kommissionierplatz.quellboxen_je_auftrag")
-            for _ in range(min(quellboxen, charge.positionen) - 1):
-                yield self.env.timeout(self.dauer("kommissionierplatz.quellboxwechsel_s"))
+            for pfad in self.wechselpausen(charge.positionen):
+                yield self.env.timeout(self.dauer(pfad))
 
             # 5  Freigabe des Platzes im Rang FREIGABE, damit gleichzeitige Lieferungen,
             #    Ankünfte und die Planung den Platz schon frei sehen (Abschnitt 9).

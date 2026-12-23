@@ -10,6 +10,8 @@ from typing import Any
 
 import yaml
 
+from matsim.daten.zeiten import WECHSELPAUSEN, wechselpausen_pfad
+from matsim.modell.verlauf import JE_WECHSEL, NACH_BOXGROESSE
 from matsim.pfade import SZENARIEN
 from matsim.regeln.verfahren import VERFAHREN
 
@@ -57,6 +59,17 @@ def pruefe_szenario(daten: dict[str, Any], quelle: str = "") -> None:
         verlange(daten["zeiten"].get("modus") in ZEITMODI, "zeiten.modus unbekannt")
         if daten["zeiten"].get("modus") == "verteilung":
             verlange(len(seeds) > 1, "zufällige Dauern erfordern mehrere Replikationen")
+        wechsel = daten["zeiten"].get("quellboxwechsel", JE_WECHSEL)
+        verlange(wechsel in {JE_WECHSEL, NACH_BOXGROESSE}, "zeiten.quellboxwechsel unbekannt")
+        wirkungslos = (
+            {"kommissionierplatz.quellboxwechsel_s"}
+            if wechsel == NACH_BOXGROESSE
+            else {wechselpausen_pfad(ab) for ab in WECHSELPAUSEN}
+        ) & set(daten["zeiten"].get("verteilt") or [])
+        verlange(
+            not wirkungslos,
+            f"zeiten.verteilt ohne Wirkung bei quellboxwechsel = {wechsel}: {sorted(wirkungslos)}",
+        )
         unbekannt = [name for name in daten["verfahren"] if name not in VERFAHREN]
         verlange(not unbekannt, f"unbekannte Verfahren: {unbekannt}")
     if fehler:

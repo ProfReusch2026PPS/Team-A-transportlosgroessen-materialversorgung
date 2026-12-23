@@ -136,6 +136,13 @@ kommissionierplatz:
     wert: 2
     herkunft: abgeleitet
     beleg: "Median verschiedener Quellboxen je Kommissionierauftrag, n = 229: 1 Box 87-mal, 2: 107, 3: 20, 4: 12, 5: 3; am 09.11.2026: 3, 4, 3 (tblfinstepparameter Parameter 3)"
+  # Summe aller Wechselpausen eines Auftrags nach Zahl der Teile in der Box (A-20). Gilt nur, wenn
+  # das Szenario zeiten.quellboxwechsel: nach_boxgroesse setzt, und ersetzt dann
+  # (quellboxen_je_auftrag - 1) x quellboxwechsel_s. Mit einem Teil gibt es keinen Wechsel.
+  wechselpausen_je_auftrag:
+    teile_2_s: {wert: 53.5, herkunft: abgeleitet, beleg: "Median, n = 90 Aufträge mit 2 Teilen, q10/q90 = 0/171 s; Verteilung ohne 2 Störungen (zeiten.wechselpausen_je_auftrag)"}
+    teile_3_bis_5_s: {wert: 105, herkunft: abgeleitet, beleg: "Median, n = 31 Aufträge mit 3 bis 5 Teilen, q10/q90 = 0/626 s; Verteilung ohne 3 Störungen"}
+    teile_ab_6_s: {wert: 179.5, herkunft: abgeleitet, beleg: "Median, n = 58 Aufträge mit 6 bis 8 Teilen, q10/q90 = 3/715 s; Verteilung ohne 5 Störungen"}
   baender:
     wert: 5
     herkunft: mes

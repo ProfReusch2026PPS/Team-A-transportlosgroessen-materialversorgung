@@ -7,11 +7,14 @@ from itertools import pairwise
 from math import ceil, isfinite
 from typing import Any
 
-from matsim.daten.zeiten import lade_verteilungen
+from matsim.daten.zeiten import WECHSELPAUSEN, lade_verteilungen, wechselpausen_pfad
 from matsim.modell.anlage import AnlagenFehler, wert
 from matsim.modell.typen import Produktauftrag
 
 MONTAGEFOLGE = ("RASS1", "RASS2", "RASS3")  # Arbeitsplan WPNo 1000
+#: ``zeiten.quellboxwechsel`` im Szenario: Wartezeit auf weitere Quellboxen je Wechsel (Standard,
+#: A-11) oder als Gesamtpause passend zur Boxgröße (A-20).
+JE_WECHSEL, NACH_BOXGROESSE = "je_wechsel", "nach_boxgroesse"
 
 
 def _anzahl(zahl: object, name: str) -> int:
@@ -94,6 +97,7 @@ def dauerverlaeufe(
             bandsegmente(anlage, a, b) for a, b in pairwise(MONTAGEFOLGE)
         ),
     }
+    je_produkt |= {wechselpausen_pfad(ab): saetze for ab in WECHSELPAUSEN}
     for station in MONTAGEFOLGE:
         je_produkt[f"stationen.{station}.belegung_je_werkstueck_s"] = 1
         for pno in anlage["stationen"][station]["materialsatz"]:

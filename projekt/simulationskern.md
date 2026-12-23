@@ -187,6 +187,8 @@ T_{Komm} = t_{Vorlauf} + n_{Teile} \cdot t_{Pick} + (\min(n_{Quellboxen},\, n_{T
 
 Das `min` weicht bewusst von der Formel in `anlage.yaml` ab: Eine Charge mit nur einem Teil (ein RASS3-Satz) braucht keinen Quellboxwechsel. Die Abweichung wird bei A-11 nachgetragen.
 
+Setzt das Szenario `zeiten.quellboxwechsel: nach_boxgroesse`, ersetzt eine Gesamtpause passend zur Teilezahl den letzten Summanden (`kommissionierplatz.wechselpausen_je_auftrag`, A-20). Ohne diese Angabe bleibt die Formel unverändert.
+
 **Vorab erzeugte Eingangsverläufe:** Der Bedarf kommt nicht aus dem Kern, sondern aus `erzeuge_verlaeufe(szenario, seed)` im Runner (AP5). `Simulation` nimmt einen fertigen Verlauf als optionalen Parameter `verlauf` und ruft den Runner nur auf, wenn keiner übergeben wird. Tests geben kleine Verläufe von Hand vor. Für M2 reicht eine Minimalfassung für `muster: gleichmaessig` (Abschnitt 5).
 
 **In AP5 korrigiert:** `unsicherheit.yaml` verteilt `fahrzeuge.fahrauftrag_s`. Die Mischzeit `hintransport_s` wird nicht zusätzlich zur simulierten Wartezeit gezogen.
