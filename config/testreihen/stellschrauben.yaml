@@ -1,0 +1,30 @@
+# Testreihe "stellschrauben": Was bringt am meisten? Eine Änderung nach der anderen, volle Last.
+# python -m matsim.experimente.tageslauf --reihe stellschrauben
+# Eigene Versuche: Variante kopieren und ändern. Erlaubt sind die Abschnitte anlage (Punktpfade aus
+# config/anlage.yaml), bedarf, zeiten, laufzeit und verfahren_parameter.
+szenario: tagesbetrieb
+verfahren: [V4]
+gemeinsam:
+  bedarf: {zwischenankunft_s: 360}  # mehr Aufträge, als die Anlage schafft
+varianten:
+  - {name: "Ausgangslage"}
+  - {name: "2 Robotinos", anlage: {fahrzeuge.anzahl: 2}}
+  - {name: "6 Robotinos", anlage: {fahrzeuge.anzahl: 6}}
+  - {name: "4 Boxen", anlage: {box.transportboxen_frei: 4}}
+  - {name: "12 Boxen", anlage: {box.transportboxen_frei: 12}}
+  - name: "1 Übergabeplatz je Station"
+    anlage:
+      stationen.RASS1.uebergabeplaetze: 1
+      stationen.RASS2.uebergabeplaetze: 1
+      stationen.RASS3.uebergabeplaetze: 1
+  - {name: "10 Werkstückträger", anlage: {werkstueckumlauf.werkstuecktraeger: 10}}
+  - {name: "40 Werkstückträger", anlage: {werkstueckumlauf.werkstuecktraeger: 40}}
+  - {name: "Fahrzeiten halbiert", zeiten: {faktoren: {fahrzeuge.fahrauftrag_s: 0.5}}}
+  - {name: "Pickzeit halbiert", zeiten: {faktoren: {kommissionierplatz.pickzeit_je_teil_s: 0.5}}}
+  - {name: "Vorlauf halbiert", zeiten: {faktoren: {kommissionierplatz.vorlauf_s: 0.5}}}
+  - {name: "Störungen halbiert", zeiten: {stoerungen: 0.5}}
+  - {name: "keine Störungen", zeiten: {stoerungen: 0}}
+  - {name: "2 Kommissionierplätze", anlage: {kommissionierplatz.gleichzeitige_chargen: 2}}
+  - name: "2 Komm.-Plätze, keine Störungen"
+    anlage: {kommissionierplatz.gleichzeitige_chargen: 2}
+    zeiten: {stoerungen: 0}

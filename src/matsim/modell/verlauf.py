@@ -9,7 +9,12 @@ from math import ceil, isfinite, sqrt
 from typing import Any
 
 from matsim.daten.normalmodell import PROFIL
-from matsim.daten.zeiten import WECHSELPAUSEN, lade_verteilungen, wechselpausen_pfad
+from matsim.daten.zeiten import (
+    WECHSELPAUSEN,
+    Zeitverteilung,
+    lade_verteilungen,
+    wechselpausen_pfad,
+)
 from matsim.modell.anlage import AnlagenFehler, wert
 from matsim.modell.typen import Produktauftrag
 
@@ -36,10 +41,45 @@ def sekunden(zahl: object, name: str) -> float:
     return float(zahl)
 
 
-def bedarfsverlauf(bedarf: dict[str, Any]) -> tuple[Produktauftrag, ...]:
-    """Die Spitze bündelt einen Teil desselben Vorrats, erzeugt also keine Zusatzprodukte."""
-    n = _anzahl(bedarf["produkte"], "bedarf.produkte")
+def _zufaellige_auftraege(
+    bedarf: dict[str, Any], takt: float, seed: int
+) -> list[tuple[float, int]]:
+    """Aufträge mit zufälliger Größe in zufälligen Abständen (Poisson-Ankünfte) bis ``bis_s``.
+
+    ``zwischenankunft_s`` ist der mittlere Abstand je *Produkt*; so bleibt die Last gleich, wenn
+    sich nur die Auftragsgrößen ändern. ``groessenverteilung`` ordnet Auftragsgrößen Gewichte zu.
+    Liefert je Auftrag Eingang und Anzahl der Produkte.
+    """
+    if takt == 0:
+        raise ValueError("bedarf.zwischenankunft_s muss bei zufälligem Bedarf positiv sein")
+    bis = sekunden(bedarf["bis_s"], "bedarf.bis_s")
+    gewichte = bedarf.get("groessenverteilung") or {1: 1}
+    groessen = [_anzahl(g, "bedarf.groessenverteilung") for g in gewichte]
+    if min(groessen) < 1 or min(gewichte.values()) < 0 or sum(gewichte.values()) <= 0:
+        raise ValueError("bedarf.groessenverteilung: Größen ab 1 mit nichtnegativen Gewichten")
+    mittel = sum(g * w for g, w in gewichte.items()) / sum(gewichte.values())
+    rng = random.Random(f"{seed}/bedarf")
+    auftraege: list[tuple[float, int]] = []
+    t = rng.expovariate(1 / (takt * mittel))
+    while t < bis:
+        auftraege.append((float(round(t)), rng.choices(groessen, list(gewichte.values()))[0]))
+        t += rng.expovariate(1 / (takt * mittel))
+    return auftraege
+
+
+def bedarfsverlauf(bedarf: dict[str, Any], seed: int = 0) -> tuple[Produktauftrag, ...]:
+    """Die Spitze bündelt einen Teil desselben Vorrats, erzeugt also keine Zusatzprodukte.
+
+    Nur das Muster ``zufaellig`` hängt vom Seed ab.
+    """
     takt = sekunden(bedarf["zwischenankunft_s"], "bedarf.zwischenankunft_s")
+    if bedarf["muster"] == "zufaellig":
+        return tuple(
+            Produktauftrag(nr, t, t, pos)
+            for nr, (t, groesse) in enumerate(_zufaellige_auftraege(bedarf, takt, seed), 1)
+            for pos in range(1, groesse + 1)
+        )
+    n = _anzahl(bedarf["produkte"], "bedarf.produkte")
     if bedarf["muster"] == "auftraege":
         groessen = bedarf.get("auftragsgroessen")
         if (
@@ -81,13 +121,39 @@ def bandsegmente(anlage: dict[str, Any], von: str, nach: str) -> int:
     return (schleife.index(ziel) - schleife.index(start)) % len(schleife)
 
 
+def _ziehe_folge(
+    verteilung: Zeitverteilung, seed: int, anzahl: int, stoerungen: float
+) -> tuple[float, ...]:
+    """``anzahl`` Messwerte; mit ``stoerungen`` > 0 wird ein Teil durch Störungen ersetzt (A-21).
+
+    ``stoerungen`` ist ein Faktor auf den beobachteten Anteil (1 = wie in der Historie). Störungen
+    haben einen eigenen Zufallsstrom, damit alle übrigen Werte mit und ohne Störungen gleich sind.
+    """
+    rng = random.Random(f"{seed}/{verteilung.name}")
+    folge = [verteilung.ziehe(rng) for _ in range(anzahl)]
+    if stoerungen and verteilung.stoerungen:
+        eigener = random.Random(f"{seed}/{verteilung.name}/stoerung")
+        for i in range(anzahl):
+            trifft = eigener.random() < stoerungen * verteilung.stoerungsanteil
+            dauer = eigener.choice(verteilung.stoerungen)
+            if trifft:
+                folge[i] = dauer
+    return tuple(folge)
+
+
 def dauerverlaeufe(
-    zeiten: dict[str, Any], seed: int, anlage: dict[str, Any], produkte: int
+    zeiten: dict[str, Any],
+    seed: int,
+    anlage: dict[str, Any],
+    produkte: int,
+    verteilungen: dict[str, Zeitverteilung] | None = None,
 ) -> dict[str, tuple[float, ...]]:
     """Der n-te Vorgang eines Typs bekommt verfahrensübergreifend denselben Messwert.
 
     Jeder Satz kann höchstens eine eigene Charge bilden; jedes Teil wird höchstens
     einmal gepickt. Diese oberen Grenzen hängen nicht von einer Planerentscheidung ab.
+    ``zeiten.faktoren`` streckt oder kürzt einzelne Zeiten für Was-wäre-wenn-Versuche.
+    ``verteilungen`` ersetzt die versionierten Messwerte, z. B. für den Realitätsabgleich.
     """
     if zeiten.get("modus", "fest") in {"fest", "normal"}:
         return {}
@@ -120,22 +186,39 @@ def dauerverlaeufe(
             je_produkt[f"stationen.{station}.montagezeit_s.{pno}"] = wert(
                 anlage, f"stationen.{station}.materialsatz.{pno}"
             )
-    empirisch = lade_verteilungen()
+    stoerungen = sekunden(zeiten.get("stoerungen", 0), "zeiten.stoerungen")
+    faktoren = {
+        pfad: sekunden(faktor, f"zeiten.faktoren.{pfad}")
+        for pfad, faktor in (zeiten.get("faktoren") or {}).items()
+    }
+    if wirkungslos := set(faktoren) - set(pfade):
+        raise ValueError(f"zeiten.faktoren nur für verteilte Zeiten: {sorted(wirkungslos)}")
+    empirisch = lade_verteilungen() if verteilungen is None else verteilungen
     folgen = {}
     for pfad in pfade:
         if pfad not in empirisch:
             raise AnlagenFehler(f"Keine empirische Verteilung für {pfad}")
         if pfad not in je_produkt:
             raise AnlagenFehler(f"Kein verteilter Simulationsvorgang für {pfad}")
-        rng = random.Random(f"{seed}/{pfad}")
-        folgen[pfad] = tuple(empirisch[pfad].ziehe(rng) for _ in range(produkte * je_produkt[pfad]))
+        folge = _ziehe_folge(empirisch[pfad], seed, produkte * je_produkt[pfad], stoerungen)
+        if pfad in faktoren:
+            folge = tuple(dauer * faktoren[pfad] for dauer in folge)
+        folgen[pfad] = folge
     return folgen
 
 
 class Normalzeiten:
     """Eigener reproduzierbarer Strom je Prozess, auch bei unbeschränkt vielen Umläufen."""
 
-    def __init__(self, seed: int, anlage: dict, zufahrt_s: float, schneller: str | None = None):
+    def __init__(
+        self,
+        seed: int,
+        anlage: dict,
+        zufahrt_s: float,
+        schneller: str | None = None,
+        stoerungen: float = 0,
+        faktoren: dict[str, float] | None = None,
+    ):
         self.parameter = json.loads(PROFIL.read_bytes())["zeiten"]
         self.parameter["fahrzeuge.leerboxruecktransport_s"] = self.parameter[
             "fahrzeuge.fahrauftrag_s"
@@ -156,8 +239,28 @@ class Normalzeiten:
             if not all(isfinite(p[k]) and p[k] > 0 for k in ("mittel_s", "sigma_s")):
                 raise ValueError(f"{name}: positive endliche Normalparameter erforderlich")
             self.stroeme[name] = random.Random(f"normal/{seed}/{name}")
+        self.faktoren = faktoren or {}
+        if unbekannt := set(self.faktoren) - self.parameter.keys():
+            raise ValueError(f"zeiten.faktoren nur für verteilte Zeiten: {sorted(unbekannt)}")
+        # Störungen (A-21) wie im Modus "verteilung": eigener Strom, beobachtete Dauern.
+        self.stoerungen = sekunden(stoerungen, "zeiten.stoerungen")
+        self.gestoert = {
+            name: (v, random.Random(f"normal/{seed}/{name}/stoerung"))
+            for name, v in (lade_verteilungen().items() if stoerungen else ())
+            if v.stoerungen and name in self.parameter
+        }
 
     def ziehe(self, pfad: str) -> float:
+        """Normale Dauer, mit ``stoerungen`` teils durch eine Störung ersetzt, mal Faktor."""
+        zeit = self._normale_dauer(pfad)
+        if pfad in self.gestoert:
+            v, rng = self.gestoert[pfad]
+            trifft = rng.random() < self.stoerungen * v.stoerungsanteil
+            dauer = rng.choice(v.stoerungen)
+            zeit = dauer if trifft else zeit
+        return zeit * self.faktoren.get(pfad, 1)
+
+    def _normale_dauer(self, pfad: str) -> float:
         p = self.parameter[pfad]
         rng = self.stroeme[pfad]
         if p["nullen"] and rng.random() < p["nullen"] / p["n"]:

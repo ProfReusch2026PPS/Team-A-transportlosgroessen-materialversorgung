@@ -1,6 +1,6 @@
 # Versuchsplan
 
-Für die aktuelle Untersuchung gilt der [Versuchsplan zum Normalbetrieb](normalbetrieb.md). Die folgenden Kalibrierungen und Verfahrensvergleiche betreffen ausschließlich die frühere AP5-Kampagne.
+Für die aktuelle Untersuchung gilt der [Versuchsplan zum Normalbetrieb](normalbetrieb.md). Die folgenden Kalibrierungen und Verfahrensvergleiche betreffen ausschließlich die frühere AP5-Kampagne. Schichten mit allen Regeln, Störungen und Testreihen beschreibt der [Tageslauf](tageslauf.md).
 
 Verantwortlich: AP5. Die folgenden Werte sind dokumentierte Versuchsannahmen, keine Prognose des Laborbetriebs. Auswertung und Gültigkeitsgrenzen: [AP5-Ergebnisbericht](ap5-ergebnisse.md).
 
@@ -43,6 +43,10 @@ Geprüft von `matsim.experimente.szenario.pruefe_szenario`.
 | `replikationen.anzahl`, `replikationen.seeds` | Seeds, paarweise verschieden, Anzahl muss passen |
 | `bedarf.muster` | `gleichmaessig` oder `spitze`, dazu Mengen und Zwischenankunftszeiten |
 | `zeiten.modus` | `fest` oder `verteilung`; bei `verteilung` die Liste der verteilten Parameter |
+| `bedarf.muster: zufaellig` | zufällige Abstände bis `bis_s`; `zwischenankunft_s` ist der mittlere Abstand je Produkt, `groessenverteilung` gewichtet die Auftragsgrößen |
+| `bedarf.freigabe` | optional: `sofort` (Standard) oder `bei_freiem_traeger` (A-22) |
+| `zeiten.stoerungen` | optional: Faktor auf die beobachtete Häufigkeit von Störungen, 0 = keine (A-21) |
+| `zeiten.faktoren` | optional: streckt oder kürzt einzelne schwankende Zeiten, z. B. `{kommissionierplatz.vorlauf_s: 0.5}` |
 | `zeiten.quellboxwechsel` | optional: `je_wechsel` (Standard, A-11) oder `nach_boxgroesse` (A-20) |
 | `anlage_abweichungen` | Punktpfade aus `config/anlage.yaml` mit abweichendem Wert |
 | `verfahren`, `verfahren_parameter` | Kurznamen und Parameter je Verfahren |

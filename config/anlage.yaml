@@ -213,5 +213,9 @@ werkstueckumlauf:
   einlagern_s: {wert: 15, herkunft: abgeleitet, beleg: "Median OpNo 211 an Ressource 1, n = 145"}
   weiterfahrt_bei_materialmangel: {wert: true, herkunft: annahme, beleg: "A-01: Aufgabenstellung Team C 'Fehlt Material, fährt das Werkstück weiter'; Referenzpaket fehlt"}
   bandsegment_s: {wert: 14, herkunft: abgeleitet, beleg: "Median Ende Schritt an RASS1/2/3 bis Start an der Folgestation 3/5/7 desselben Werkstücks, n = 319, q10/q90 = 13/15 s"}
+  werkstuecktraeger: {wert: 20, herkunft: mes, beleg: "tblcarrierdef.Count = 20, tblcarrier 20 Zeilen; laut Dozent (Dezember 2026) kann ein Auftrag auf einen freien Carrier warten"}
+  # RASS3 bis Ende der Einlagerung: so lange ist der Werkstückträger nach der letzten Montage
+  # noch belegt (Funktionstest, Etikett, Ausgabe, Lager; nicht einzeln simuliert).
+  rueckweg_s: {wert: 534, herkunft: abgeleitet, beleg: "tblfinstep WPNo 1000 bis 1099: letztes Ende an Ressource 6 bis Ende OpNo 211, Median, n = 101, q10/q90 = 371/2578 s"}
   umlaufzeit_s: {wert: 140, herkunft: annahme, beleg: "A-10: 10 Bandsegmente der inneren Schleife zu je 14 s (bandsegment_s); nur 3 der 10 Segmente sind ohne Wartezeit messbar (L-02)"}
   wiederkehrregel: {wert: null, herkunft: offen, beleg: "L-01: legt das Referenzpaket fest"}

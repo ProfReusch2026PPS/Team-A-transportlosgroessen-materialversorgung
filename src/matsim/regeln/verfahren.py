@@ -98,7 +98,9 @@ class V0Referenz(Planungsverfahren):
 
     Parameter: ``stationsfolge`` (optional, Folge der Stationsschlüssel). Ohne Angabe gilt die
     alphabetische Folge der Stationen in ``zulaessige_teile``, also RASS1, RASS2, RASS3 wie
-    am 09.11.2026.
+    am 09.11.2026. ``nur_freie_plaetze`` (optional, Standard ``False``): Stationen ohne freien
+    Übergabeplatz überspringen. Sonst bleibt V0 im Tageslauf stehen, sobald eine Box auf einen
+    Platz wartet, der erst durch Material für eine andere Station frei würde (A-23).
 
     V0 merkt sich die zuletzt bediente Station. Deshalb gilt: eine Instanz je Simulationslauf
     (``erzeuge`` liefert jeweils eine neue).
@@ -114,6 +116,7 @@ class V0Referenz(Planungsverfahren):
             if not folge or len(set(folge)) != len(folge):
                 raise ValueError(f"stationsfolge muss Stationen ohne Wiederholung nennen: {folge}")
         self._stationsfolge: tuple[str, ...] | None = folge
+        self._nur_freie_plaetze = bool(parameter.get("nur_freie_plaetze", False))
         self._zuletzt_bedient: str | None = None
 
     def _folge(self, zustand: Planungszustand) -> tuple[str, ...]:
@@ -151,6 +154,8 @@ class V0Referenz(Planungsverfahren):
             return []
         offene = _in_eingangsfolge(zustand.offene_anforderungen)
         for station in self._reihum(zustand):
+            if self._nur_freie_plaetze and zustand.freie_uebergabeplaetze[station] <= 0:
+                continue
             saetze = self._fuelle_box(station, offene, zustand)
             if saetze:
                 self._zuletzt_bedient = station

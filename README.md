@@ -4,6 +4,8 @@ Prüfungsprojekt im Modul **Produktionsplanung und -steuerung (Operations Manage
 
 **Aktueller Stand: [Normalbetrieb und Laborvergleich](projekt/normalbetrieb.md).** Unser Ziel ist es, den Laborablauf so realitätsnah nachzubilden, wie es die verfügbaren MES-Daten erlauben. Dafür nutzen wir die gemessenen Prozesszeiten und ihre Schwankungen und vergleichen die Simulation mit einem separaten Laborversuch. Neue Losgrößenregeln entwickeln wir erst im nächsten Schritt. Bei einem Dreierauftrag alle 30 Minuten werden unter V0 in acht Stunden durchschnittlich 42,45 Produkte fertig. Das ist keine bestätigte Anlagenkapazität: Bei höherer Last kann sich der Ablauf blockieren.
 
+**Darauf aufbauend: [Tageslauf mit Störungen und allen Regeln](projekt/tageslauf.md).** Er trifft 49 echte Versorgungsrunden im Mittel fast genau (letzte Box: echt 2.290 s, Modell 2.286 s). Engpass ist in jedem untersuchten Fall der Kommissionierplatz. V4 mit 60 Minuten Höchstwartezeit hat bei normaler und hoher Last die kürzeste Durchlaufzeit. Die rechnerische Kapazität liegt mit Störungen bei rund 41 Produkten je 8 Stunden. Bei der oben genannten Schicht sinken die 42,45 Produkte mit Störungen auf rund 33 (V0 ohne Blockade) oder 38 (V4).
+
 **Direkteinstieg:** [Simulation starten](#4-schnellstart) · [Früherer AP5-Vergleich](projekt/ap5-ergebnisse.md) · [Leseweg durch das Repository](report/gliederung.md)
 
 ## Inhaltsverzeichnis

@@ -139,7 +139,12 @@ class Simulation:
             if zeiten.get("quellboxwechsel") != NACH_BOXGROESSE or zeiten.get("verteilt"):
                 raise ValueError("Normalbetrieb benötigt nach_boxgroesse statt einzelner Zeitpfade")
             self.normal = Normalzeiten(
-                seed, self.anlage, szenario["bedarf"]["zufahrt_s"], zeiten.get("schneller")
+                seed,
+                self.anlage,
+                szenario["bedarf"]["zufahrt_s"],
+                zeiten.get("schneller"),
+                zeiten.get("stoerungen", 0),
+                zeiten.get("faktoren"),
             )
         if dauern is None:
             produkte = (
@@ -174,6 +179,15 @@ class Simulation:
                 f"{station}.platz_{i}" for i in range(1, plaetze + 1)
             )
             self.montagestationen[station] = simpy.PriorityResource(self.env, capacity=1)
+
+        #: Begrenzt, wie viele Werkstücke gleichzeitig auf der Anlage sind (A-22). Gilt nur mit
+        #: ``bedarf.freigabe: bei_freiem_traeger``; sonst startet jedes Werkstück sofort.
+        self.traeger_begrenzt = (
+            szenario.get("bedarf", {}).get("freigabe", "sofort") == "bei_freiem_traeger"
+        )
+        self.werkstuecktraeger = simpy.Resource(
+            self.env, capacity=wert(self.anlage, "werkstueckumlauf.werkstuecktraeger")
+        )
 
         # --- Fachlicher Zustand (Bauplan, Abschnitt 3) ----------------------------------------
         #: Komponenten je Station als Paare (PNo, Stückzahl), in Montagereihenfolge.
@@ -461,7 +475,7 @@ class Simulation:
     def bedarfseingang(self):
         """Nur eingegangene Aufträge werden für den Planer sichtbar (A-16)."""
         if self.verlauf is None:
-            self.verlauf = bedarfsverlauf(self.szenario["bedarf"])
+            self.verlauf = bedarfsverlauf(self.szenario["bedarf"], self.seed)
         if not self.verlauf:
             return
         zufahrt = sekunden(self.szenario["bedarf"].get("zufahrt_s"), "bedarf.zufahrt_s")
@@ -748,6 +762,11 @@ class Simulation:
             raise ValueError(f"{werkstueck.id}: ungültige Zufahrtszeit {zufahrt_s}")
         self.werkstuecke[werkstueck.id] = werkstueck
         yield self.env.timeout(auftrag.auslagerstart_s - self.env.now)
+        traeger = None
+        if self.traeger_begrenzt:
+            # Ohne freien Träger bleibt das Werkstück im Lager, in Reihenfolge der Freigabe.
+            traeger = self.werkstuecktraeger.request()
+            yield traeger
         if self.normal is not None:
             with self.auslagerung.request() as anfrage:
                 yield anfrage
@@ -801,6 +820,14 @@ class Simulation:
             yield self.env.timeout(self.dauer("werkstueckumlauf.nachlauf_s"))
             self.protokolliere(Ereignistyp.PRODUKT_ENDE, werkstueck_id=werkstueck.id)
         self._fertige_produkte += 1
+        if traeger is not None:
+            self.env.process(self._traeger_zurueck(traeger))
+
+    def _traeger_zurueck(self, traeger: Request) -> Generator[Event, None, None]:
+        """Nach RASS3 ist der Träger bis zur Einlagerung des Produkts noch belegt (A-22)."""
+        if self.normal is None:  # im Modus "normal" ist der Nachlauf hier schon vergangen
+            yield self.env.timeout(self.dauer("werkstueckumlauf.rueckweg_s"))
+        self.werkstuecktraeger.release(traeger)
 
     def montage(
         self, bedarf: Anforderung, werkstueck: Werkstueck, box: Box, platz: str

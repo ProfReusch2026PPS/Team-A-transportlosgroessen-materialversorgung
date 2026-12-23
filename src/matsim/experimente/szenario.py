@@ -16,7 +16,8 @@ from matsim.pfade import SZENARIEN
 from matsim.regeln.verfahren import VERFAHREN
 
 SCHEMA_VERSION = 1
-BEDARFSMUSTER = {"gleichmaessig", "spitze", "auftraege"}
+BEDARFSMUSTER = {"gleichmaessig", "spitze", "auftraege", "zufaellig"}
+FREIGABEN = {"sofort", "bei_freiem_traeger"}
 ZEITMODI = {"fest", "verteilung", "normal"}
 ZWECKE = {"parameterwahl", "abschlusspruefung"}
 
@@ -56,7 +57,17 @@ def pruefe_szenario(daten: dict[str, Any], quelle: str = "") -> None:
         )
         verlange(len(set(seeds)) == len(seeds), "Seeds müssen verschieden sein")
         verlange(daten["bedarf"].get("muster") in BEDARFSMUSTER, "bedarf.muster unbekannt")
+        if daten["bedarf"].get("muster") == "zufaellig":
+            verlange("bis_s" in daten["bedarf"], "zufälliger Bedarf braucht bedarf.bis_s")
         verlange(daten["zeiten"].get("modus") in ZEITMODI, "zeiten.modus unbekannt")
+        verlange(
+            daten["bedarf"].get("freigabe", "sofort") in FREIGABEN, "bedarf.freigabe unbekannt"
+        )
+        if daten["zeiten"].get("stoerungen") or daten["zeiten"].get("faktoren"):
+            verlange(
+                daten["zeiten"].get("modus") in {"verteilung", "normal"},
+                "zeiten.stoerungen und zeiten.faktoren erfordern schwankende Zeiten",
+            )
         if daten["zeiten"].get("modus") in {"verteilung", "normal"}:
             verlange(len(seeds) > 1, "zufällige Dauern erfordern mehrere Replikationen")
         wechsel = daten["zeiten"].get("quellboxwechsel", JE_WECHSEL)

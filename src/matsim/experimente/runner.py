@@ -29,7 +29,7 @@ def erzeuge_verlaeufe(
     szenario: dict[str, Any], seed: int, anlage: dict[str, Any] | None = None
 ) -> Verlaeufe:
     """Erzeugt Aufträge und empirische Folgen; der Normalbetrieb zieht zur Laufzeit."""
-    plan = bedarfsverlauf(szenario["bedarf"])
+    plan = bedarfsverlauf(szenario["bedarf"], seed)
     effektiv = mit_abweichungen(
         anlage if anlage is not None else lade_anlage(),
         szenario.get("anlage_abweichungen") or {},
