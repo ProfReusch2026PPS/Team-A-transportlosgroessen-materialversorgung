@@ -7,9 +7,7 @@ Die Aufgabenstellung verweist für diese Regeln auf ein Referenzpaket, das im Re
 
 from __future__ import annotations
 
-from collections.abc import Sequence
 from math import isfinite
-from typing import Any
 
 from matsim.modell.typen import Anforderung, Produktauftrag
 
@@ -21,39 +19,12 @@ def montageprioritaet(anforderung: Anforderung) -> tuple[float, int, int]:
 
 def auftragsfreigabe(auftrag: Produktauftrag) -> float:
     """A-16: Freigabe aus dem gemeinsamen Verlauf übernehmen, nicht neu disponieren."""
-    if not (0 <= auftrag.eingang_s <= auftrag.freigabe_s and isfinite(auftrag.freigabe_s)):
+    if not (
+        0 <= auftrag.eingang_s <= auftrag.freigabe_s <= auftrag.auslagerstart_s
+        and isfinite(auftrag.auslagerstart_s)
+    ):
         raise ValueError(f"Auftrag {auftrag.nr}: ungültiger Eingang oder Freigabezeitpunkt")
     return auftrag.freigabe_s
-
-
-def fahrzeugzuordnung(freie_fahrzeuge: Sequence[Any], transportauftrag: Any) -> Any:
-    """Ordnet einem Transportauftrag ein freies Fahrzeug zu (feste Regel).
-
-    Übergangsregel bis zum Referenzpaket: A-13, umgesetzt in ``Simulation.hintransport`` über
-    das Fahrzeugregal (am längsten freies Fahrzeug, wartende Aufträge in ihrer Reihenfolge).
-    """
-    raise NotImplementedError("AP3: Fahrzeugzuordnung nach Referenzpaket")
-
-
-def leerboxrueckfuehrung(station: str, box: Any) -> Any:
-    """Legt fest, wann und wohin eine geleerte Box zurückgeführt wird (feste Regel).
-
-    Übergangsregel bis zum Referenzpaket: A-14 (sofort, sobald ein Fahrzeug frei ist, ins
-    Kistenlager), umgesetzt in ``Simulation.leerboxrueckfuehrung``.
-    """
-    raise NotImplementedError("AP3: Leerboxrückführung nach Referenzpaket")
-
-
-def uebergabe_bei_vollem_zielpuffer(station: str, charge: Any) -> Any:
-    """Warte- und Übergaberegel, wenn kein Übergabeplatz der Zielstation frei ist.
-
-    MES-Beleg: OpNo 215 sucht einen freien Pufferplatz der Station (``PNo = 0``); eine
-    Ausweichregel ist in den Daten nicht hinterlegt.
-
-    Übergangsregel bis zum Referenzpaket: A-12 (erst Übergabeplatz, dann Fahrzeug), umgesetzt in
-    ``Simulation.hintransport``.
-    """
-    raise NotImplementedError("AP3: Warte- und Übergaberegel nach Referenzpaket")
 
 
 def weiterfahrt_bei_materialmangel(weiterfahrt: bool, umlaufzeit_s: float) -> float:

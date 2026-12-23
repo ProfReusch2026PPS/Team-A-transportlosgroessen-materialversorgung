@@ -32,19 +32,17 @@ teile:
 box:
   typ_pno: {wert: 29, herkunft: mes, beleg: "tblboxdef.BoxPNo"}
   positionen: {wert: 8, herkunft: mes, beleg: "tblboxdef.PosCount = 8, RowCount = 4"}
-  # Boxbestand nur aus tblbufferpos, jede Box einmal (doppelt verortete Box 11 über den jüngsten
-  # Zeitstempel aufgelöst, B-11). Funktion: matsim.daten.bestand.startbestand, Snapshot 15:57.
-  # 21 verortete Boxen = 7 leere Transportboxen + 13 Quellboxen mit Teilen + Box 38 an AASS1.
+  # 15:57: 20 eindeutige Standorte, 19 ohne Ort und eine Doppelbuchung (Box 11).
   anzahl_stammdaten: {wert: 40, herkunft: mes, beleg: "tblboxdef.Count; tblbox hat 40 Zeilen"}
-  anzahl_verortet: {wert: 21, herkunft: abgeleitet, beleg: "distinct tblbufferpos.BoxID > 0, in allen 6 Snapshots 21 (B-09)"}
+  anzahl_verortet: {wert: 20, herkunft: abgeleitet, beleg: "15:57, nur genau ein Standort je Box (B-11)"}
   anzahl_ohne_ort:
     wert: 19
     herkunft: abgeleitet
     beleg: "nicht in tblbufferpos, in allen 6 Snapshots gleich; seit 30.10.2026 nicht kommissioniert, 5 nie (B-21); gehen nicht in die Simulation (A-03, L-08)"
   transportboxen_frei:
     wert: 7
-    herkunft: abgeleitet
-    beleg: "leere verortete Boxen 2, 4, 11, 15, 18, 34, 39 im Snapshot 15:57; ohne Box 38 am Handarbeitsplatz AASS1 (seit 12.03.2026 nicht kommissioniert) (A-03)"
+    herkunft: annahme
+    beleg: "Versuchsaufbau Team A: sieben Transportboxen. 15:57 sind nur sechs freie Boxen eindeutig nachweisbar (2, 4, 15, 18, 34, 39)."
   quellboxen_mit_teilen:
     wert: 13
     herkunft: abgeleitet
@@ -127,7 +125,7 @@ kommissionierplatz:
   vorlauf_s:
     wert: 264
     herkunft: abgeleitet
-    beleg: "Median Anlage des Kommissionierauftrags (tblfinorder.PlannedStart) bis erster Pick, n = 229, q10/q90 = 186/786 s; am 09.11.2026: 240, 386, 269 s. Enthält Bereitstellung von Ziel- und Quellbox durch die Robotinos"
+    beleg: "Median frühester Start des Kommissionierauftrags (tblfinorder.PlannedStart) bis erster Pick, n = 229, q10/q90 = 186/786 s; am 09.11.2026: 240, 386, 269 s. Enthält Bereitstellung von Ziel- und Quellbox durch die Robotinos"
   quellboxwechsel_s:
     wert: 62
     herkunft: abgeleitet
@@ -136,6 +134,13 @@ kommissionierplatz:
     wert: 2
     herkunft: abgeleitet
     beleg: "Median verschiedener Quellboxen je Kommissionierauftrag, n = 229: 1 Box 87-mal, 2: 107, 3: 20, 4: 12, 5: 3; am 09.11.2026: 3, 4, 3 (tblfinstepparameter Parameter 3)"
+  # Summe aller Wechselpausen eines Auftrags nach Zahl der Teile in der Box (A-20). Gilt nur, wenn
+  # das Szenario zeiten.quellboxwechsel: nach_boxgroesse setzt, und ersetzt dann
+  # (quellboxen_je_auftrag - 1) x quellboxwechsel_s. Mit einem Teil gibt es keinen Wechsel.
+  wechselpausen_je_auftrag:
+    teile_2_s: {wert: 53.5, herkunft: abgeleitet, beleg: "Median, n = 90 Aufträge mit 2 Teilen, q10/q90 = 0/171 s; Verteilung ohne 2 Störungen (zeiten.wechselpausen_je_auftrag)"}
+    teile_3_bis_5_s: {wert: 105, herkunft: abgeleitet, beleg: "Median, n = 31 Aufträge mit 3 bis 5 Teilen, q10/q90 = 0/626 s; Verteilung ohne 3 Störungen"}
+    teile_ab_6_s: {wert: 179.5, herkunft: abgeleitet, beleg: "Median, n = 58 Aufträge mit 6 bis 8 Teilen, q10/q90 = 3/715 s; Verteilung ohne 5 Störungen"}
   baender:
     wert: 5
     herkunft: mes
@@ -208,5 +213,9 @@ werkstueckumlauf:
   einlagern_s: {wert: 15, herkunft: abgeleitet, beleg: "Median OpNo 211 an Ressource 1, n = 145"}
   weiterfahrt_bei_materialmangel: {wert: true, herkunft: annahme, beleg: "A-01: Aufgabenstellung Team C 'Fehlt Material, fährt das Werkstück weiter'; Referenzpaket fehlt"}
   bandsegment_s: {wert: 14, herkunft: abgeleitet, beleg: "Median Ende Schritt an RASS1/2/3 bis Start an der Folgestation 3/5/7 desselben Werkstücks, n = 319, q10/q90 = 13/15 s"}
+  werkstuecktraeger: {wert: 20, herkunft: mes, beleg: "tblcarrierdef.Count = 20, tblcarrier 20 Zeilen; laut Dozent (Dezember 2026) kann ein Auftrag auf einen freien Carrier warten"}
+  # RASS3 bis Ende der Einlagerung: so lange ist der Werkstückträger nach der letzten Montage
+  # noch belegt (Funktionstest, Etikett, Ausgabe, Lager; nicht einzeln simuliert).
+  rueckweg_s: {wert: 534, herkunft: abgeleitet, beleg: "tblfinstep WPNo 1000 bis 1099: letztes Ende an Ressource 6 bis Ende OpNo 211, Median, n = 101, q10/q90 = 371/2578 s"}
   umlaufzeit_s: {wert: 140, herkunft: annahme, beleg: "A-10: 10 Bandsegmente der inneren Schleife zu je 14 s (bandsegment_s); nur 3 der 10 Segmente sind ohne Wartezeit messbar (L-02)"}
   wiederkehrregel: {wert: null, herkunft: offen, beleg: "L-01: legt das Referenzpaket fest"}

@@ -28,6 +28,8 @@ class Ereignistyp(StrEnum):
     TRANSPORT_BEGINN = "transport_beginn"
     TRANSPORT_ENDE = "transport_ende"
     LIEFERUNG = "lieferung"
+    PRODUKT_START = "produkt_start"
+    PRODUKT_ENDE = "produkt_ende"
     WERKSTUECK_ANKUNFT = "werkstueck_ankunft"
     WEITERFAHRT_MATERIALMANGEL = "weiterfahrt_materialmangel"
     MONTAGE_BEGINN = "montage_beginn"

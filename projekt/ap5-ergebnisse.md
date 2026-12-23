@@ -1,5 +1,7 @@
 # AP5 – Welche Materialsätze zusammen versenden, wie lange warten?
 
+> Historischer Vergleich. Die Empfehlungen gelten nicht für den [neuen Normalbetrieb](normalbetrieb.md). Dieser prüft zunächst die Zeitannahmen und die Belastbarkeit von V0, ohne eine neue Regel auszuwählen.
+
 **Ergebnis für WPNo 1000 in der modellierten Laborfabrik:** Nicht auf eine feste Zahl von Sätzen warten, unabhängig davon, was im Werk passiert. Bei gleichmäßigem Bedarf sind zwei Lösungen sinnvoll: **acht gut gefüllte Lieferungen**, wenn Fahrten knapp sind, oder **zehn bedarfsgerechter gebildete Lieferungen**, wenn das Material möglichst früh an den Stationen liegen soll. Bei einer Bedarfsspitze oder nur drei freien Boxen war die stärkere Bündelung auch für die Montage besser. Bei einem Produkt je 30 Minuten brachte absichtliches Warten dagegen **keine einzige eingesparte Fahrt**.
 
 Das ist eine bedingte Empfehlung aus einer Offline-Simulation, keine Freigabe für eine Umstellung des MES. Insbesondere bildet das Modell die historischen Lieferzeiten zu optimistisch ab (Abschnitt 6).

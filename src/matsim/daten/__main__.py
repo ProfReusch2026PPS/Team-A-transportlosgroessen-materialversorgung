@@ -73,10 +73,11 @@ def _bestand(argumente: argparse.Namespace) -> None:
         print("Bindungen ohne Auftrag:", bestand.reservierungen_ohne_auftrag(verbindung))
         start = bestand.startbestand(verbindung)
         print("Startbestand frei (verortet, im Kreislauf):", start.teile_frei)
-        print("Teile in Boxen ohne Ort:", start.teile_ohne_ort)
+        print("Teile in Boxen ohne eindeutigen Ort:", start.teile_ohne_ort)
         print(
             f"Boxen: {start.boxen_stammdaten} laut Stammdaten, {len(start.boxen_verortet)} "
-            f"verortet, leer im Kreislauf {start.leere_boxen}, "
+            f"eindeutig verortet, ausgeschlossen (mehrdeutig) {start.boxen_mehrdeutig}, "
+            f"leer im Kreislauf {start.leere_boxen}, "
             f"leer am Handarbeitsplatz {start.leere_boxen_ausserhalb}"
         )
     finally:

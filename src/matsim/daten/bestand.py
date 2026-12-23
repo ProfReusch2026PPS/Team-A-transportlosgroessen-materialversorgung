@@ -11,7 +11,7 @@ Zählregeln (siehe projekt/datenmodell-mes.md):
 from __future__ import annotations
 
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass(frozen=True)
@@ -85,18 +85,8 @@ HANDARBEITSPLAETZE = frozenset({26, 27})
 def boxstandort_aufgeloest(
     verbindung: sqlite3.Connection,
 ) -> dict[int, tuple[int, int, int]]:
-    """Ein Standort ``(ResourceId, BufNo, BufPos)`` je verorteter Box.
-
-    Steht eine Box an mehreren Orten (Befund B-11), gilt der Platz mit dem jüngsten
-    ``TimeStamp``: Das ist die zuletzt gebuchte Bewegung. Die Rohdaten bleiben unverändert.
-    """
-    standort: dict[int, tuple[str, tuple[int, int, int]]] = {}
-    for box, resource, bufno, bufpos, zeit in verbindung.execute(
-        "SELECT BoxID, ResourceId, BufNo, BufPos, TimeStamp FROM tblbufferpos WHERE BoxID > 0"
-    ):
-        if box not in standort or (zeit or "") > standort[box][0]:
-            standort[box] = (zeit or "", (resource, bufno, bufpos))
-    return {box: ort for box, (_, ort) in sorted(standort.items())}
+    """Nur eindeutige Standorte; ein neuerer Zeitstempel repariert keine Doppelbuchung."""
+    return {b: orte[0] for b, orte in boxstandorte(verbindung).items() if len(orte) == 1}
 
 
 def letzte_kommissionierung_je_box(verbindung: sqlite3.Connection) -> dict[int, str | None]:
@@ -119,13 +109,14 @@ class Startbestand:
     """Startbestand der Simulation aus einem Snapshot nach den Zählregeln (A-02, A-03)."""
 
     teile_frei: dict[int, int]  # freie Teile in verorteten Boxen außerhalb der Handarbeitsplätze
-    teile_ohne_ort: dict[int, int]  # Teile in Boxen ohne Ort, nur für die Sensitivität
+    teile_ohne_ort: dict[int, int]  # ohne eindeutigen Standort, nur für die Bilanz
     teile_reserviert: dict[int, int]
     boxen_stammdaten: int
     boxen_verortet: list[int]
     boxen_ohne_ort: list[int]
     leere_boxen: list[int]  # leer, verortet, im Kreislauf: Transportboxen
     leere_boxen_ausserhalb: list[int]  # leer, aber an einem Handarbeitsplatz
+    boxen_mehrdeutig: list[int] = field(default_factory=list)
 
 
 def startbestand(verbindung: sqlite3.Connection) -> Startbestand:
@@ -137,6 +128,7 @@ def startbestand(verbindung: sqlite3.Connection) -> Startbestand:
     * Boxen werden nur aus ``tblbufferpos`` gezählt, jede Box einmal (Standort nach
       :func:`boxstandort_aufgeloest`).
     """
+    orte = boxstandorte(verbindung)
     standort = boxstandort_aufgeloest(verbindung)
     im_kreislauf = {b for b, ort in standort.items() if ort[0] not in HANDARBEITSPLAETZE}
     alle = [b for (b,) in verbindung.execute("SELECT BoxID FROM tblbox ORDER BY BoxID")]
@@ -163,7 +155,8 @@ def startbestand(verbindung: sqlite3.Connection) -> Startbestand:
         teile_reserviert=dict(sorted(reserviert.items())),
         boxen_stammdaten=len(alle),
         boxen_verortet=sorted(standort),
-        boxen_ohne_ort=[b for b in alle if b not in standort],
+        boxen_ohne_ort=[b for b in alle if b not in orte],
+        boxen_mehrdeutig=sorted(orte.keys() - standort.keys()),
         leere_boxen=[b for b in leer if b in im_kreislauf],
         leere_boxen_ausserhalb=[b for b in leer if b not in im_kreislauf],
     )

@@ -1,0 +1,60 @@
+# Szenario "tagesbetrieb" (Schnittstelle AP5 -> AP3). Schema: projekt/versuchsplan.md.
+# Eine Schicht mit unregelmäßigen Aufträgen, gemessenen Zeiten und Störungen wie in der Historie.
+# Auswertung: python -m matsim.experimente.tageslauf tagesbetrieb
+# Schichtlänge, Auftragsabstand und Auftragsgrößen sind Annahmen (A-24): Der Dozent hat keine
+# Schichtlänge vorgegeben, und die Auftragsabstände hängen im Labor vom Versuchsaufbau ab.
+schema_version: 1
+name: tagesbetrieb
+beschreibung: "Eine Schicht (8 h) mit zufälligen Aufträgen, gemessenen Zeiten und Störungen"
+zweck: abschlusspruefung
+laufzeit:
+  max_laufzeit_s: 28800  # Schichtlänge 8 h
+  einschwingphase_s: 0
+  endkriterium: alle_anforderungen_abgeschlossen_oder_max_laufzeit
+replikationen:
+  anzahl: 60
+  seeds: [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70]
+bedarf:
+  muster: zufaellig
+  bis_s: 28800
+  zwischenankunft_s: 900  # im Mittel je Produkt, rund 30 Produkte je Schicht
+  groessenverteilung: {1: 52, 2: 4, 3: 6, 4: 1, 5: 3, 7: 1}  # Aufträge WPNo 1000-1099, n = 67
+  freigabe: bei_freiem_traeger  # höchstens 20 Werkstücke gleichzeitig auf der Anlage
+  zufahrt_s: 35
+zeiten:
+  modus: verteilung
+  quellboxwechsel: nach_boxgroesse
+  stoerungen: 1.0  # Faktor auf die beobachtete Häufigkeit; 0 = keine
+  verteilt:
+    - kommissionierplatz.vorlauf_s
+    - kommissionierplatz.pickzeit_je_teil_s
+    - kommissionierplatz.wechselpausen_je_auftrag.teile_2_s
+    - kommissionierplatz.wechselpausen_je_auftrag.teile_3_bis_5_s
+    - kommissionierplatz.wechselpausen_je_auftrag.teile_ab_6_s
+    - fahrzeuge.fahrauftrag_s
+    - werkstueckumlauf.auslagern_s
+    - werkstueckumlauf.bandsegment_s
+    - stationen.RASS1.belegung_je_werkstueck_s
+    - stationen.RASS2.belegung_je_werkstueck_s
+    - stationen.RASS3.belegung_je_werkstueck_s
+    - stationen.RASS1.montagezeit_s.800
+    - stationen.RASS1.montagezeit_s.814
+    - stationen.RASS2.montagezeit_s.811
+    - stationen.RASS2.montagezeit_s.813
+    - stationen.RASS3.montagezeit_s.831
+anlage_abweichungen:
+  fahrzeuge.anzahl: 3  # Angabe des Teams, 23.12.2026
+  box.transportboxen_frei: 6  # ohne Box 11, die im MES an zwei Orten steht
+  # Material ist nie knapp: Nachschub ist nicht aufgezeichnet (L-11).
+  materiallager.anfangsbestand.800: 300
+  materiallager.anfangsbestand.811: 300
+  materiallager.anfangsbestand.813: 300
+  materiallager.anfangsbestand.814: 300
+  materiallager.anfangsbestand.831: 300
+  materiallager.vollstaendige_produkte_aus_anfangsbestand: 300
+verfahren: [V0, V1, V2, V3, V4]
+verfahren_parameter:
+  V0: {nur_freie_plaetze: true}
+  V2: {fuellschwelle_positionen: 8, hoechstwartezeit_s: 1500}
+  V3: {max_wartezeit_s: 1500}
+  V4: {hoechstwartezeit_s: 3600}  # gewählt auf den Seeds 101-140

@@ -50,7 +50,7 @@ erDiagram
 2. **Boxbestand nur aus `tblbufferpos`:** eine Zeile mit `BoxID > 0` ist eine verortete Box. Die Box selbst (PNo 29) ist kein Teilebestand.
 3. **Reservierung ist kein Bestand:** `ONo <> 0` auf einem Boxplatz bindet ihn. Ist zugleich `PNo = 0`, ist es ein reservierter leerer Zielplatz.
 4. **Frei** ist ein Teil nur mit `ONo = 0` und in einer verorteten Box (Befund B-10).
-5. **Ein Ort je Box:** Steht eine Box auf mehreren Pufferplätzen, gilt der Platz mit dem jüngsten `TimeStamp` (Befund B-11). Die Rohdaten bleiben unverändert.
+5. **Ein Ort je Box:** Nur genau ein Standort gilt. Mehrfachbuchungen werden für den betroffenen Snapshot ausgeschlossen (B-11). Ohne Ort sind Box und Inhalt vor Einbringung über ManDock nicht verfügbar.
 6. **Kreislauf:** Eine Box an einem Handarbeitsplatz (AASS1/AASS2, Ressourcen 26 und 27) zählt nicht als Transportbox, ihr Inhalt nicht als Startbestand.
 
 Umgesetzt in `src/matsim/daten/bestand.py` (`teilebestand`, `boxstandort_aufgeloest`, `startbestand`), geprüft in `tests/test_dump_import.py` und `tests/test_bestand.py`. Mit `python -m matsim.daten bestand <Snapshot>` werden alle Zählungen ausgegeben.
@@ -158,7 +158,7 @@ Die Zahlen unten stammen aus dem Snapshot 15:57 und sind in `tests/test_qualitae
 - Ergebnis: 40 Boxen, 19 ohne Ort (47,5 %), in allen sechs Snapshots gleich.
 - Beispiel: Boxen 1, 6 bis 10, 14, 16, 19, 23 bis 25, 28, 29, 31, 33, 35 bis 37.
 - Umgang: Die Zahl ist in allen sechs Snapshots gleich, ein Effekt des Exportzeitpunkts scheidet damit aus. Keine der 19 Boxen war seit dem 30.10.2026 Quell- oder Zielbox eines Picks, fünf nie (B-21). Sie stehen auch an keinem Handarbeitsplatz und an keiner mobilen Workstation. Wahrscheinlich sind sie außerhalb der Anlage; belegen lässt sich das nur durch eine Zählung im Labor (L-08).
-- Modellfolge: In die Simulation gehen nur die 21 verorteten Boxen (A-03): 7 leere Transportboxen, 13 Quellboxen mit Teilen, Box 38 am Handarbeitsplatz bleibt außen vor.
+- Modellfolge: 15:57 bleiben 20 eindeutig verortete Boxen (sechs leere im Kreislauf, 13 Quellboxen und Box 38 am Handarbeitsplatz). Sieben Transportboxen sind der Versuchsaufbau (A-03), nicht das Zählergebnis.
 
 **B-10 Teile in Boxen ohne Ort**
 - Prüfung: Teile in `tblboxpos`, deren Box auf keinem Pufferplatz steht (`b10_teile_ohne_ort`).
@@ -171,7 +171,7 @@ Die Zahlen unten stammen aus dem Snapshot 15:57 und sind in `tests/test_qualitae
 - Prüfung: Eine verortete Box steht auf genau einem Pufferplatz (`b11_doppelt_verortet`).
 - Ergebnis: 21 Boxen, 1 auffällig (4,8 %), nur im Snapshot 15:57; in den anderen fünf 0.
 - Beispiel: Box 11 auf Robotino 24 (24/1/1, Zeitstempel 15:50:55) und im Lager (17/1/14, Zeitstempel 15:57:09).
-- Umgang: Robotino 24 hat Box 11 um 15:50:55 an RASS3 aufgenommen (RASS3-Platz 6/1/1 wird zur selben Sekunde frei), sein letzter Fahrauftrag endet um 15:55:27 (`tblmachinereport`), um 15:57:09 bucht das Boxlager die Box ein. Der Robotino-Platz wurde nicht zurückgesetzt. In den anderen Snapshots werden Robotino-Plätze nach der Übergabe geleert (z. B. Robotino 25: 15:22 Box 3, 15:25 leer). Rohdaten bleiben unverändert; es gilt der jüngste Zeitstempel (Zählregel 5), Box 11 steht also im Lager.
+- Umgang: Laut Labor kann eine manuelle Entnahme zu einer fehlerhaften Doppelbuchung führen. Der Zeitstempel belegt nicht den physischen Standort. Box 11 wird um 15:57 ausgeschlossen; frühere eindeutige Buchungen bleiben gültig.
 - Modellfolge: keine; jede Box wird genau einmal gezählt.
 
 **B-12 Bindungen ohne laufenden Auftrag**
@@ -455,6 +455,17 @@ Eine Charge belegt die Kommissionierung aber länger als die Summe ihrer Picks (
 | Lücke zum nächsten Pick, andere Quellbox | 223 | 62 s | 0 / 293 s | 49, 131, 1, 0, 215, 150, 35, 104 s |
 
 Im Vorlauf bringen die Robotinos Zielbox und erste Quellbox an die Station (Snapshot 15:22 und 15:25: für 9179 kam Quellbox 4 um 15:21:03, Quellbox 3 um 15:22:44, Zielbox 18 um 15:24:22, erster Pick um 15:24:23). Beim Wechsel der Quellbox wartet die Station auf die nächste Box; 0 s heißt, sie stand schon an einem anderen Band (bis zu 3 Boxen gleichzeitig, B-12). Je Auftrag werden im Median 2 verschiedene Quellboxen gebraucht (1 bis 5). Für eine Simulation ohne Quellbox-Fahrten ergibt sich die Belegung einer Charge damit näherungsweise aus Vorlauf + Teile × Pickzeit + (Quellboxen − 1) × Wechselpause (A-11); in der Historie gab es 223 Wechsel bei 195 zusätzlichen Quellboxen, weil Boxen auch abwechselnd genutzt werden.
+
+**Nach Boxgröße** (`wechselpausen_je_auftrag`, Mittelwerte ohne Störungen): Mit der Zahl der Teile wachsen nur die Wechselpausen, nicht der Vorlauf. Ein Auftrag zählt als gestört, wenn ein einzelner Quellboxwechsel über der Störungsgrenze von 633 s liegt oder die Summe seiner Pausen außerhalb der Grenzen aus Abschnitt 6.6.
+
+| Teile je Box | Aufträge | Vorlauf | Pausen, Summe je Auftrag | Pausen gestört |
+|---|---:|---:|---:|---:|
+| 1 | 50 | 301 s | 0 s | – |
+| 2 | 90 | 297 s | 55 s | 2 |
+| 3 bis 5 | 31 | 281 s | 125 s | 3 |
+| 6 bis 8 | 58 | 314 s | 186 s | 5 |
+
+Verwendung in der Simulation: Annahme A-20, Szenario `zeiten_boxgroesse`.
 
 ### 6.4 Fahrzeuge aus `tblmachinereport`
 

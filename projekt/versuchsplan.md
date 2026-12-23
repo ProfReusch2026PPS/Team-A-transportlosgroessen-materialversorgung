@@ -1,5 +1,7 @@
 # Versuchsplan
 
+Für die aktuelle Untersuchung gilt der [Versuchsplan zum Normalbetrieb](normalbetrieb.md). Die folgenden Kalibrierungen und Verfahrensvergleiche betreffen ausschließlich die frühere AP5-Kampagne. Schichten mit allen Regeln, Störungen und Testreihen beschreibt der [Tageslauf](tageslauf.md).
+
 Verantwortlich: AP5. Die folgenden Werte sind dokumentierte Versuchsannahmen, keine Prognose des Laborbetriebs. Auswertung und Gültigkeitsgrenzen: [AP5-Ergebnisbericht](ap5-ergebnisse.md).
 
 ## 1. Szenarien
@@ -12,6 +14,8 @@ Verantwortlich: AP5. Die folgenden Werte sind dokumentierte Versuchsannahmen, ke
 | Stress 2b | `knappe_uebergabeplaetze.yaml` | ein Übergabeplatz je Station statt zwei | Abschlussprüfung, Alternative zu 2a |
 | Schwacher Bedarf | Kampagne, aus `basis.yaml` | 1 Produkt je 1.800 statt 240 s | Übertragbarkeit bei großen Bedarfslücken |
 | Unsicherheit | `unsicherheit.yaml` | nur der beladene Fahrauftrag variiert, Rückfahrt fest | gepaarte Sensitivitätsanalyse |
+| Schwankende Zeiten | `zeiten_verteilt.yaml` | alle 14 gemessenen Zeiten variieren, Bedarf wie Basis | Streuung der Ergebnisse, 60 Seeds |
+| Schwankende Zeiten nach Boxgröße | `zeiten_boxgroesse.yaml` | wie `zeiten_verteilt`, Wechselpausen passend zur Teilezahl (A-20) | realitätsnähere Kommissionierung, gleiche Seeds |
 | Kalibrierung | `kalibrierung.yaml` | eigener Bedarfsverlauf, 1 Produkt je 360 statt 240 s | Parameterwahl für V2 bis V4 |
 
 Beide Kapazitätsvarianten werden separat ausgewertet. Das Angebot zu verringern heißt noch nicht, dass es zum Engpass wird: dafür sind die beobachteten Warteursachen heranzuziehen.
@@ -21,7 +25,7 @@ Beide Kapazitätsvarianten werden separat ausgewertet. Das Angebot zu verringern
 - Jedes Verfahren (V0 bis V4) läuft in jedem Szenario.
 - Innerhalb eines Szenarios sind Eingangsdaten, Abläufe, Ressourcen und Referenzregeln identisch. Es ändern sich nur das Verfahren und die ausgewiesenen Parameter.
 - Bedarfseingänge und Dauern werden je Seed **vorab** erzeugt und allen Verfahren unverändert vorgegeben (`erzeuge_verlaeufe` im Runner).
-- Der Hauptvergleich (Basis, Stress 1, Stress 2) verwendet feste Dauern und eine Replikation. Nur das Szenario `unsicherheit` verwendet Verteilungen; dann sind mehrere Replikationen und Unsicherheitsangaben Pflicht.
+- Der Hauptvergleich (Basis, Stress 1, Stress 2) verwendet feste Dauern und eine Replikation. Nur `unsicherheit`, `zeiten_verteilt` und `zeiten_boxgroesse` verwenden Verteilungen; dann sind mehrere Replikationen und Unsicherheitsangaben Pflicht.
 - Parameter werden nur auf `kalibrierung` gewählt und danach für die Abschluss-Szenarien eingefroren.
 
 ## 3. Schema der Szenario-Dateien
@@ -39,6 +43,11 @@ Geprüft von `matsim.experimente.szenario.pruefe_szenario`.
 | `replikationen.anzahl`, `replikationen.seeds` | Seeds, paarweise verschieden, Anzahl muss passen |
 | `bedarf.muster` | `gleichmaessig` oder `spitze`, dazu Mengen und Zwischenankunftszeiten |
 | `zeiten.modus` | `fest` oder `verteilung`; bei `verteilung` die Liste der verteilten Parameter |
+| `bedarf.muster: zufaellig` | zufällige Abstände bis `bis_s`; `zwischenankunft_s` ist der mittlere Abstand je Produkt, `groessenverteilung` gewichtet die Auftragsgrößen |
+| `bedarf.freigabe` | optional: `sofort` (Standard) oder `bei_freiem_traeger` (A-22) |
+| `zeiten.stoerungen` | optional: Faktor auf die beobachtete Häufigkeit von Störungen, 0 = keine (A-21) |
+| `zeiten.faktoren` | optional: streckt oder kürzt einzelne schwankende Zeiten, z. B. `{kommissionierplatz.vorlauf_s: 0.5}` |
+| `zeiten.quellboxwechsel` | optional: `je_wechsel` (Standard, A-11) oder `nach_boxgroesse` (A-20) |
 | `anlage_abweichungen` | Punktpfade aus `config/anlage.yaml` mit abweichendem Wert |
 | `verfahren`, `verfahren_parameter` | Kurznamen und Parameter je Verfahren |
 

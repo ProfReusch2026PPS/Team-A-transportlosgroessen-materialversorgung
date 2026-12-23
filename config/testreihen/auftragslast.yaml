@@ -1,0 +1,11 @@
+# Testreihe "auftragslast": Wie viele Produkte schafft die Anlage bei steigender Nachfrage?
+# python -m matsim.experimente.tageslauf --reihe auftragslast
+szenario: tagesbetrieb
+verfahren: [V0, V1, V2, V3, V4]
+varianten:
+  - {name: "1 Produkt je 20 min", bedarf: {zwischenankunft_s: 1200}}
+  - {name: "1 Produkt je 15 min", bedarf: {zwischenankunft_s: 900}}
+  - {name: "1 Produkt je 12 min", bedarf: {zwischenankunft_s: 720}}
+  - {name: "1 Produkt je 9 min", bedarf: {zwischenankunft_s: 540}}
+  - {name: "1 Produkt je 6 min", bedarf: {zwischenankunft_s: 360}}
+  - {name: "1 Produkt je 4 min", bedarf: {zwischenankunft_s: 240}}

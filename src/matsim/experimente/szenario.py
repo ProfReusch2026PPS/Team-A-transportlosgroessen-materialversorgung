@@ -10,12 +10,15 @@ from typing import Any
 
 import yaml
 
+from matsim.daten.zeiten import WECHSELPAUSEN, wechselpausen_pfad
+from matsim.modell.verlauf import JE_WECHSEL, NACH_BOXGROESSE
 from matsim.pfade import SZENARIEN
 from matsim.regeln.verfahren import VERFAHREN
 
 SCHEMA_VERSION = 1
-BEDARFSMUSTER = {"gleichmaessig", "spitze"}
-ZEITMODI = {"fest", "verteilung"}
+BEDARFSMUSTER = {"gleichmaessig", "spitze", "auftraege", "zufaellig"}
+FREIGABEN = {"sofort", "bei_freiem_traeger"}
+ZEITMODI = {"fest", "verteilung", "normal"}
 ZWECKE = {"parameterwahl", "abschlusspruefung"}
 
 
@@ -54,9 +57,47 @@ def pruefe_szenario(daten: dict[str, Any], quelle: str = "") -> None:
         )
         verlange(len(set(seeds)) == len(seeds), "Seeds müssen verschieden sein")
         verlange(daten["bedarf"].get("muster") in BEDARFSMUSTER, "bedarf.muster unbekannt")
+        if daten["bedarf"].get("muster") == "zufaellig":
+            verlange("bis_s" in daten["bedarf"], "zufälliger Bedarf braucht bedarf.bis_s")
         verlange(daten["zeiten"].get("modus") in ZEITMODI, "zeiten.modus unbekannt")
-        if daten["zeiten"].get("modus") == "verteilung":
+        verlange(
+            daten["bedarf"].get("freigabe", "sofort") in FREIGABEN, "bedarf.freigabe unbekannt"
+        )
+        if daten["zeiten"].get("stoerungen") or daten["zeiten"].get("faktoren"):
+            verlange(
+                daten["zeiten"].get("modus") in {"verteilung", "normal"},
+                "zeiten.stoerungen und zeiten.faktoren erfordern schwankende Zeiten",
+            )
+        if daten["zeiten"].get("modus") in {"verteilung", "normal"}:
             verlange(len(seeds) > 1, "zufällige Dauern erfordern mehrere Replikationen")
+        wechsel = daten["zeiten"].get("quellboxwechsel", JE_WECHSEL)
+        if daten["zeiten"].get("modus") == "normal":
+            verlange(wechsel == NACH_BOXGROESSE, "Normalbetrieb benötigt Pausen nach Boxgröße")
+            verlange(
+                not daten["zeiten"].get("verteilt"), "Normalbetrieb verteilt alle Prozesszeiten"
+            )
+            verlange(
+                daten["zeiten"].get("schneller")
+                in {
+                    None,
+                    "kommissionierplatz",
+                    "fahrzeuge",
+                    "stationen.RASS1",
+                    "stationen.RASS2",
+                    "stationen.RASS3",
+                },
+                "Unbekannte Ressource im Engpassversuch",
+            )
+        verlange(wechsel in {JE_WECHSEL, NACH_BOXGROESSE}, "zeiten.quellboxwechsel unbekannt")
+        wirkungslos = (
+            {"kommissionierplatz.quellboxwechsel_s"}
+            if wechsel == NACH_BOXGROESSE
+            else {wechselpausen_pfad(ab) for ab in WECHSELPAUSEN}
+        ) & set(daten["zeiten"].get("verteilt") or [])
+        verlange(
+            not wirkungslos,
+            f"zeiten.verteilt ohne Wirkung bei quellboxwechsel = {wechsel}: {sorted(wirkungslos)}",
+        )
         unbekannt = [name for name in daten["verfahren"] if name not in VERFAHREN]
         verlange(not unbekannt, f"unbekannte Verfahren: {unbekannt}")
     if fehler:

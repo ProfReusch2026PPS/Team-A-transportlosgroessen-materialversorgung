@@ -1,0 +1,31 @@
+schema_version: 1
+name: normalbetrieb
+beschreibung: "Laborablauf mit Referenz V0: Prozesszeiten anhand der verfügbaren MES-Messwerte modelliert, Aufträge für den Versuch vorgegeben"
+zweck: abschlusspruefung
+laufzeit:
+  max_laufzeit_s: 43200
+  einschwingphase_s: 0
+  endkriterium: alle_anforderungen_abgeschlossen_oder_max_laufzeit
+replikationen:
+  anzahl: 20
+  seeds: [101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120]
+bedarf:
+  muster: auftraege
+  produkte: 12
+  auftragsgroessen: [1, 2, 3, 1, 5]
+  zwischenankunft_s: 240
+  zufahrt_s: 35
+zeiten:
+  modus: normal
+  quellboxwechsel: nach_boxgroesse
+anlage_abweichungen:
+  fahrzeuge.anzahl: 3
+  box.transportboxen_frei: 7
+  materiallager.anfangsbestand.800: 12
+  materiallager.anfangsbestand.811: 12
+  materiallager.anfangsbestand.813: 12
+  materiallager.anfangsbestand.814: 12
+  materiallager.anfangsbestand.831: 12
+  materiallager.vollstaendige_produkte_aus_anfangsbestand: 12
+verfahren: [V0]
+verfahren_parameter: {}

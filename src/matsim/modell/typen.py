@@ -105,16 +105,21 @@ class Reservierung:
 
 @dataclass(frozen=True)
 class Produktauftrag:
-    """Ein Eintrag im vorab erzeugten Bedarfsverlauf (Schnittstelle Runner → Simulation).
-
-    ``eingang_s``: Bedarfseingang, die Anforderungen für RASS1 bis RASS3 entstehen.
-    ``freigabe_s``: Auftragsfreigabe, das Werkstück wird ausgelagert. Bis AP5 den Zeitpunkt des
-    Bedarfseingangs festlegt (versuchsplan.md, Punkt 2), gilt ``freigabe_s = eingang_s``.
-    """
+    """Eine Position. Freigabe und tatsächlicher Auslagerstart können auseinanderliegen."""
 
     nr: int
     eingang_s: float
     freigabe_s: float
+    position: int = 1
+    start_s: float | None = None
+
+    @property
+    def kennung(self) -> str:
+        return f"{self.nr:03d}" + (f".{self.position:03d}" if self.position != 1 else "")
+
+    @property
+    def auslagerstart_s(self) -> float:
+        return self.freigabe_s if self.start_s is None else self.start_s
 
 
 @dataclass
@@ -126,4 +131,4 @@ class Werkstueck:
 
     @property
     def id(self) -> str:
-        return f"W{self.produktauftrag.nr:03d}"
+        return f"W{self.produktauftrag.kennung}"

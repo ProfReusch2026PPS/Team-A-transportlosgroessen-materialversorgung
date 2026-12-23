@@ -1,0 +1,18 @@
+# Testreihe "dreierauftraege": die Schicht aus dem Normalbetrieb (ein Dreierauftrag alle 30 min,
+# 8 h, projekt/normalbetrieb.md), Schritt für Schritt realitätsnäher.
+# python -m matsim.experimente.tageslauf --reihe dreierauftraege
+szenario: tagesbetrieb_normal
+verfahren: [V0, V4]
+gemeinsam:
+  bedarf:
+    muster: auftraege
+    produkte: 48
+    auftragsgroessen: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]
+    zwischenankunft_s: 1800
+varianten:
+  - name: "wie Normalbetrieb"
+    zeiten: {stoerungen: 0}
+    verfahren_parameter: {V0: {nur_freie_plaetze: false}}
+  - name: "mit Störungen"
+    verfahren_parameter: {V0: {nur_freie_plaetze: false}}
+  - name: "mit Störungen, V0 ohne Blockade"

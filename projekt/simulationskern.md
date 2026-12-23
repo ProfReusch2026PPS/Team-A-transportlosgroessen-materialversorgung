@@ -1,5 +1,7 @@
 # Simulationskern: Bauplan
 
+**Erweiterung [Normalbetrieb](normalbetrieb.md):** Ein Eintrag im Verlauf bezeichnet eine Position. `W001` und `W001.002` gehören zum selben Auftrag. Der Kern zieht Zeiten erst beim Vorgang, lässt Positionen nacheinander auslagern und meldet `produkt_ende` nach dem Nachlauf ab RASS3. Das reguläre Laufende verlangt alle Produktenden und alle Boxrückgaben. Frühere Modi behalten ihre bisherige Grenze an RASS3.
+
 Verantwortlich: AP3. Laurens Rüther: Grundgerüst, Versorgungskette, Durchstich und V0-Validierung; Mehmet Örücü: Planung (#27) und Montage (#28); Review gegenseitig. Stand: 10.12.2026, alle neun Schritte umgesetzt (Übersicht im Abschnitt „Stand der Umsetzung“).
 
 Dieser Bauplan beschreibt, wie der Simulationskern in `src/matsim/modell/simulation.py` aufgebaut ist und in welchen Schritten er entsteht. Er ergänzt die [Logikstruktur](logikstruktur.md), die [Kennzahlen](kennzahlen.md) und die [Planungsverfahren](planungsverfahren.md). Zahlen mit dem Vermerk „Prototyp“ stammen aus einem Wegwerf-Prototyp, mit dem der Plan vor der Umsetzung geprüft wurde; er liegt nicht im Repo. Maßgeblich sind die Zahlen der Tests.
@@ -186,6 +188,8 @@ T_{Komm} = t_{Vorlauf} + n_{Teile} \cdot t_{Pick} + (\min(n_{Quellboxen},\, n_{T
 ```
 
 Das `min` weicht bewusst von der Formel in `anlage.yaml` ab: Eine Charge mit nur einem Teil (ein RASS3-Satz) braucht keinen Quellboxwechsel. Die Abweichung wird bei A-11 nachgetragen.
+
+Setzt das Szenario `zeiten.quellboxwechsel: nach_boxgroesse`, ersetzt eine Gesamtpause passend zur Teilezahl den letzten Summanden (`kommissionierplatz.wechselpausen_je_auftrag`, A-20). Ohne diese Angabe bleibt die Formel unverändert.
 
 **Vorab erzeugte Eingangsverläufe:** Der Bedarf kommt nicht aus dem Kern, sondern aus `erzeuge_verlaeufe(szenario, seed)` im Runner (AP5). `Simulation` nimmt einen fertigen Verlauf als optionalen Parameter `verlauf` und ruft den Runner nur auf, wenn keiner übergeben wird. Tests geben kleine Verläufe von Hand vor. Für M2 reicht eine Minimalfassung für `muster: gleichmaessig` (Abschnitt 5).
 

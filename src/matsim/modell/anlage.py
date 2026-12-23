@@ -38,6 +38,7 @@ _ANZAHLEN = {
     "materiallager": ("lagerplaetze", "vollstaendige_produkte_aus_anfangsbestand"),
     "kommissionierplatz": ("gleichzeitige_chargen", "quellboxen_je_auftrag", "baender"),
     "fahrzeuge": ("anzahl_stammdaten", "anzahl", "boxplaetze_je_fahrzeug"),
+    "werkstueckumlauf": ("werkstuecktraeger",),
 }
 
 

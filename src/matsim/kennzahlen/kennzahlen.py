@@ -122,6 +122,36 @@ def _anteil(zaehler, nenner):
     return zaehler / nenner if nenner else None
 
 
+def auftragsbilanz(protokoll: Sequence[Ereignis]) -> list[dict]:
+    """Ab Eingang bis zur letzten fertigen Position; offene Aufträge bleiben zensiert."""
+    positionen = defaultdict(list)
+    eingang = {}
+    fertig = {}
+    for e in protokoll:
+        if e.ereignis == T.BEDARF_EINGANG and e.ressource == "RASS1":
+            kennung = e.anforderung_id[1:].partition("-")[0]
+            nr = int(kennung.partition(".")[0])
+            positionen[nr].append(f"W{kennung}")
+            eingang[nr] = e.zeit_s
+        elif e.ereignis == T.PRODUKT_ENDE:
+            fertig[e.werkstueck_id] = e.zeit_s
+    auftraege = []
+    for nr, ids in positionen.items():
+        enden = [fertig[w] for w in ids if w in fertig]
+        ende = max(enden) if len(enden) == len(ids) else None
+        auftraege.append(
+            dict(
+                auftrag=nr,
+                eingang_s=eingang[nr],
+                produkte=len(ids),
+                fertig=len(enden),
+                ende_s=ende,
+                durchlauf_s=ende - eingang[nr] if ende is not None else None,
+            )
+        )
+    return auftraege
+
+
 def berechne_kennzahlen(
     protokoll: Sequence[Ereignis], anlage: Mapping, *, einschwingphase_s: float = 0
 ) -> dict:
@@ -207,11 +237,11 @@ def berechne_kennzahlen(
         (
             e.zeit_s
             for e in reversed(protokoll)
-            if e.ereignis in {T.CHARGE_GEBUNDEN, T.LIEFERUNG, T.MONTAGE_ENDE}
+            if e.ereignis in {T.CHARGE_GEBUNDEN, T.LIEFERUNG, T.MONTAGE_ENDE, T.PRODUKT_ENDE}
         ),
         None,
     )
-    return dict(
+    bericht: dict[str, object] = dict(
         laufzeit_s=lauf.ende,
         laufende=protokoll[-1].zustand_neu,
         letzter_fortschritt_s=fortschritt,
@@ -222,6 +252,9 @@ def berechne_kennzahlen(
         je_anforderung=details,
         offener_restbedarf={a: s.zustand for a, s in lauf.saetze.items() if s.lieferung is None},
     )
+    if any(e.ereignis == T.PRODUKT_START for e in protokoll):
+        bericht["auftraege"] = auftragsbilanz(protokoll)
+    return bericht
 
 
 def transportzahl(protokoll: Sequence[Ereignis]) -> int:

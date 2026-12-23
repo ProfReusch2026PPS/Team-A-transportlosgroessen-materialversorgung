@@ -11,8 +11,9 @@ import json
 import random
 import sqlite3
 import statistics
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
+from itertools import pairwise
 from pathlib import Path
 
 _FORMAT = "%Y-%m-%d %H:%M:%S"
@@ -193,7 +194,7 @@ def kommissionier_ueberlappungen(verbindung: sqlite3.Connection) -> tuple[int, l
 
 
 def kommissioniervorlauf(verbindung: sqlite3.Connection) -> list[float]:
-    """Anlage des Kommissionierauftrags (``tblfinorder.PlannedStart``) bis Start des ersten Picks.
+    """Frühester Start (``tblfinorder.PlannedStart``) bis Start des ersten Picks.
 
     In dieser Zeit bringen die Robotinos Zielbox und erste Quellbox(en) an die Station. Bildet
     die Simulation diese Fahrten selbst ab, entsteht der Vorlauf im Modell und darf nicht
@@ -239,6 +240,41 @@ def pickluecken(verbindung: sqlite3.Connection) -> tuple[list[float], list[float
             luecke = (b.start - a.ende).total_seconds()
             (gleich if a.quellbox == b.quellbox else wechsel).append(luecke)
     return gleich, wechsel
+
+
+#: Boxgrößenklassen für die Wechselpausen (A-20): kleinste Teilezahl -> Parameter unter
+#: ``kommissionierplatz.wechselpausen_je_auftrag``. Mit nur einem Teil gibt es keinen Wechsel.
+WECHSELPAUSEN = {2: "teile_2_s", 3: "teile_3_bis_5_s", 6: "teile_ab_6_s"}
+
+
+def wechselpausen_pfad(teile: int) -> str:
+    """Parameterpfad der Wechselpausen für eine Box mit ``teile`` Teilen (mindestens 2)."""
+    if teile < min(WECHSELPAUSEN):
+        raise ValueError(f"Eine Box mit {teile} Teil(en) hat keinen Quellboxwechsel")
+    klasse = max(ab for ab in WECHSELPAUSEN if ab <= teile)
+    return f"kommissionierplatz.wechselpausen_je_auftrag.{WECHSELPAUSEN[klasse]}"
+
+
+def wechselpausen_je_auftrag(verbindung: sqlite3.Connection) -> dict[str, list[list[float]]]:
+    """Alle Lücken zwischen den Picks je Kommissionierauftrag, gruppiert nach Boxgröße.
+
+    Ein Eintrag je Auftrag mit mindestens zwei Teilen. Die Summe seiner Lücken ist die Zeit, die
+    der Kommissionierplatz auf die nächste Quellbox wartet (bei gleicher Quellbox höchstens 2 s).
+    """
+    from matsim.daten.materialpfad import umsetzungen
+
+    je_auftrag: dict[int, list] = {}
+    for u in umsetzungen(verbindung):
+        if u.start is not None and u.ende is not None:
+            je_auftrag.setdefault(u.ono, []).append(u)
+    gruppen: dict[str, list[list[float]]] = {wechselpausen_pfad(ab): [] for ab in WECHSELPAUSEN}
+    for picks in je_auftrag.values():
+        if len(picks) > 1:
+            picks.sort(key=lambda u: u.start)
+            gruppen[wechselpausen_pfad(len(picks))].append(
+                [(b.start - a.ende).total_seconds() for a, b in pairwise(picks)]
+            )
+    return gruppen
 
 
 # ---------------------------------------------------------------------------------------------
@@ -429,6 +465,9 @@ def bandsegmentdauern(verbindung: sqlite3.Connection) -> list[float]:
 # ---------------------------------------------------------------------------------------------
 
 VERTEILUNGSDATEI = "zeitverteilungen.json"
+#: Ab dieser Dauer gilt eine Störung als Laborpause (A-21) und wird nie simuliert. Eine Datenquelle
+#: für Störungen und Pausen gibt es nicht (Auskunft des Dozenten, Dezember 2026).
+LABORPAUSE_AB_S = 3600.0
 
 
 @dataclass(frozen=True)
@@ -447,6 +486,10 @@ class Zeitverteilung:
     n_roh: int
     untere_grenze: float
     obere_grenze: float
+    #: Entfernte Störungen unter einer Stunde und ihr Anteil an allen Vorgängen (A-21). Nur für
+    #: die Versorgung gepflegt; gezogen werden sie nur, wenn das Szenario es verlangt.
+    stoerungen: tuple[float, ...] = ()
+    stoerungsanteil: float = 0.0
 
     @property
     def entfernt(self) -> int:
@@ -469,13 +512,19 @@ class Zeitverteilung:
         return rng.choice(self.werte)
 
     def als_dict(self) -> dict:
-        return {
+        daten = {
             "quelle": self.quelle,
             "n_roh": self.n_roh,
             "untere_grenze": self.untere_grenze,
             "obere_grenze": self.obere_grenze,
             "werte": list(self.werte),
         }
+        if self.stoerungen:
+            daten |= {
+                "stoerungsanteil": self.stoerungsanteil,
+                "stoerungen": list(self.stoerungen),
+            }
+        return daten
 
 
 def stoerungsgrenzen(dauern: list[float]) -> tuple[float, float]:
@@ -496,6 +545,15 @@ def bereinige(name: str, quelle: str, dauern: list[float]) -> Zeitverteilung:
     unten, oben = stoerungsgrenzen(dauern)
     behalten = tuple(sorted(d for d in dauern if unten <= d <= oben))
     return Zeitverteilung(name, quelle, behalten, len(dauern), unten, oben)
+
+
+def mit_stoerungen(
+    verteilung: Zeitverteilung, gestoert: list[float], vorgaenge: int
+) -> Zeitverteilung:
+    """Ergänzt die Störungen unter einer Stunde; längere gelten als Laborpause (A-21)."""
+    kurz = tuple(sorted(d for d in gestoert if d <= LABORPAUSE_AB_S))
+    pausen = len(gestoert) - len(kurz)
+    return replace(verteilung, stoerungen=kurz, stoerungsanteil=len(kurz) / (vorgaenge - pausen))
 
 
 def zeitverteilung(
@@ -557,6 +615,35 @@ def leite_verteilungen_ab(verbindung: sqlite3.Connection) -> dict[str, Zeitverte
             bandsegmentdauern(verbindung),
         ),
     }
+    # Ein Auftrag mit einem gestörten Quellboxwechsel zählt auch hier als gestört.
+    wechselgrenze = verteilungen["kommissionierplatz.quellboxwechsel_s"].obere_grenze
+    for name, auftraege in wechselpausen_je_auftrag(verbindung).items():
+        summen = [sum(luecken) for luecken in auftraege if max(luecken) <= wechselgrenze]
+        quelle = (
+            "Summe der Lücken zwischen den Picks je Kommissionierauftrag dieser Boxgröße; ohne "
+            f"Aufträge mit einem Quellboxwechsel über {wechselgrenze:g} s"
+        )
+        v = replace(bereinige(name, quelle, summen), n_roh=len(auftraege))
+        gestoert = [
+            sum(luecken)
+            for luecken in auftraege
+            if max(luecken) > wechselgrenze or sum(luecken) > v.obere_grenze
+        ]
+        verteilungen[name] = mit_stoerungen(v, gestoert, len(auftraege))
+    # Störungen der Versorgung (A-21). Ein gestörter Transport ist nur an der ganzen Zeit vom
+    # letzten Pick bis zur Ablieferung erkennbar; er ersetzt den Fahrauftrag vollständig.
+    for name, dauern, grenze in (
+        ("kommissionierplatz.vorlauf_s", kommissioniervorlauf(verbindung), None),
+        ("kommissionierplatz.pickzeit_je_teil_s", schrittdauern(verbindung, 220, 19), None),
+        (
+            "fahrzeuge.fahrauftrag_s",
+            hintransportdauern(verbindung),
+            verteilungen["fahrzeuge.hintransport_s"].obere_grenze,
+        ),
+    ):
+        v = verteilungen[name]
+        grenze = v.obere_grenze if grenze is None else grenze
+        verteilungen[name] = mit_stoerungen(v, [d for d in dauern if d > grenze], len(dauern))
     for station, teile in MATERIALSATZ_WPNO_1000.items():
         name = f"stationen.{station}.belegung_je_werkstueck_s"
         verteilungen[name] = bereinige(
@@ -603,6 +690,8 @@ def lade_verteilungen(pfad: Path | None = None) -> dict[str, Zeitverteilung]:
             eintrag["n_roh"],
             eintrag["untere_grenze"],
             eintrag["obere_grenze"],
+            tuple(eintrag.get("stoerungen", ())),
+            eintrag.get("stoerungsanteil", 0.0),
         )
         for name, eintrag in daten.items()
     }

@@ -28,8 +28,8 @@ class Verlaeufe(TypedDict):
 def erzeuge_verlaeufe(
     szenario: dict[str, Any], seed: int, anlage: dict[str, Any] | None = None
 ) -> Verlaeufe:
-    """Erzeugt den unveränderten Auftragsvorrat und alle Dauerfolgen *vor* der ersten Planung."""
-    plan = bedarfsverlauf(szenario["bedarf"])
+    """Erzeugt Aufträge und empirische Folgen; der Normalbetrieb zieht zur Laufzeit."""
+    plan = bedarfsverlauf(szenario["bedarf"], seed)
     effektiv = mit_abweichungen(
         anlage if anlage is not None else lade_anlage(),
         szenario.get("anlage_abweichungen") or {},
@@ -60,6 +60,8 @@ def laufe_szenario(
     """
     pruefe_szenario(szenario)
     name = szenario["name"]
+    if szenario["zeiten"]["modus"] == "normal":
+        (wurzel / name).mkdir(parents=True, exist_ok=False)
     ordner = []
     fehler = []
     for seed in szenario["replikationen"]["seeds"]:
