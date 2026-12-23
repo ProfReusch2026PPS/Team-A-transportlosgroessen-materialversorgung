@@ -20,8 +20,8 @@ def test_jede_inhaltsaenderung_ist_durch_die_historie_erklaert(snapshots, a, b):
 
 
 @pytest.mark.dumps
-def test_doppelt_verortete_box_ueber_juengsten_zeitstempel_aufgeloest(snapshots):
-    assert bestand.boxstandort_aufgeloest(snapshots["1557"])[11] == (17, 1, 14)
+def test_doppelt_verortete_box_nur_im_betroffenen_snapshot_ausschliessen(snapshots):
+    assert 11 not in bestand.boxstandort_aufgeloest(snapshots["1557"])
     assert bestand.boxstandort_aufgeloest(snapshots["1516"])[11] == (25, 1, 1)
 
 
@@ -31,11 +31,15 @@ def test_startbestand_15_57(snapshots):
     assert start.teile_reserviert == {}
     assert start.teile_ohne_ort == {800: 5, 814: 9, 832: 1}
     assert start.boxen_stammdaten == 40
-    assert len(start.boxen_verortet) == 21
-    assert start.leere_boxen == [2, 4, 11, 15, 18, 34, 39]
+    assert len(start.boxen_verortet) == 20
+    assert start.boxen_mehrdeutig == [11]
+    assert start.leere_boxen == [2, 4, 15, 18, 34, 39]
     assert start.leere_boxen_ausserhalb == [38]
     # Box und Inhalt nicht doppelt: jede Box genau einmal, Teile nur aus tblboxpos.
-    assert len(start.boxen_verortet) + len(start.boxen_ohne_ort) == start.boxen_stammdaten
+    assert (
+        sum(map(len, [start.boxen_verortet, start.boxen_ohne_ort, start.boxen_mehrdeutig]))
+        == start.boxen_stammdaten
+    )
 
 
 @pytest.mark.dumps
@@ -58,7 +62,7 @@ def test_anlage_yaml_entspricht_dem_startbestand(snapshots):
     start = bestand.startbestand(snapshots["1557"])
     for pno, n in start.teile_frei.items():
         assert wert(anlage, f"materiallager.anfangsbestand.{pno}") == n
-    assert wert(anlage, "box.transportboxen_frei") == len(start.leere_boxen)
+    assert anlage["box"]["transportboxen_frei"]["herkunft"] == "annahme"
     assert wert(anlage, "box.anzahl_verortet") == len(start.boxen_verortet)
 
 

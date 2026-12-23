@@ -16,8 +16,8 @@ from matsim.pfade import SZENARIEN
 from matsim.regeln.verfahren import VERFAHREN
 
 SCHEMA_VERSION = 1
-BEDARFSMUSTER = {"gleichmaessig", "spitze"}
-ZEITMODI = {"fest", "verteilung"}
+BEDARFSMUSTER = {"gleichmaessig", "spitze", "auftraege"}
+ZEITMODI = {"fest", "verteilung", "normal"}
 ZWECKE = {"parameterwahl", "abschlusspruefung"}
 
 
@@ -57,9 +57,26 @@ def pruefe_szenario(daten: dict[str, Any], quelle: str = "") -> None:
         verlange(len(set(seeds)) == len(seeds), "Seeds müssen verschieden sein")
         verlange(daten["bedarf"].get("muster") in BEDARFSMUSTER, "bedarf.muster unbekannt")
         verlange(daten["zeiten"].get("modus") in ZEITMODI, "zeiten.modus unbekannt")
-        if daten["zeiten"].get("modus") == "verteilung":
+        if daten["zeiten"].get("modus") in {"verteilung", "normal"}:
             verlange(len(seeds) > 1, "zufällige Dauern erfordern mehrere Replikationen")
         wechsel = daten["zeiten"].get("quellboxwechsel", JE_WECHSEL)
+        if daten["zeiten"].get("modus") == "normal":
+            verlange(wechsel == NACH_BOXGROESSE, "Normalbetrieb benötigt Pausen nach Boxgröße")
+            verlange(
+                not daten["zeiten"].get("verteilt"), "Normalbetrieb verteilt alle Prozesszeiten"
+            )
+            verlange(
+                daten["zeiten"].get("schneller")
+                in {
+                    None,
+                    "kommissionierplatz",
+                    "fahrzeuge",
+                    "stationen.RASS1",
+                    "stationen.RASS2",
+                    "stationen.RASS3",
+                },
+                "Unbekannte Ressource im Engpassversuch",
+            )
         verlange(wechsel in {JE_WECHSEL, NACH_BOXGROESSE}, "zeiten.quellboxwechsel unbekannt")
         wirkungslos = (
             {"kommissionierplatz.quellboxwechsel_s"}

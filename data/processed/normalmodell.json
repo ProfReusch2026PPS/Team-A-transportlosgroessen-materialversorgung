@@ -1,0 +1,195 @@
+{
+  "training_vor": "2026-11-09",
+  "auftraege": 54,
+  "produkte": 74,
+  "auftragsgroessen": {
+    "1": 46,
+    "2": 2,
+    "3": 4,
+    "5": 1,
+    "7": 1
+  },
+  "chargen": 130,
+  "zeiten": {
+    "fahrzeuge.fahrauftrag_s": {
+      "quelle": "tblmachinereport: Busy-Abschnitte des zugeordneten Robotinos bis Ablieferstart (B-22, Heuristik transportzerlegung); ohne unvollständig erkannte Ketten",
+      "n_roh": 98,
+      "n": 98,
+      "nullen": 0,
+      "mittel_s": 100.58163265306122,
+      "sigma_s": 30.956545356349885,
+      "median_s": 93.5,
+      "p90_s": 138.0
+    },
+    "kommissionierplatz.pickzeit_je_teil_s": {
+      "quelle": "tblfinstep OpNo 220, ResourceID 19; Start und Ende vorhanden, ErrorRetVal = 0",
+      "n_roh": 359,
+      "n": 348,
+      "nullen": 0,
+      "mittel_s": 22.738505747126435,
+      "sigma_s": 2.061870127723373,
+      "median_s": 22.0,
+      "p90_s": 25.0
+    },
+    "kommissionierplatz.vorlauf_s": {
+      "quelle": "tblfinorder.PlannedStart bis erster Pick-Start je Kommissionierauftrag",
+      "n_roh": 130,
+      "n": 119,
+      "nullen": 0,
+      "mittel_s": 282.00840336134456,
+      "sigma_s": 112.62706540165406,
+      "median_s": 244.0,
+      "p90_s": 467.0
+    },
+    "kommissionierplatz.wechselpausen_je_auftrag.teile_2_s": {
+      "quelle": "Summe der Lücken zwischen den Picks je Kommissionierauftrag dieser Boxgröße; ohne Aufträge mit einem Quellboxwechsel über 577 s",
+      "n_roh": 65,
+      "n": 64,
+      "nullen": 15,
+      "mittel_s": 74.65306122448979,
+      "sigma_s": 68.38206118944505,
+      "median_s": 51.5,
+      "p90_s": 170.0
+    },
+    "kommissionierplatz.wechselpausen_je_auftrag.teile_3_bis_5_s": {
+      "quelle": "Summe der Lücken zwischen den Picks je Kommissionierauftrag dieser Boxgröße; ohne Aufträge mit einem Quellboxwechsel über 577 s",
+      "n_roh": 17,
+      "n": 16,
+      "nullen": 3,
+      "mittel_s": 160.23076923076923,
+      "sigma_s": 183.10386571841033,
+      "median_s": 73.5,
+      "p90_s": 376.0
+    },
+    "kommissionierplatz.wechselpausen_je_auftrag.teile_ab_6_s": {
+      "quelle": "Summe der Lücken zwischen den Picks je Kommissionierauftrag dieser Boxgröße; ohne Aufträge mit einem Quellboxwechsel über 577 s",
+      "n_roh": 21,
+      "n": 20,
+      "nullen": 0,
+      "mittel_s": 194.1,
+      "sigma_s": 198.8212368197279,
+      "median_s": 195.0,
+      "p90_s": 486.0
+    },
+    "stationen.RASS1.montagezeit_s.800": {
+      "quelle": "tblfinstep OpNo 323, Teil 800; Filter wie B-13",
+      "n_roh": 74,
+      "n": 66,
+      "nullen": 0,
+      "mittel_s": 39.21212121212121,
+      "sigma_s": 3.184168296263208,
+      "median_s": 39.0,
+      "p90_s": 40.0
+    },
+    "stationen.RASS1.montagezeit_s.814": {
+      "quelle": "tblfinstep OpNo 323, Teil 814; Filter wie B-13",
+      "n_roh": 74,
+      "n": 71,
+      "nullen": 0,
+      "mittel_s": 28.169014084507044,
+      "sigma_s": 4.942486116731589,
+      "median_s": 28.0,
+      "p90_s": 29.0
+    },
+    "stationen.RASS1.rest_s": {
+      "quelle": "Stationsbelegung minus eigene Montageschritte",
+      "n_roh": 74,
+      "n": 62,
+      "nullen": 0,
+      "mittel_s": 75.56451612903226,
+      "sigma_s": 17.085725004879322,
+      "median_s": 70.0,
+      "p90_s": 99.0
+    },
+    "stationen.RASS2.montagezeit_s.811": {
+      "quelle": "tblfinstep OpNo 324, Teil 811; Filter wie B-13",
+      "n_roh": 74,
+      "n": 71,
+      "nullen": 0,
+      "mittel_s": 24.901408450704224,
+      "sigma_s": 1.1729685122733295,
+      "median_s": 25.0,
+      "p90_s": 25.0
+    },
+    "stationen.RASS2.montagezeit_s.813": {
+      "quelle": "tblfinstep OpNo 324, Teil 813; Filter wie B-13",
+      "n_roh": 74,
+      "n": 71,
+      "nullen": 0,
+      "mittel_s": 39.859154929577464,
+      "sigma_s": 2.00923421551515,
+      "median_s": 40.0,
+      "p90_s": 40.0
+    },
+    "stationen.RASS2.rest_s": {
+      "quelle": "Stationsbelegung minus eigene Montageschritte",
+      "n_roh": 74,
+      "n": 71,
+      "nullen": 0,
+      "mittel_s": 57.40845070422535,
+      "sigma_s": 3.5840020120718696,
+      "median_s": 57.0,
+      "p90_s": 58.0
+    },
+    "stationen.RASS3.montagezeit_s.831": {
+      "quelle": "tblfinstep OpNo 325, Teil 831; Filter wie B-13",
+      "n_roh": 74,
+      "n": 72,
+      "nullen": 0,
+      "mittel_s": 25.125,
+      "sigma_s": 2.7778677606708797,
+      "median_s": 24.0,
+      "p90_s": 27.0
+    },
+    "stationen.RASS3.rest_s": {
+      "quelle": "Stationsbelegung minus eigene Montageschritte",
+      "n_roh": 74,
+      "n": 70,
+      "nullen": 0,
+      "mittel_s": 38.98571428571429,
+      "sigma_s": 4.066451136398973,
+      "median_s": 38.0,
+      "p90_s": 39.0
+    },
+    "werkstueckumlauf.auslagern_s": {
+      "quelle": "tblfinstep OpNo 212, ResourceID 1; Start und Ende vorhanden, ErrorRetVal = 0",
+      "n_roh": 74,
+      "n": 74,
+      "nullen": 0,
+      "mittel_s": 15.81081081081081,
+      "sigma_s": 1.3208100013278037,
+      "median_s": 16.0,
+      "p90_s": 17.0
+    },
+    "werkstueckumlauf.bandsegment_s": {
+      "quelle": "tblfinstep: Ende Schritt an 2/4/6 bis Start Schritt an 3/5/7 desselben Werkstücks",
+      "n_roh": 222,
+      "n": 199,
+      "nullen": 0,
+      "mittel_s": 14.236180904522612,
+      "sigma_s": 1.091518027094333,
+      "median_s": 14.0,
+      "p90_s": 15.0
+    },
+    "werkstueckumlauf.nachlauf_s": {
+      "quelle": "Ende RASS3 bis Positionsende",
+      "n_roh": 74,
+      "n": 66,
+      "nullen": 0,
+      "mittel_s": 561.5151515151515,
+      "sigma_s": 315.51551186659304,
+      "median_s": 399.5,
+      "p90_s": 1010.0
+    },
+    "werkstueckumlauf.positionspause_s": {
+      "quelle": "Ende Auslagerung bis nächste Auslagerung desselben Auftrags",
+      "n_roh": 20,
+      "n": 18,
+      "nullen": 0,
+      "mittel_s": 44.94444444444444,
+      "sigma_s": 46.01083276823126,
+      "median_s": 38.5,
+      "p90_s": 134.0
+    }
+  }
+}

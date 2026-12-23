@@ -1,5 +1,7 @@
 # Kennzahlen
 
+Im [Normalbetrieb](normalbetrieb.md) ergänzt `auftraege` die Kennzahlen K1–K9. `fertig` zählt Produktenden, nicht Montagen. `durchlauf_s` reicht vom gemeinsamen Bedarfseingang bis zum letzten Produktende; bei offenen Positionen bleiben Ende und Durchlauf leer. Ein offener Auftrag kann schon gelieferte Sätze und fertige Produkte enthalten. K6 allein misst daher nicht den Auftragsrückstand.
+
 Verantwortlich: AP5. Die [Auswertung](../src/matsim/kennzahlen/kennzahlen.py) liest die gemessenen Ereignisse, die effektive Anlage liefert ausschließlich die Bezugsgrößen (z. B. Boxpositionen und Flottengröße). Zeiten in Sekunden. Ergebnisse: [AP5-Bericht](ap5-ergebnisse.md).
 
 Kennzahlen brauchen definierte Zeit-, Mengen- und Zustandsdaten; die Lehrunterlagen verweisen dafür auf [ISO 22400] (Kapitel 12 der Lehrunterlagen, Datei `12-smart-factory-mes-und-zielorientierte-prozessverbesserung.md`, Abschnitt „Ereignisdaten statt nur Bestandsaufnahme“). Zu jeder Kennzahl gehört die kritische Frage, was genau gezählt wird (Kapitel 06 der Lehrunterlagen, Datei `06-auftragskoordination-bestand-controlling.md`, Abschnitt „PPS-Controlling“).

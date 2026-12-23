@@ -194,7 +194,7 @@ def kommissionier_ueberlappungen(verbindung: sqlite3.Connection) -> tuple[int, l
 
 
 def kommissioniervorlauf(verbindung: sqlite3.Connection) -> list[float]:
-    """Anlage des Kommissionierauftrags (``tblfinorder.PlannedStart``) bis Start des ersten Picks.
+    """Frühester Start (``tblfinorder.PlannedStart``) bis Start des ersten Picks.
 
     In dieser Zeit bringen die Robotinos Zielbox und erste Quellbox(en) an die Station. Bildet
     die Simulation diese Fahrten selbst ab, entsteht der Vorlauf im Modell und darf nicht

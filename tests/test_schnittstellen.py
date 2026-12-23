@@ -123,8 +123,8 @@ def test_anlage_meldet_fehlende_satzobergrenze_und_erhaelt_offene_dauer(tmp_path
 def test_szenarien_decken_versuchsplan_ab():
     szenarien = lade_alle()
     assert {"basis", "bedarfsspitze", "knappe_boxen", "unsicherheit"} <= set(szenarien)
-    for szenario in szenarien.values():
-        assert set(szenario["verfahren"]) == set(VERFAHREN)
+    for name, szenario in szenarien.items():
+        assert set(szenario["verfahren"]) == ({"V0"} if name == "normalbetrieb" else set(VERFAHREN))
     kaputt = dict(szenarien["basis"], replikationen={"anzahl": 2, "seeds": [1]})
     with pytest.raises(SzenarioFehler):
         pruefe_szenario(kaputt)

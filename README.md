@@ -2,9 +2,9 @@
 
 Prüfungsprojekt im Modul **Produktionsplanung und -steuerung (Operations Management in der IoT Factory)**. Bewertungsgrundlage sind dieses Repository und die [Abschlusspräsentation](praesentation/Abschlusspraesentation_Team_A.pptx); eine Hausarbeit entfällt. Wir untersuchen, wie viele vollständige Materialsätze gemeinsam in einer Box zu den Montagestationen RASS1, RASS2 und RASS3 geliefert werden sollen und wann. Dazu analysieren wir sechs MES-Snapshots, vergleichen fünf Planungsverfahren in einer ereignisdiskreten SimPy-Simulation und prüfen die Ergebnisse unabhängig anhand der Ereignisprotokolle.
 
-**Ergebnis in Kürze:** Im Basisfall kommen V2 und V3 mit **acht statt zehn beladenen Hinfahrten** gegenüber V4 aus. V4 stellt das Material im Mittel **260 Sekunden früher** bereit; bei der materialbedingten Montageverzögerung beträgt der Unterschied dagegen nur **3,9 Sekunden je Satz**. Bei einer Bedarfsspitze oder nur drei verfügbaren Boxen schneiden V2 und V3 auch bei der Montage besser ab. Die Empfehlung hängt somit von der Bedarfslage und den verfügbaren Ressourcen ab. Sie gilt für das Modell und ist kein Nachweis für eine Verbesserung an der realen Anlage.
+**Aktueller Stand: [Normalbetrieb und Laborvergleich](projekt/normalbetrieb.md).** Unser Ziel ist es, den Laborablauf so realitätsnah nachzubilden, wie es die verfügbaren MES-Daten erlauben. Dafür nutzen wir die gemessenen Prozesszeiten und ihre Schwankungen und vergleichen die Simulation mit einem separaten Laborversuch. Neue Losgrößenregeln entwickeln wir erst im nächsten Schritt. Bei einem Dreierauftrag alle 30 Minuten werden unter V0 in acht Stunden durchschnittlich 42,45 Produkte fertig. Das ist keine bestätigte Anlagenkapazität: Bei höherer Last kann sich der Ablauf blockieren.
 
-**Direkteinstieg:** [Ergebnisse und Handlungsempfehlung](projekt/ap5-ergebnisse.md) · [Leseweg durch das Repository](report/gliederung.md) · [Simulation starten](#4-schnellstart)
+**Direkteinstieg:** [Simulation starten](#4-schnellstart) · [Früherer AP5-Vergleich](projekt/ap5-ergebnisse.md) · [Leseweg durch das Repository](report/gliederung.md)
 
 ## Inhaltsverzeichnis
 
@@ -77,10 +77,10 @@ Die Zuständigkeiten, Abnahmekriterien und Abhängigkeiten sind in den [Arbeitsp
 | **Planungsverfahren** | V0–V4 sind umgesetzt und getestet. Die engpassabhängige Bündelung K3 wurde als V4 gewählt. Für einen kleinen Fall wurden zulässige Alternativen vollständig enumeriert. |
 | **Simulation** | Materialversorgung, Werkstückumlauf bei Materialmangel, Montage, Leerboxrücklauf und Laufsteuerung sind ausführbar. |
 | **Unabhängige Prüfung** | Gespeicherte Ereignisprotokolle werden unter anderem auf Mengenbilanz, Kapazitäten, Vorgängerfolge und Doppelbindungen geprüft. Tests zeigen, dass absichtlich fehlerhafte Protokolle erkannt werden. |
-| **Auswertung** | Die AP5-Kampagne umfasst 366 Läufe: 40 Kalibrierläufe, einen historischen V0-Abgleich, 25 deterministische Vergleichsläufe und 300 Läufe zur Unsicherheit. Ergebnisse, Handlungsempfehlung und Grenzen stehen im [AP5-Ergebnisbericht](projekt/ap5-ergebnisse.md). |
+| **Auswertung** | [Normalstudie](projekt/normalbetrieb.md): 360 V0-Läufe. Getrennt davon bleiben die 366 früheren Läufe im [AP5-Ergebnisbericht](projekt/ap5-ergebnisse.md) dokumentiert. |
 | **Referenzregeln und Modellgrenzen** | Sechs MES-Snapshots liegen vor. Das Referenzpaket des Dozenten liegt nicht vor. Für nicht bestätigte Anlagenregeln verwendet die Simulation dokumentierte Übergangsregeln, die in allen Vergleichen gleich bleiben; nach Auskunft des Teams dürfen diese Annahmen verwendet werden. Details: [Annahmen und Datenlücken](projekt/annahmen-und-datenluecken.md) und [Issue #18](https://github.com/ProfReusch2026PPS/Team-A-transportlosgroessen-materialversorgung/issues/18). |
 
-Im historischen MES-Abgleich bildet V0 die beobachtete Lieferreihenfolge nach. Die modellierten Lieferungen kommen jedoch je nach Station **3:09 bis 13:01 Minuten zu früh**. Der Abgleich stützt damit die modellierte Reihenfolge, nicht die absoluten Lieferzeiten.
+Im früheren statischen MES-Abgleich kamen die Lieferungen **3:09 bis 13:01 Minuten zu früh**. Auch im neuen Modell ist die letzte Montage im Median 5:24 Minuten zu früh. Den Auftragsschluss vergleichen wir separat.
 
 ## 4. Schnellstart
 
@@ -91,10 +91,14 @@ Voraussetzung: **Python ab 3.11**. Die folgenden Befehle werden aus dem Reposito
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
-.\.venv\Scripts\python.exe -m matsim.experimente.kampagne
+.\.venv\Scripts\python.exe -m matsim.experimente.normalbetrieb --ausgabe results\normalstudie_neu
 ```
 
-Die Kampagne kalibriert V2–V4, führt den historischen V0-Abgleich aus und startet die Abschlussvergleiche. Sie schreibt nach `results/ap5/`. Dort entstehen unter anderem:
+Die Normalstudie benötigt einen **neuen** Zielordner. Einzelne Auftragsgrößen und Eingangsabstände lassen sich in [normalbetrieb.yaml](config/szenarien/normalbetrieb.yaml) ändern und mit `python -m matsim.experimente.runner normalbetrieb --ausgabe results\eigener_versuch` separat simulieren. [Beschreibung der Versuche und CSV-Dateien](projekt/normalbetrieb.md).
+
+### Nur zum Nachvollziehen des früheren AP5-Vergleichs
+
+`python -m matsim.experimente.kampagne --ausgabe results\ap5_neu` kalibriert V2–V4 und startet die alten Vergleiche. Dafür einen separaten Ordner wählen, nicht `results/ap5/`. Dort entstehen unter anderem:
 
 - `vergleich.csv`: Kennzahlen je Lauf, insgesamt und je Station
 - `kalibrierung.csv` und `parameter.json`: getestete Kombinationen und gewählte Parameter

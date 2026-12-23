@@ -38,6 +38,7 @@ from matsim.modell.verlauf import (
     JE_WECHSEL,
     MONTAGEFOLGE,
     NACH_BOXGROESSE,
+    Normalzeiten,
     bandsegmente,
     bedarfsverlauf,
     dauerverlaeufe,
@@ -133,6 +134,13 @@ class Simulation:
 
         # --- Zeiten (Bauplan, Abschnitt 4) ----------------------------------------------------
         zeiten = szenario.get("zeiten") or {}
+        self.normal = None
+        if zeiten.get("modus") == "normal":
+            if zeiten.get("quellboxwechsel") != NACH_BOXGROESSE or zeiten.get("verteilt"):
+                raise ValueError("Normalbetrieb benötigt nach_boxgroesse statt einzelner Zeitpfade")
+            self.normal = Normalzeiten(
+                seed, self.anlage, szenario["bedarf"]["zufahrt_s"], zeiten.get("schneller")
+            )
         if dauern is None:
             produkte = (
                 len(self.verlauf)
@@ -148,6 +156,7 @@ class Simulation:
 
         # --- Begrenzte Ressourcen (Bauplan, Abschnitt 3) --------------------------------------
         self.stationen: tuple[str, ...] = tuple(self.anlage["stationen"])
+        self.auslagerung = simpy.Resource(self.env, capacity=1)
         self.kommissionierplatz = simpy.Resource(
             self.env, capacity=wert(self.anlage, "kommissionierplatz.gleichzeitige_chargen")
         )
@@ -214,11 +223,9 @@ class Simulation:
     # --- Hilfen (Bauplan, Abschnitte 4 und 10) -------------------------------------------------
 
     def dauer(self, pfad: str) -> float:
-        """Dauer in Sekunden zum Parameterpfad aus ``anlage.yaml``.
-
-        Festwert, außer der Pfad steht im Szenario unter ``zeiten.verteilt``: dann der
-        nächste Wert aus der vorab für diesen Seed und Parameter gezogenen Dauerfolge.
-        """
+        """Normalbetrieb zieht beim Vorgang; Altversuche verwenden Folgen oder Festwerte."""
+        if self.normal is not None:
+            return self.normal.ziehe(pfad)
         if pfad in self._dauerfolgen:
             try:
                 return sekunden(next(self._dauerfolgen[pfad]), pfad)
@@ -247,6 +254,7 @@ class Simulation:
             Ereignistyp.CHARGE_GEBUNDEN,
             Ereignistyp.LIEFERUNG,
             Ereignistyp.MONTAGE_ENDE,
+            Ereignistyp.PRODUKT_ENDE,
         ):
             self.letzter_fortschritt_s = self.env.now
         return self.protokoll.schreibe(self.env.now, ereignis, **felder)
@@ -457,17 +465,23 @@ class Simulation:
         if not self.verlauf:
             return
         zufahrt = sekunden(self.szenario["bedarf"].get("zufahrt_s"), "bedarf.zufahrt_s")
-        nummern = set()
+        positionen = set()
+        eingang = {}
         for auftrag in self.verlauf:
             if (
                 type(auftrag.nr) is not int
                 or not 1 <= auftrag.nr < _NR_GRENZE
-                or auftrag.nr in nummern
+                or type(auftrag.position) is not int
+                or auftrag.position < 1
+                or (auftrag.nr, auftrag.position) in positionen
             ):
-                raise ValueError(f"Doppelte oder ungültige Auftragsnummer: {auftrag.nr!r}")
-            nummern.add(auftrag.nr)
+                raise ValueError(f"Doppelte oder ungültige Auftragsposition: {auftrag!r}")
+            positionen.add((auftrag.nr, auftrag.position))
+            zeiten = (auftrag.eingang_s, auftrag.freigabe_s)
+            if eingang.setdefault(auftrag.nr, zeiten) != zeiten:
+                raise ValueError(f"Auftrag {auftrag.nr}: widersprüchliche Eingänge/Freigaben")
             auftragsfreigabe(auftrag)
-        for auftrag in sorted(self.verlauf, key=lambda a: (a.eingang_s, a.nr)):
+        for auftrag in sorted(self.verlauf, key=lambda a: (a.eingang_s, a.nr, a.position)):
             yield Termin(self.env, auftrag.eingang_s - self.env.now, BEDARF, nr=auftrag.nr)
             # Plantermine sind Sollankünfte mit nominalen Zeiten, keine Vorschau auf
             # zukünftige Ziehungen, Werkstückumläufe oder Warteschlangen.
@@ -479,13 +493,13 @@ class Simulation:
                     soll += bandsegmente(self.anlage, von, station) * wert(
                         self.anlage, "werkstueckumlauf.bandsegment_s"
                     )
-                kennung = f"A{auftrag.nr:03d}-{station}"
+                kennung = f"A{auftrag.kennung}-{station}"
                 self._erfasse_anforderung(
                     Anforderung(
                         kennung,
                         station,
                         auftrag.nr,
-                        1,
+                        auftrag.position,
                         auftrag.eingang_s,
                         soll,
                         Materialsatz(kennung, station, self.materialsatz[station]),
@@ -727,21 +741,30 @@ class Simulation:
     ) -> Generator[Event, None, None]:
         """Start durch den Bedarfseingang; Zufahrt nach dem Auslagern gemäß Szenario."""
         werkstueck = Werkstueck(auftrag)
-        freigabe = auftragsfreigabe(auftrag)
-        if werkstueck.id in self.werkstuecke or freigabe < self.env.now:
+        auftragsfreigabe(auftrag)
+        if werkstueck.id in self.werkstuecke or auftrag.auslagerstart_s < self.env.now:
             raise SimulationsFehler(f"{werkstueck.id}: doppelter Start oder verpasste Freigabe")
         if not isfinite(zufahrt_s) or zufahrt_s < 0:
             raise ValueError(f"{werkstueck.id}: ungültige Zufahrtszeit {zufahrt_s}")
         self.werkstuecke[werkstueck.id] = werkstueck
-        yield self.env.timeout(freigabe - self.env.now)
-        fahrt = self.dauer("werkstueckumlauf.auslagern_s") + zufahrt_s
+        yield self.env.timeout(auftrag.auslagerstart_s - self.env.now)
+        if self.normal is not None:
+            with self.auslagerung.request() as anfrage:
+                yield anfrage
+                if auftrag.position > 1 and auftrag.start_s is None:
+                    yield self.env.timeout(self.dauer("werkstueckumlauf.positionspause_s"))
+                self.protokolliere(Ereignistyp.PRODUKT_START, werkstueck_id=werkstueck.id)
+                yield self.env.timeout(self.dauer("werkstueckumlauf.auslagern_s"))
+            fahrt = self.dauer("werkstueckumlauf.zufahrt_s")
+        else:
+            fahrt = self.dauer("werkstueckumlauf.auslagern_s") + zufahrt_s
 
         for index, station in enumerate(MONTAGEFOLGE):
             if index:
                 segmente = bandsegmente(self.anlage, MONTAGEFOLGE[index - 1], station)
                 fahrt = sum(self.dauer("werkstueckumlauf.bandsegment_s") for _ in range(segmente))
 
-            kennung = f"A{auftrag.nr:03d}-{station}"
+            kennung = f"A{auftrag.kennung}-{station}"
             ids = {"werkstueck_id": werkstueck.id, "anforderung_id": kennung, "ressource": station}
             while True:
                 yield Termin(self.env, fahrt, ANKUNFT, nr=auftrag.nr)
@@ -753,6 +776,7 @@ class Simulation:
                     bedarf is None
                     or bedarf.id != kennung
                     or bedarf.auftrag != auftrag.nr
+                    or bedarf.position != auftrag.position
                     or bedarf.station != station
                     or bedarf.satz.station != station
                     or bedarf.satz.anforderung_id != kennung
@@ -773,6 +797,9 @@ class Simulation:
                     wert(self.anlage, "werkstueckumlauf.weiterfahrt_bei_materialmangel"),
                     self.dauer("werkstueckumlauf.umlaufzeit_s"),
                 )
+        if self.normal is not None:
+            yield self.env.timeout(self.dauer("werkstueckumlauf.nachlauf_s"))
+            self.protokolliere(Ereignistyp.PRODUKT_ENDE, werkstueck_id=werkstueck.id)
         self._fertige_produkte += 1
 
     def montage(
@@ -785,6 +812,7 @@ class Simulation:
             or werkstueck.abgeschlossene_stationen >= len(MONTAGEFOLGE)
             or MONTAGEFOLGE[werkstueck.abgeschlossene_stationen] != station
             or bedarf.auftrag != werkstueck.produktauftrag.nr
+            or bedarf.position != werkstueck.produktauftrag.position
             or platz.partition(".")[0] != station
         ):
             raise SimulationsFehler(
@@ -806,9 +834,12 @@ class Simulation:
                 for pno, menge in bedarf.satz.komponenten
                 for _ in range(menge)
             ]
-            rest = self.dauer(f"stationen.{station}.belegung_je_werkstueck_s") - sum(
-                dauer for _, dauer in schritte
-            )
+            if self.normal is not None:
+                rest = self.dauer(f"stationen.{station}.rest_s")
+            else:
+                rest = self.dauer(f"stationen.{station}.belegung_je_werkstueck_s") - sum(
+                    dauer for _, dauer in schritte
+                )
             if rest < 0:
                 raise SimulationsFehler(
                     f"{station}: Montagezeiten überschreiten die Stationsbelegung"

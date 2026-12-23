@@ -1,5 +1,7 @@
 # Versuchsplan
 
+Für die aktuelle Untersuchung gilt der [Versuchsplan zum Normalbetrieb](normalbetrieb.md). Die folgenden Kalibrierungen und Verfahrensvergleiche betreffen ausschließlich die frühere AP5-Kampagne.
+
 Verantwortlich: AP5. Die folgenden Werte sind dokumentierte Versuchsannahmen, keine Prognose des Laborbetriebs. Auswertung und Gültigkeitsgrenzen: [AP5-Ergebnisbericht](ap5-ergebnisse.md).
 
 ## 1. Szenarien

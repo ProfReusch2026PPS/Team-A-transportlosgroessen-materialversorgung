@@ -32,19 +32,17 @@ teile:
 box:
   typ_pno: {wert: 29, herkunft: mes, beleg: "tblboxdef.BoxPNo"}
   positionen: {wert: 8, herkunft: mes, beleg: "tblboxdef.PosCount = 8, RowCount = 4"}
-  # Boxbestand nur aus tblbufferpos, jede Box einmal (doppelt verortete Box 11 über den jüngsten
-  # Zeitstempel aufgelöst, B-11). Funktion: matsim.daten.bestand.startbestand, Snapshot 15:57.
-  # 21 verortete Boxen = 7 leere Transportboxen + 13 Quellboxen mit Teilen + Box 38 an AASS1.
+  # 15:57: 20 eindeutige Standorte, 19 ohne Ort und eine Doppelbuchung (Box 11).
   anzahl_stammdaten: {wert: 40, herkunft: mes, beleg: "tblboxdef.Count; tblbox hat 40 Zeilen"}
-  anzahl_verortet: {wert: 21, herkunft: abgeleitet, beleg: "distinct tblbufferpos.BoxID > 0, in allen 6 Snapshots 21 (B-09)"}
+  anzahl_verortet: {wert: 20, herkunft: abgeleitet, beleg: "15:57, nur genau ein Standort je Box (B-11)"}
   anzahl_ohne_ort:
     wert: 19
     herkunft: abgeleitet
     beleg: "nicht in tblbufferpos, in allen 6 Snapshots gleich; seit 30.10.2026 nicht kommissioniert, 5 nie (B-21); gehen nicht in die Simulation (A-03, L-08)"
   transportboxen_frei:
     wert: 7
-    herkunft: abgeleitet
-    beleg: "leere verortete Boxen 2, 4, 11, 15, 18, 34, 39 im Snapshot 15:57; ohne Box 38 am Handarbeitsplatz AASS1 (seit 12.03.2026 nicht kommissioniert) (A-03)"
+    herkunft: annahme
+    beleg: "Versuchsaufbau Team A: sieben Transportboxen. 15:57 sind nur sechs freie Boxen eindeutig nachweisbar (2, 4, 15, 18, 34, 39)."
   quellboxen_mit_teilen:
     wert: 13
     herkunft: abgeleitet
@@ -127,7 +125,7 @@ kommissionierplatz:
   vorlauf_s:
     wert: 264
     herkunft: abgeleitet
-    beleg: "Median Anlage des Kommissionierauftrags (tblfinorder.PlannedStart) bis erster Pick, n = 229, q10/q90 = 186/786 s; am 09.11.2026: 240, 386, 269 s. Enthält Bereitstellung von Ziel- und Quellbox durch die Robotinos"
+    beleg: "Median frühester Start des Kommissionierauftrags (tblfinorder.PlannedStart) bis erster Pick, n = 229, q10/q90 = 186/786 s; am 09.11.2026: 240, 386, 269 s. Enthält Bereitstellung von Ziel- und Quellbox durch die Robotinos"
   quellboxwechsel_s:
     wert: 62
     herkunft: abgeleitet

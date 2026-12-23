@@ -259,6 +259,7 @@ def pruefe_vorgaenger(
     gebildet, begonnen, fertig = set(), set(), set()
     reserviert, gepickt, verbaut = defaultdict(Counter), defaultdict(Counter), defaultdict(Counter)
     ankunft, werkstueck, letzte_montage = {}, {}, {}
+    gestartet, produziert = set(), set()
     material_bei_ankunft = {}
     arbeitsplan = ("RASS1", "RASS2", "RASS3")
     soll = {}
@@ -324,7 +325,17 @@ def pruefe_vorgaenger(
                 fehler.append(
                     _fehler("warteursache", e, f"{a}: {e.ursache} passt nicht zum Zustand")
                 )
-        if typ == T.BEDARF_EINGANG:
+        if typ == T.PRODUKT_START:
+            w = e.werkstueck_id
+            if not w or w in gestartet or f"A{w[1:]}-RASS1" not in bedarf:
+                meldung("Produktstart ohne Bedarf oder doppelt")
+            gestartet.add(w)
+        elif typ == T.PRODUKT_ENDE:
+            w = e.werkstueck_id
+            if w not in gestartet or w in produziert or letzte_montage.get(w) != 2:
+                meldung("Produktende ohne Start, vor RASS3 oder doppelt")
+            produziert.add(w)
+        elif typ == T.BEDARF_EINGANG:
             if not a or a in bedarf or r not in arbeitsplan:
                 meldung("fehlende/doppelte Anforderung oder ungültiges Ziel")
             bedarf[a] = r
@@ -408,6 +419,8 @@ def pruefe_vorgaenger(
             w = e.werkstueck_id
             if r != bedarf.get(a) or not w or werkstueck.setdefault(a, w) != w:
                 meldung("Werkstück oder Montagestation passt nicht zur Anforderung")
+            if gestartet and (w not in gestartet or a != f"A{w[1:]}-{r}"):
+                meldung("Auftragsposition passt nicht zum gestarteten Werkstück")
             if typ == T.WERKSTUECK_ANKUNFT:
                 if a in ankunft or a in begonnen:
                     meldung("erneute Ankunft ohne Weiterfahrt")
@@ -445,6 +458,8 @@ def pruefe_vorgaenger(
                 if r in arbeitsplan:
                     letzte_montage[w] = arbeitsplan.index(r)
         elif typ == T.LAUF_ENDE and e.zustand_neu == "endkriterium":
+            if gestartet and (produziert != gestartet or produziert != set(werkstueck.values())):
+                meldung("fehlendes Produktende")
             if any(letzte_montage.get(w) != len(arbeitsplan) - 1 for w in set(werkstueck.values())):
                 meldung("nicht alle Werkstücke haben ihren Arbeitsplan abgeschlossen")
     return fehler
