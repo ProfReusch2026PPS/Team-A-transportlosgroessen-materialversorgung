@@ -2,11 +2,11 @@
 
 Prüfungsprojekt im Modul **Produktionsplanung und -steuerung (Operations Management in der IoT Factory)**. Bewertungsgrundlage sind dieses Repository und die [Abschlusspräsentation](praesentation/Abschlusspraesentation_Team_A.pptx); eine Hausarbeit entfällt. Wir untersuchen, wie viele vollständige Materialsätze gemeinsam in einer Box zu den Montagestationen RASS1, RASS2 und RASS3 geliefert werden sollen und wann. Dazu analysieren wir sechs MES-Snapshots, vergleichen fünf Planungsverfahren in einer ereignisdiskreten SimPy-Simulation und prüfen die Ergebnisse unabhängig anhand der Ereignisprotokolle.
 
-**Aktueller Stand: [Normalbetrieb und Laborvergleich](projekt/normalbetrieb.md).** Unser Ziel ist es, den Laborablauf so realitätsnah nachzubilden, wie es die verfügbaren MES-Daten erlauben. Dafür nutzen wir die gemessenen Prozesszeiten und ihre Schwankungen und vergleichen die Simulation mit einem separaten Laborversuch. Neue Losgrößenregeln entwickeln wir erst im nächsten Schritt. Bei einem Dreierauftrag alle 30 Minuten werden unter V0 in acht Stunden durchschnittlich 42,45 Produkte fertig. Das ist keine bestätigte Anlagenkapazität: Bei höherer Last kann sich der Ablauf blockieren.
+**Aktuelles Ergebnis aus AP5:** Bei mittlerer Nachfrage werden mit der engpassabhängigen Bündelung V4 im Modell durchschnittlich **26,35 Produkte in einer Schicht** und **90,72 Produkte in drei durchgehenden Schichten** fertig. Ein abgeschlossener Auftrag braucht im Mittel 49 bzw. 53 Minuten. V3 spart in acht Stunden rund elf beladene Fahrten, verlängert die mittlere Auftragsdauer aber um rund 15 Minuten.
 
-**Darauf aufbauend: [Tageslauf mit Störungen und allen Regeln](projekt/tageslauf.md).** Er trifft 49 echte Versorgungsrunden im Mittel fast genau (letzte Box: echt 2.290 s, Modell 2.286 s). Engpass ist in jedem untersuchten Fall der Kommissionierplatz. V4 mit 60 Minuten Höchstwartezeit hat bei normaler und hoher Last die kürzeste Durchlaufzeit. Die rechnerische Kapazität liegt mit Störungen bei rund 41 Produkten je 8 Stunden. Bei der oben genannten Schicht sinken die 42,45 Produkte mit Störungen auf rund 33 (V0 ohne Blockade) oder 38 (V4).
+Bei hoher Nachfrage steigen die V4-Mengen auf **52,92 bzw. 180,88 Produkte**. Gleichzeitig wächst der Rückstand. Mit zusätzlichen empirischen Verzögerungen liegen die Werte bei **37,45 bzw. 130,58**. Das sind bedingte Simulationsergebnisse, keine gemessene Tageskapazität. Die frühere statische Rechnung bildet die Schwankungen nicht ausreichend ab und dient nur noch als Vergleich.
 
-**Direkteinstieg:** [Simulation starten](#4-schnellstart) · [Früherer AP5-Vergleich](projekt/ap5-ergebnisse.md) · [Leseweg durch das Repository](report/gliederung.md)
+**Direkteinstieg:** [Simulation starten](#4-schnellstart) · [Versuchsplan](projekt/ap5-versuchsplan-dynamisch.md) · [Aktuelle Auswertung](projekt/ap5-auswertung-dynamisch.md) · [Empfehlung](projekt/ap5-empfehlung.md) · [Archiv](projekt/ap5-ergebnisse.md)
 
 ## Inhaltsverzeichnis
 
@@ -34,7 +34,7 @@ Die schriftliche Dokumentation ist auf die folgenden Dokumente verteilt. Der [Le
 | **Entscheidungsmodell und Planungsverfahren** | [Entscheidungsmodell, V0–V4 und Enumeration](projekt/planungsverfahren.md) · [Literaturergänzung](projekt/literatur-ergaenzung.md) |
 | **Simulationsmodell** | [Logikstruktur und Schnittstellen](projekt/logikstruktur.md) · [Simulationskern und Prozessablauf](projekt/simulationskern.md) |
 | **Prüfung und Kennzahlen** | [Verifikation und Validierung](projekt/logikstruktur.md#5-verifikation-und-validierung) · [Kennzahlen K1–K9 und Wartezeitzerlegung](projekt/kennzahlen.md) · [Unabhängige Protokollprüfung im Code](src/matsim/kennzahlen/pruefung.py) |
-| **Versuche, Ergebnisse und Empfehlung** | [Versuchsplan und Kalibrierung](projekt/versuchsplan.md) · [AP5-Ergebnisbericht mit MES-Abgleich und Handlungsempfehlung](projekt/ap5-ergebnisse.md) · [Ausgabeformate und Ergebnisablage](results/README.md) |
+| **Versuche, Ergebnisse und Empfehlung** | [Dynamischer Versuchsplan](projekt/ap5-versuchsplan-dynamisch.md) · [AP5-Auswertung](projekt/ap5-auswertung-dynamisch.md) · [Handlungsempfehlung](projekt/ap5-empfehlung.md) · [Ausgabeformate](results/README.md) |
 | **Präsentation** | [Abschlusspräsentation vom 16.12.2026](praesentation/Abschlusspraesentation_Team_A.pptx) · historisch: [Zwischenstand vom 18.11.2026](praesentation/Pr%C3%A4sentation_Team_A.pptx) |
 | **Ergänzende Unterlagen** | [Arbeitspakete](projekt/arbeitspakete.md) · [Notebooks](notebooks/README.md) · [Arbeitsweise](CONTRIBUTING.md) |
 
@@ -79,10 +79,10 @@ Die Zuständigkeiten, Abnahmekriterien und Abhängigkeiten sind in den [Arbeitsp
 | **Planungsverfahren** | V0–V4 sind umgesetzt und getestet. Die engpassabhängige Bündelung K3 wurde als V4 gewählt. Für einen kleinen Fall wurden zulässige Alternativen vollständig enumeriert. |
 | **Simulation** | Materialversorgung, Werkstückumlauf bei Materialmangel, Montage, Leerboxrücklauf und Laufsteuerung sind ausführbar. |
 | **Unabhängige Prüfung** | Gespeicherte Ereignisprotokolle werden unter anderem auf Mengenbilanz, Kapazitäten, Vorgängerfolge und Doppelbindungen geprüft. Tests zeigen, dass absichtlich fehlerhafte Protokolle erkannt werden. |
-| **Auswertung** | [Normalstudie](projekt/normalbetrieb.md): 360 V0-Läufe. Getrennt davon bleiben die 366 früheren Läufe im [AP5-Ergebnisbericht](projekt/ap5-ergebnisse.md) dokumentiert. |
+| **Auswertung** | [Dynamischer Vergleich](projekt/ap5-auswertung-dynamisch.md) mit 60 Zufallsstarts je Fall. [Normalstudie](projekt/normalbetrieb.md) und [Tageslauf](projekt/tageslauf.md) dokumentieren das Modell; der [frühere AP5-Bericht](projekt/ap5-ergebnisse.md) bleibt im Archiv. |
 | **Referenzregeln und Modellgrenzen** | Sechs MES-Snapshots liegen vor. Das Referenzpaket des Dozenten liegt nicht vor. Für nicht bestätigte Anlagenregeln verwendet die Simulation dokumentierte Übergangsregeln, die in allen Vergleichen gleich bleiben; nach Auskunft des Teams dürfen diese Annahmen verwendet werden. Details: [Annahmen und Datenlücken](projekt/annahmen-und-datenluecken.md) und [Issue #18](https://github.com/ProfReusch2026PPS/Team-A-transportlosgroessen-materialversorgung/issues/18). |
 
-Im früheren statischen MES-Abgleich kamen die Lieferungen **3:09 bis 13:01 Minuten zu früh**. Auch im neuen Modell ist die letzte Montage im Median 5:24 Minuten zu früh. Den Auftragsschluss vergleichen wir separat.
+Der Laborabgleich verwendet den in den bereitgestellten Daten dokumentierten Produktionslauf vom 09.11.2026. Lieferungen, Montageende und Produktende werden getrennt verglichen.
 
 ## 4. Schnellstart
 
@@ -93,10 +93,10 @@ Voraussetzung: **Python ab 3.11**. Die folgenden Befehle werden aus dem Reposito
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e ".[dev]"
-.\.venv\Scripts\python.exe -m matsim.experimente.normalbetrieb --ausgabe results\normalstudie_neu
+.\.venv\Scripts\python.exe -m matsim.experimente.ap5_dynamisch --ausgabe results\ap5_dynamisch_neu
 ```
 
-Die Normalstudie benötigt einen **neuen** Zielordner. Einzelne Auftragsgrößen und Eingangsabstände lassen sich in [normalbetrieb.yaml](config/szenarien/normalbetrieb.yaml) ändern und mit `python -m matsim.experimente.runner normalbetrieb --ausgabe results\eigener_versuch` separat simulieren. [Beschreibung der Versuche und CSV-Dateien](projekt/normalbetrieb.md).
+Die [acht AP5-Tabellen für Excel](results/README.md) sind ohne eigenen Simulationslauf einsehbar. Neue Läufe erzeugen dieselben Formate in `ergebnisse/` und `details/` unter einem **neuen** Zielordner, standardmäßig `results/ap5_lauf/`. Für separate V0-Einzelversuche lassen sich Auftragsgrößen und Eingangsabstände in [normalbetrieb.yaml](config/szenarien/normalbetrieb.yaml) ändern und mit `python -m matsim.experimente.runner normalbetrieb --ausgabe results\eigener_versuch` simulieren.
 
 ### Nur zum Nachvollziehen des früheren AP5-Vergleichs
 
@@ -117,7 +117,7 @@ Ein einzelnes Szenario lässt sich separat ausführen:
 .\.venv\Scripts\python.exe -m matsim.smoke
 ```
 
-Der Runner schreibt nach `results/<szenario>/`. Ergebnisse unter `results/` werden nicht versioniert; sie entstehen bei jedem Aufruf neu aus Code, `config/` und Seeds. Der Smoke-Test prüft die Schnittstellen ohne Simulationslauf.
+Der Runner schreibt lokale Ergebnisse nach `results/<szenario>/`. Nur die acht verlinkten Tabellen des dynamischen AP5-Vergleichs sind für Git freigegeben. Der Smoke-Test prüft die Schnittstellen ohne Simulationslauf.
 
 Planung, Simulation und Ergebnisprüfung sind auch getrennt aufrufbar: über die [Planungsschnittstelle](src/matsim/regeln/basis.py), die [Simulationsklasse](src/matsim/modell/simulation.py) und den [Protokollprüfer](src/matsim/kennzahlen/pruefung.py). Der Prüfer kann ein gespeichertes Protokoll mit der zum Lauf passenden Anlagenkonfiguration prüfen, ohne die Simulation erneut zu starten.
 
@@ -157,7 +157,7 @@ Der Import erzeugt sechs lokale SQLite-Dateien mit je 62 Tabellen. Ohne Rohdumps
 ├── tests/                    Automatisierte Prüfungen
 ├── notebooks/                Ergänzende Analysen und Beispiele
 ├── praesentation/            Präsentationsunterlagen
-└── results/                  Hinweise zu lokal erzeugten Laufergebnissen
+└── results/                  AP5-Ergebnis- und Detailtabellen sowie lokale Läufe
 ```
 
 ## 6. Daten
@@ -169,7 +169,7 @@ Für die Auswertung ist entscheidend:
 - Die Zustandstabellen zeigen Momentaufnahmen, keine lückenlose Bestands- oder Bewegungshistorie.
 - Teile werden über die Boxinhalte gezählt, Boxen über ihre Standorte. Reservierungen werden nicht als zusätzlicher Bestand gezählt.
 - Robotino-Fahrten fehlen in der Schritthistorie. Die Zeit für beladene Fahraufträge wird indirekt aus Maschinenmeldungen abgeleitet; die Rückfahrtdauer ist eine Annahme.
-- Die Abschlussversuche nutzen einen ausreichend großen **Szenariobestand für zwölf Produkte**. Das ist kein gemessener MES-Anfangsbestand.
+- Die dynamischen Abschlussversuche nutzen ausreichend Material für die vorgegebenen Aufträge. Das ist kein gemessener MES-Anfangsbestand. Zwölf Produkte sind nur der endliche Vergleichsfall.
 - Zwei Tabellen mit personenbezogenen Daten werden vom SQLite-Import ausgeschlossen. Die Rohdumps bleiben unverändert und werden nicht versioniert.
 
 Prüfregeln, Auffälligkeiten und Parameterherkunft stehen im [MES-Datenmodell](projekt/datenmodell-mes.md). Hinweise zur Ablage finden sich bei den [Rohdaten](data/raw/mes_snapshots/README.md), den [SQLite-Zwischendaten](data/interim/README.md) und den [aufbereiteten Eingaben](data/processed/README.md).
@@ -200,26 +200,24 @@ Ressourcen, Zustandsübergänge und Regeln für gleichzeitige Ereignisse stehen 
 
 | Verfahren | Regel im Abschlussvergleich |
 |---|---|
-| **V0 – MES-orientierte Referenz** | Die Stationen werden zyklisch bedient. Die nächste Box wird erst nach Ablieferung der vorherigen angestoßen. |
+| **V0 – MES-orientierte Referenz** | Die Stationen werden zyklisch bedient, volle Ziele übersprungen. Die nächste Box wird erst nach Ablieferung der vorherigen angestoßen. |
 | **V1 – Einzelversorgung** | Jeweils einen vollständigen Satz möglichst früh in einer eigenen Box binden. |
-| **V2 – Füllschwelle** | Bis acht belegte Boxpositionen bündeln; Restfrist von 1.500 s für den ältesten offenen Satz. |
-| **V3 – Höchstwartezeit** | Spätestens bei einer Wartezeit von 1.500 s auslösen, bei voller Box früher. Die alternative Dringlichkeitsregel wurde bei der Kalibrierung geprüft, aber nicht für den Abschlussvergleich gewählt. |
-| **V4 – Engpassabhängige Bündelung** | Bei freiem Kommissionierplatz die dringendste versorgbare Station sofort bedienen und weitere offene Sätze derselben Station mitnehmen. Bei belegtem Platz sammeln; 1.200 s sind die Sicherheitsfrist zur Bindung, kein Liefertermin. |
+| **V2 – Füllschwelle** | Ab vier belegten Boxpositionen auslösen; Restfrist von 1.500 s für den ältesten offenen Satz. |
+| **V3 – Höchstwartezeit** | Bei voller Box oder nach 1.500 s auslösen. |
+| **V4 – Engpassabhängige Bündelung** | Bei freiem Kommissionierplatz die dringendste versorgbare Station sofort bedienen und weitere offene Sätze derselben Station mitnehmen. Bei belegtem Platz sammeln; 3.600 s sind die Sicherheitsfrist zur Bindung, kein Liefertermin. |
 
-Im Abschlussvergleich haben V2 und V3 mit dieser Parameterwahl dieselbe wirksame Auslösebedingung. Ihre übereinstimmenden Ergebnisse sind daher kein zweiter unabhängiger Beleg.
+Die bisherigen V2- und V3-Einstellungen lösten beide bei voller Box oder nach 25 Minuten aus. Für AP5 prüfen wir bewusst unterschiedliche Schwellen, ohne die Verfahren selbst zu ändern.
 
 | Versuch | Variation |
 |---|---|
-| **Basis** | Gleichmäßiger Bedarf und feste Dauern |
-| **Stress 1** | Bedarfsspitze mit konkurrierenden Stationen |
-| **Stress 2** | Weniger freie Boxen oder weniger Übergabeplätze, getrennt ausgewertet |
-| **Schwacher Bedarf** | Größere Abstände zwischen den Bedarfseingängen |
-| **Unsicherheit** | Nur die Dauer der beladenen Hinfahrt variiert; 60 gemeinsame Seed-Verläufe |
-| **Kalibrierung** | Separater Bedarfstakt zur Auswahl der Parameter für V2–V4 |
+| **Grundfall und Takt** | Zwölf Produkte bis zum Abschluss bzw. 32 über eine Schicht verteilt |
+| **Schichtbetrieb** | 8 und 24 Stunden, geringe, mittlere und hohe Last sowie Bedarfsspitzen |
+| **Engpässe** | Weniger Boxen oder Übergabeplätze, Überlast, kürzere Kommissionier- oder Fahrzeugzeiten |
+| **Unsicherheit** | Zusätzliche empirische Störungszeiten bei mittlerer und hoher Last |
 
-Die verglichenen Verfahren erhalten pro Szenario und Seed denselben vorab erzeugten Bedarfs- und Dauerverlauf. Die Parameter werden vor den Abschlussläufen festgelegt. Fahrten, Fahrzeugbindung, Boxfüllung, Bereitstellungszeit, materialbedingte Montageverzögerung und Restbedarf werden gemeinsam betrachtet. Verpasste Bearbeitungsmöglichkeiten werden getrennt von der unbelegten Stationszeit ausgewiesen.
+Die Verfahren erhalten pro Szenario und Seed denselben Bedarf und reproduzierbare Zufallsströme je Prozess. Die Dauern werden zur Laufzeit gezogen. Die Auswertung trennt vollständige Aufträge und Produkte, offene Arbeit, Transportaufwand, Wartezeiten und verpasste Montagemöglichkeiten.
 
-Details: [Planungsverfahren und Enumeration](projekt/planungsverfahren.md) · [Versuchsplan](projekt/versuchsplan.md) · [Kennzahlen](projekt/kennzahlen.md) · [Ergebnisse und Empfehlung](projekt/ap5-ergebnisse.md).
+Details: [Planungsverfahren und Enumeration](projekt/planungsverfahren.md) · [Versuchsplan](projekt/ap5-versuchsplan-dynamisch.md) · [Kennzahlen](projekt/kennzahlen.md) · [Empfehlung](projekt/ap5-empfehlung.md).
 
 ## 9. Arbeitsweise
 

@@ -1,6 +1,6 @@
 # Versuchsplan
 
-Für die aktuelle Untersuchung gilt der [Versuchsplan zum Normalbetrieb](normalbetrieb.md). Die folgenden Kalibrierungen und Verfahrensvergleiche betreffen ausschließlich die frühere AP5-Kampagne. Schichten mit allen Regeln, Störungen und Testreihen beschreibt der [Tageslauf](tageslauf.md).
+> **Archiv – statischer Hauptvergleich mit separaten Unsicherheitsversuchen.** Der damalige Ansatz unterschätzt die Prozessschwankungen. Die folgenden Angaben bleiben als Vergleich erhalten. Für die aktuellen Ergebnisse gilt der [dynamische AP5-Versuchsplan](ap5-versuchsplan-dynamisch.md).
 
 Verantwortlich: AP5. Die folgenden Werte sind dokumentierte Versuchsannahmen, keine Prognose des Laborbetriebs. Auswertung und Gültigkeitsgrenzen: [AP5-Ergebnisbericht](ap5-ergebnisse.md).
 

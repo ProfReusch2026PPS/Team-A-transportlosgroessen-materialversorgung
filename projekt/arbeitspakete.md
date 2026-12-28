@@ -87,7 +87,7 @@ Stand: V0 bis V4 umgesetzt und mit Unit-Tests auf handgebauten Planungszustände
 | **Abnahme** | ein Befehl erzeugt alle Läufe eines Szenarios neu; gleiche Seeds liefern identische Protokolle; Prüfung erkennt jeden eingebauten Fehler; Kennzahlen stammen nur aus dem Protokoll; K4 geht in der Wartezeit-Zerlegung auf |
 | **Anforderungen** | R-36 bis R-43, R-50 bis R-53 |
 
-Ergebnisse: [AP5-Bericht mit Handlungsempfehlung, Transportauslastung je RASS, Sensitivität und historischem Abgleich](ap5-ergebnisse.md). Die Reihenfolge des Referenzfalls ist bestätigt, nicht die absolute Lieferdauer.
+Maßgeblich sind [dynamischer Versuchsplan](ap5-versuchsplan-dynamisch.md), [Auswertung](ap5-auswertung-dynamisch.md) und [Empfehlung](ap5-empfehlung.md). Der [statische Hauptvergleich](ap5-ergebnisse.md) bleibt nur als historischer Nachweis erhalten.
 
 ## Meilensteine
 

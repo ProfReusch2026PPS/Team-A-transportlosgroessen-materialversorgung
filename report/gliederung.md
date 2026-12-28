@@ -16,8 +16,8 @@ Für Team A entfällt die Hausarbeit. Bewertungsgrundlage sind dieses Repository
 | 6 | Planungsverfahren | V0 bis V3, eigene Verbesserung V4, Restbedarfsregeln, Parameter, Enumeration eines kleinen Falls | [Planungsverfahren](../projekt/planungsverfahren.md), Abschnitte 3 bis 5; [Enumeration](../notebooks/04_regeln_enumeration.ipynb) | AP4 |
 | 7 | Simulationsmodell | Prozessgrenze, Ressourcen, Ereignisse, Zustandsübergänge, gleichzeitige Ereignisse, Referenzregeln als Annahmen | [Logikstruktur](../projekt/logikstruktur.md), [Simulationskern](../projekt/simulationskern.md) | AP3 |
 | 8 | Kennzahlen und Prüfung | K1 bis K9, Wartezeitzerlegung, verpasste Gelegenheit gegen Stillstand, unabhängige Prüfregeln | [Kennzahlen](../projekt/kennzahlen.md), [Logikstruktur](../projekt/logikstruktur.md), Abschnitt 5 | AP5 |
-| 9 | Versuche | Basisfall, Stressfälle, Sensitivität, Kalibrierung | [Versuchsplan](../projekt/versuchsplan.md) | AP5 |
-| 10 | Ergebnisse und Handlungsempfehlung | Vergleich, Transportauslastung je RASS, Sensitivität, historischer Abgleich, Empfehlung mit Gültigkeitsbedingungen | [AP5-Ergebnisbericht](../projekt/ap5-ergebnisse.md) | AP5 |
+| 9 | Versuche | Schichtbetrieb, Stressfälle, Sensitivität, Vergleichsbedingungen | [Dynamischer Versuchsplan](../projekt/ap5-versuchsplan-dynamisch.md) | AP5 |
+| 10 | Ergebnisse und Handlungsempfehlung | Schichtleistung, Durchlauf, Transportauslastung, Sensitivität, historischer Abgleich | [Auswertung](../projekt/ap5-auswertung-dynamisch.md), [Empfehlung](../projekt/ap5-empfehlung.md) | AP5 |
 | 11 | Organisation | Arbeitspakete, Schnittstellen, Arbeitsweise | [Arbeitspakete](../projekt/arbeitspakete.md), [CONTRIBUTING](../CONTRIBUTING.md) | Team |
 
 ## 2. Abgabeanforderungen und ihre Fundstellen
@@ -30,9 +30,9 @@ Die Aufgabenstellung nennt drei gemeinsame Abgaben. Die Inhalte der entfallenen 
 | Entscheidungsmodell mit Definition aller Größen | [planungsverfahren.md](../projekt/planungsverfahren.md), Abschnitt 2; Kennzahlen in [kennzahlen.md](../projekt/kennzahlen.md) |
 | Begründete Verfahren | [planungsverfahren.md](../projekt/planungsverfahren.md), Abschnitte 3 bis 5 |
 | Simulationsmodell | [logikstruktur.md](../projekt/logikstruktur.md), [simulationskern.md](../projekt/simulationskern.md) |
-| Ergebnisse und Handlungsempfehlung mit Gültigkeitsbedingungen | [ap5-ergebnisse.md](../projekt/ap5-ergebnisse.md), Abschnitte 2 bis 7 |
+| Ergebnisse und Handlungsempfehlung mit Gültigkeitsbedingungen | [Aktuelle Empfehlung](../projekt/ap5-empfehlung.md); nur zum Vergleich: [statischer Hauptversuch](../projekt/ap5-ergebnisse.md) |
 | Lauffähiger Code: Planung, Simulation und unabhängige Prüfung mit Ein- und Ausgaben, Abhängigkeiten und Beispielaufruf | [README](../README.md), Abschnitt 4; `src/matsim/regeln/`, `src/matsim/modell/simulation.py`, `src/matsim/kennzahlen/pruefung.py`; Abhängigkeiten in `pyproject.toml` |
-| Reproduzierbare Nachweise: Datenherkunft, Befundregister, Parameter, Ereignisprotokolle, Basis- und Stressvergleiche, Sensitivität | Datenherkunft in `config/anlage.yaml` (`herkunft`, `beleg`) und [Rohdaten-Hinweise](../data/raw/mes_snapshots/README.md); Ereignisprotokolle und Vergleiche entstehen mit `python -m matsim.experimente.kampagne` in `results/ap5/` ([Ergebnisablage](../results/README.md)) |
+| Reproduzierbare Nachweise: Datenherkunft, Befundregister, Parameter, Ereignisprotokolle, Basis- und Stressvergleiche, Sensitivität | Datenherkunft in `config/anlage.yaml` (`herkunft`, `beleg`) und [Rohdaten-Hinweise](../data/raw/mes_snapshots/README.md); `python -m matsim.experimente.ap5_dynamisch` prüft die Protokolle und schreibt die [Vergleichstabellen](../results/README.md) |
 
 ## 3. Hinweise
 

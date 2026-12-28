@@ -2,9 +2,9 @@
 
 Im [Normalbetrieb](normalbetrieb.md) ergänzt `auftraege` die Kennzahlen K1–K9. `fertig` zählt Produktenden, nicht Montagen. `durchlauf_s` reicht vom gemeinsamen Bedarfseingang bis zum letzten Produktende; bei offenen Positionen bleiben Ende und Durchlauf leer. Ein offener Auftrag kann schon gelieferte Sätze und fertige Produkte enthalten. K6 allein misst daher nicht den Auftragsrückstand.
 
-Im [Tageslauf](tageslauf.md) kommen Kennzahlen je Schicht hinzu: fertige Produkte (Montage an RASS3 abgeschlossen), Durchlaufzeit ab Auftragseingang, mittlerer Bestand (eingegangen, noch nicht fertig), Auslastung je Ressource und der Engpass als am stärksten ausgelastete bearbeitende Ressource.
+Der [AP3-Tageslauf](tageslauf.md) zählt Montageenden an RASS3. Im [dynamischen AP5-Vergleich](ap5-versuchsplan-dynamisch.md) ist das nur ein Zwischenstand (`rass3`). Maßgeblich sind `produkte` nach dem Nachlauf, `auftraege` nach der letzten Position und die offenen Mengen am Schichtende. Die Zweistundenquote berücksichtigt nur rechtzeitig eingegangene Aufträge. Ein Warnsignal bei über einer Stunde ohne Fortschritt und entsprechend altem Rückstand ist kein Beweis für eine Blockade.
 
-Verantwortlich: AP5. Die [Auswertung](../src/matsim/kennzahlen/kennzahlen.py) liest die gemessenen Ereignisse, die effektive Anlage liefert ausschließlich die Bezugsgrößen (z. B. Boxpositionen und Flottengröße). Zeiten in Sekunden. Ergebnisse: [AP5-Bericht](ap5-ergebnisse.md).
+Verantwortlich: AP5. Die [Auswertung](../src/matsim/kennzahlen/kennzahlen.py) liest die gemessenen Ereignisse, die effektive Anlage liefert ausschließlich die Bezugsgrößen (z. B. Boxpositionen und Flottengröße). Zeiten in Sekunden. Ergebnisse: [AP5-Bericht](ap5-auswertung-dynamisch.md).
 
 Kennzahlen brauchen definierte Zeit-, Mengen- und Zustandsdaten; die Lehrunterlagen verweisen dafür auf [ISO 22400] (Kapitel 12 der Lehrunterlagen, Datei `12-smart-factory-mes-und-zielorientierte-prozessverbesserung.md`, Abschnitt „Ereignisdaten statt nur Bestandsaufnahme“). Zu jeder Kennzahl gehört die kritische Frage, was genau gezählt wird (Kapitel 06 der Lehrunterlagen, Datei `06-auftragskoordination-bestand-controlling.md`, Abschnitt „PPS-Controlling“).
 
@@ -61,9 +61,11 @@ Beide fallen nicht zusammen: Eine Station kann eine Möglichkeit verpassen und t
 - Kennzahlen eines Laufs werden nur berichtet, wenn die unabhängige Prüfung keinen Verstoß meldet.
 - Je Zielstation werden beladene Hinfahrten, Leerboxrückfahrten, vollständige Sätze pro Hinfahrt, Histogramm der belegten Positionen sowie die Fahrzeugbindungssekunden in beiden Richtungen ausgewiesen. Hin- und Rückzeiten zur Station / (Laufzeit × Fahrzeuganzahl) sind ihr additiver Anteil an der gemeinsamen Flottenkapazität. Fahrten für Quellboxen sind darin nicht explizit enthalten.
 
-## 5. Warum K6 in den Abschlussläufen null ist
+## 5. K6 im Schichtbetrieb und im historischen Vergleich
 
-In allen 325 Abschlussläufen und allen 40 Kalibrierläufen der [AP5-Kampagne](ap5-ergebnisse.md) ist K6 = 0. Das ist eine Folge der Laufsteuerung, kein Ausfall der Kennzahl:
+Im [dynamischen Schichtbetrieb](ap5-auswertung-dynamisch.md) endet die Beobachtung nach 8 oder 24 Stunden, auch wenn noch Sätze fehlen. Bei mittlerer Last und V4 sind nach 8 Stunden durchschnittlich 5,47 Anforderungen offen. Das ist nicht mit den 3,60 noch nicht fertigen Produkten gleichzusetzen.
+
+In allen 325 Abschlussläufen und allen 40 Kalibrierläufen der [historischen AP5-Kampagne](ap5-ergebnisse.md) ist K6 = 0. Das ist eine Folge der damaligen Laufsteuerung, kein Ausfall der Kennzahl:
 
 - Ein Lauf endet regulär (`laufende = endkriterium`) erst, wenn alle Produkte des Bedarfsverlaufs montiert und alle Boxen zurückgekehrt sind (`Simulation.laufe` in `src/matsim/modell/simulation.py`). Zu diesem Zeitpunkt ist jeder Satz geliefert.
 - Alle Läufe erreichen dieses Endkriterium vor der Zeitgrenze von 43 200 s; der längste Abschlusslauf dauert 22 640 s (`schwacher_bedarf`). Der Szenariobestand von zwölf Einheiten je Teilenummer deckt alle zwölf Produkte, und jedes Bündelungsverfahren hat eine Restbedarfsregel (R-16).

@@ -253,9 +253,22 @@ data/raw/mes_snapshots/*
 data/interim/*
 !data/interim/README.md
 
-# Laufergebnisse
+# Nur die acht veröffentlichten AP5-Tabellen, keine lokalen Wiederholungen
 results/*
 !results/README.md
+!results/ap5_dynamisch/
+results/ap5_dynamisch/*
+!results/ap5_dynamisch/ergebnisse/
+!results/ap5_dynamisch/details/
+results/ap5_dynamisch/*/*
+!results/ap5_dynamisch/ergebnisse/vergleich.csv
+!results/ap5_dynamisch/ergebnisse/durchlauf.csv
+!results/ap5_dynamisch/ergebnisse/groessen.csv
+!results/ap5_dynamisch/ergebnisse/paarvergleich.csv
+!results/ap5_dynamisch/ergebnisse/referenz.csv
+!results/ap5_dynamisch/details/laeufe.csv
+!results/ap5_dynamisch/details/stationen.csv
+!results/ap5_dynamisch/details/auftraege.csv
 
 # Volltexte und Office-Dateien (Konvention der Lehrunterlagen)
 *.pdf

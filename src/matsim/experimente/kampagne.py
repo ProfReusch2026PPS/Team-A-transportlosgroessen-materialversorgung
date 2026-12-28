@@ -1,4 +1,4 @@
-"""AP5: erst auf einem eigenen Verlauf kalibrieren, dann die eingefrorenen Regeln vergleichen."""
+"""Historischer AP5-Vergleich mit überwiegend festen Zeiten. Aktuell: ap5_dynamisch."""
 
 from __future__ import annotations
 
@@ -209,6 +209,7 @@ def referenzabgleich(basis, anlage, ziel):
 
 
 def kampagne(ziel: Path):
+    ziel.mkdir(parents=True, exist_ok=False)
     szenarien = lade_alle()
     anlage = lade_anlage()
     parameter = kalibriere(szenarien["kalibrierung"], anlage, ziel)

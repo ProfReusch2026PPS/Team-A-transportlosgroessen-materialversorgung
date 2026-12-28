@@ -1,6 +1,6 @@
 # Planungsverfahren
 
-Verantwortlich: AP2 (Steckbriefe, Einordnung), AP4 (Umsetzung). V0 bis V4 sind umgesetzt; K3 ist als V4 bestätigt. Die im Folgenden als Entwurf bzw. Vorabvergleich bezeichneten Werte sind historisch. Die für den Abschlussvergleich eingefrorenen Werte und ihre Auswahl stehen im [AP5-Ergebnisbericht](ap5-ergebnisse.md).
+Verantwortlich: AP2 (Steckbriefe, Einordnung), AP4 (Umsetzung). V0 bis V4 sind umgesetzt; K3 ist als V4 bestätigt. Die folgende Kalibrierung gehört zum [früheren statischen Vergleich](ap5-ergebnisse.md). Für die dynamische Auswertung gelten die [AP5-Versuchseinstellungen](ap5-versuchsplan-dynamisch.md), insbesondere die halbe Box als V2-Schwelle und die 60-Minuten-Frist von V4.
 
 ## 1. Einordnung
 

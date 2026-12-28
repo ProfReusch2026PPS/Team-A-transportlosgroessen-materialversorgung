@@ -1,5 +1,7 @@
 # Zielsetzung
 
+Aktuelle [Auswertung](ap5-auswertung-dynamisch.md) und [Empfehlung](ap5-empfehlung.md): Der dynamische Vergleich ergänzt den unten dokumentierten historischen Nachweis mit festen Zeiten. Die Zielhierarchie bleibt bestehen.
+
 Projekt: Transportlosgrößen und Materialversorgung (Team A), Prüfungsprojekt im Modul Produktionsplanung und -steuerung, Operations Management in der IoT Factory.
 Stand: Entwurf vom 24.11.2026, mit PR #31 nach `main` übernommen; nach Auskunft des Teams gültig (siehe Nachtrag).
 

@@ -1,5 +1,7 @@
 # Anforderungsmatrix
 
+Aktueller Nachweis der Versuche: [dynamische AP5-Auswertung](ap5-auswertung-dynamisch.md) und [Empfehlung](ap5-empfehlung.md). Verweise auf `ap5-ergebnisse.md` bezeichnen den historischen Vergleich mit festen Prozesszeiten.
+
 Verantwortlich: AP2. Jede Anforderung aus [aufgabenstellung.md](aufgabenstellung.md) steht in genau einem Arbeitspaket. R-01 bis R-43 stammen aus dem Text zu Team A, R-44 bis R-53 aus den gemeinsamen Anforderungen und Abgaben.
 
 Stand: 10.12.2026, geprüft am Code, an den Tests (`pytest`) und an einem vollständigen Lauf der AP5-Kampagne (`python -m matsim.experimente.kampagne`: 366 Läufe, alle Prüfberichte ohne Verstoß). Frühere Statusangaben („Gerüst“, „Schnittstelle“, „Entwurf“) beschrieben den Stand vor dem Durchstich und sind ersetzt.
@@ -64,13 +66,13 @@ Status:
 
 | Nr. | Anforderung | AP | Nachweis | Status |
 |---|---|---|---|---|
-| R-36 | Basisfall mit gleichmäßigen Bedarfen | AP5 | `config/szenarien/basis.yaml`; Ergebnisse in `ap5-ergebnisse.md`, Abschnitt 2 | erfüllt |
-| R-37 | Bedarfsspitze mit konkurrierenden Stationen | AP5 | `bedarfsspitze.yaml`; Ergebnisse in `ap5-ergebnisse.md`, Abschnitt 2 | erfüllt |
-| R-38 | Knappe Boxen oder Übergabeplätze | AP5 | `knappe_boxen.yaml`, `knappe_uebergabeplaetze.yaml`, beide getrennt ausgewertet | erfüllt |
-| R-39 | Unsicheren Transport- oder Kommissionierzeitansatz variieren | AP5 | `unsicherheit.yaml` (Fahrauftrag aus 169 bereinigten Beobachtungen, 60 Seeds); `ap5-ergebnisse.md`, Abschnitt 5 | erfüllt |
-| R-40 | Transportzahl, Fahrzeugbelegungszeit, Boxauslastung, Zeit bis zur Materialbereitstellung, materialbedingte Montageverzögerung, offener Restbedarf | AP5 | K1 bis K6 in `kennzahlen.md` und `kennzahlen.py`; K6 = 0 in allen Abschlussläufen begründet in `kennzahlen.md`, Abschnitt 5 | erfüllt |
-| R-41 | Bündelungswarten von Warten auf Bestand, Boxen, Kommissionierung, Transport, Stationskapazität unterscheiden | AP5 | K7, `Warteursache`; `pruefe_zeitzerlegung`; `ap5-ergebnisse.md`, Abschnitt 4 | erfüllt |
-| R-42 | Verpasste Bearbeitungsmöglichkeiten getrennt von tatsächlichem Stationsstillstand | AP5 | K8 und K9; `ap5-ergebnisse.md`, Abschnitt 4 | erfüllt |
+| R-36 | Basisfall mit gleichmäßigen Bedarfen | AP5 | `basis_12`, `takt_8h` im [Versuchsplan](ap5-versuchsplan-dynamisch.md) | erfüllt |
+| R-37 | Bedarfsspitze mit konkurrierenden Stationen | AP5 | `spitze_8h`, `spitze_24h` mit gleicher Menge wie `normal` | erfüllt |
+| R-38 | Knappe Boxen oder Übergabeplätze | AP5 | `drei_boxen_8h`, `ein_platz_8h`, getrennt ausgewertet | erfüllt |
+| R-39 | Unsicheren Transport- oder Kommissionierzeitansatz variieren | AP5 | `probe_fahrzeuge_8h`, `probe_kommissionierplatz_8h`, zusätzliche Störungsszenarien | erfüllt |
+| R-40 | Transportzahl, Fahrzeugbelegungszeit, Boxauslastung, Zeit bis zur Materialbereitstellung, materialbedingte Montageverzögerung, offener Restbedarf | AP5 | K1 bis K6 in `kennzahlen.md` und `kennzahlen.py`; K6 = 0 im endlichen Grundfall, separat ausgewiesen an Schichtgrenzen | erfüllt |
+| R-41 | Bündelungswarten von Warten auf Bestand, Boxen, Kommissionierung, Transport, Stationskapazität unterscheiden | AP5 | K7, `Warteursache`; `pruefe_zeitzerlegung`; `stationen.csv` | erfüllt |
+| R-42 | Verpasste Bearbeitungsmöglichkeiten getrennt von tatsächlichem Stationsstillstand | AP5 | K8 und K9 in `laeufe.csv` und `stationen.csv` | erfüllt |
 | R-43 | Mengenbilanz bleibt erhalten; Reservierung ist kein zusätzlicher Bestand | AP5 | `pruefe_mengenbilanz`, Invariante I-1; `tests/test_invarianten.py`; Prüfberichte aller Kampagnenläufe | erfüllt |
 
 ## Gemeinsame Anforderungen und Abgaben
@@ -84,9 +86,9 @@ Status:
 | R-48 | Überarbeitungen von Datenanalyse oder Modell dokumentieren und begründen | AP2 | `annahmen-und-datenluecken.md` (Abweichungen D-01 bis D-12, Nachträge); Nachträge in `simulationskern.md` und `planungsverfahren.md` | erfüllt |
 | R-49 | Vollständige Enumeration eines kleinen Falls | AP4 | `src/matsim/regeln/enumeration.py`, `notebooks/04_regeln_enumeration.ipynb` mit den eingefrorenen Parametern, `planungsverfahren.md`, Abschnitt 4 | erfüllt |
 | R-50 | Planung, Simulation und Ergebnisprüfung getrennt aufrufbar; unabhängige Prüfregeln mit Nachweis an fehlerhaften Ergebnissen | AP5 | `src/matsim/regeln/basis.py`, `src/matsim/modell/simulation.py`, `src/matsim/kennzahlen/pruefung.py`; `tests/test_pruefregeln.py`, `tests/test_protokollpruefung.py` | erfüllt |
-| R-51 | Gleiche Eingangsdaten je Vergleich; vorab erzeugte Eingangs- und Dauerverläufe; feste Dauern im Hauptvergleich | AP5 | `runner.erzeuge_verlaeufe`, `versuchsplan.md`; feste Dauern in allen Szenarien außer `unsicherheit` | erfüllt |
-| R-52 | Sensitivitätsanalyse zu einer Datenunsicherheit oder Bereinigungsentscheidung; Parameterwahl und Abschlussprüfung auf getrennten Szenarien | AP5 | `unsicherheit.yaml`; `kalibrierung.yaml` mit `zweck: parameterwahl`; `ap5-ergebnisse.md`, Abschnitte 1 und 5 | erfüllt |
-| R-53 | Ereignisprotokoll mit Zeit, Ereignis, Identität, Ressource, Zustandsänderung; Endkriterium und maximale Laufzeit; offene Arbeit berichten | AP5 | `ereignisprotokoll.py`; `Simulation.laufe` (Endkriterium, Zeitgrenze 43 200 s, Restbedarf); `tests/test_laufsteuerung.py` | erfüllt |
+| R-51 | Gleiche Eingangsdaten je Vergleich; vorab erzeugte Eingangs- und Dauerverläufe; feste Dauern im ursprünglichen Hauptvergleich | AP5 | Fester Vergleich im [Archiv](versuchsplan.md); dynamische Erweiterung mit vorab erzeugtem Bedarf und identischen Zufallsströmen je Prozess | erfüllt |
+| R-52 | Sensitivitätsanalyse zu einer Datenunsicherheit oder Bereinigungsentscheidung; Parameterwahl und Abschlussprüfung auf getrennten Szenarien | AP5 | A-27 und A-28, neue Prüfseeds 201–260; ursprüngliche Kalibrierung im Archiv | erfüllt |
+| R-53 | Ereignisprotokoll mit Zeit, Ereignis, Identität, Ressource, Zustandsänderung; Endkriterium und maximale Laufzeit; offene Arbeit berichten | AP5 | `ereignisprotokoll.py`; `Simulation.laufe`, `tests/test_laufsteuerung.py`, `tests/test_ap5_dynamisch.py`, `auftraege.csv` | erfüllt |
 
 ## Zusammenfassung
 

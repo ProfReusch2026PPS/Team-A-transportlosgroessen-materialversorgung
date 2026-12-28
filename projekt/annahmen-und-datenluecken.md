@@ -51,6 +51,16 @@ Stand 10.12.2026: Das Referenzpaket (L-01) liegt nicht vor. Nach Auskunft des Te
 | A-23 | V0 überspringt im Tageslauf Stationen ohne freien Übergabeplatz (`nur_freie_plaetze`) | Ohne diese Option blockieren zwei volle Plätze die gesamte Versorgung (Modellbefund, kein beobachteter Laborstillstand) | V0 bleibt bei hoher Last arbeitsfähig | Dozent |
 | A-24 | Tagesbetrieb: 8 Stunden, im Mittel 1 Produkt je 15 min in zufälligen Abständen, Auftragsgrößen wie bei 67 Aufträgen des Standardprodukts, 3 Robotinos, 6 Transportboxen ohne Box 11 | Schichtlänge nicht vorgegeben; Abstände laut Labor versuchsabhängig (L-09); Robotinos und Boxen laut Team | bestimmt die Last; andere Lasten in der Testreihe `auftragslast` | Dozent |
 
+### Festlegungen für den dynamischen AP5-Vergleich
+
+| Nr. | Annahme | Begründung und Wirkung |
+|---|---|---|
+| A-25 | Eine Schicht dauert 8 h, drei Schichten laufen 24 h ohne Unterbrechung und ohne Zurücksetzen. Sieben Transportboxen nach A-03, drei Robotinos, ein Kommissionierplatz, 20 Träger bis zum Produktende einschließlich variablem Nachlauf. Bestand deckt den jeweiligen Versuchsbedarf. | Vergleich des logistischen Ablaufs, keine Messung von Personalpausen oder Nachschub. A-24 beschreibt nur den früheren Tageslauf. |
+| A-26 | Zufällige Auftragseingänge mit 30, 15 oder 6 Minuten je Produkt im Mittel. Auftragsgrößen aus 54 vollständigen Standardaufträgen vor dem 09.11.2026. Zur Spitze werden in jeder Schicht die Eingänge der dritten und vierten Stunde auf 15 Minuten ab Beginn der dritten Stunde verdichtet. | Laut Labor kein allgemeingültiger Eingangstakt (L-09). Gleicher Bedarf je Seed in Normal- und Spitzenfall; zusätzliche Belastungsprobe mit 4 Minuten. |
+| A-27 | Positive Normalzeiten aus dem AP3-Profil, keine zusätzlichen Störungen im Hauptvergleich. Separat A-21 mit Faktor 1, da die Störungsstichprobe aus der breiteren Historie stammt. Weitere Gegenproben: drei Boxen, ein Übergabeplatz je Station, um 10 % kürzere Kommissionier- bzw. Fahrzeugzeiten. | Vergleich unter kontrollierten Bedingungen und Prüfung, wie stark Unsicherheiten das Ergebnis verschieben. Keine Aussage über die wirkliche Störungshäufigkeit. |
+| A-28 | V0 mit A-23, V1 unverändert, V2 ab vier von acht Plätzen, V3 bei voller Box, beide mit 1.500 s Restfrist; V4 mit 3.600 s Sicherheitsfrist aus dem Tageslauf. | Halbe statt voller Box als expliziter Kontrast: Bei acht Plätzen wären V2 und V3 im bisherigen Versuch gleich ausgelöst. Keine Nachoptimierung an den Prüfseeds. |
+| A-29 | Für Aufträge mit mindestens zwei Stunden Beobachtungszeit zusätzlich Abschlussquote binnen zwei Stunden; über eine Stunde ohne Fortschritt am Ende bei schon mindestens so lange offenem Auftrag ist ein Warnsignal. | Vergleich trotz offener Aufträge und Diagnose möglicher Blockaden. Weder Lieferzusage noch automatischer Nachweis eines Stillstands. |
+
 ## 3. Abweichungen zwischen Projektauftrag und Repo
 
 Regel: Wenn eine Angabe aus dem Projektauftrag nicht zu den Dateien passt, gilt die Datei.
