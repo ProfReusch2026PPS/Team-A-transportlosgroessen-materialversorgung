@@ -7,8 +7,9 @@ Dauer der einzelnen Schritte im Labor schwankt. Dafür haben wir die Aufträge
 ausgewertet, deren Ablauf sich vollständig nachvollziehen lässt. Wo Messwerte
 fehlen, erläutern wir, welche Annahmen wir stattdessen treffen.
 
-Bevor wir neue Losgrößenregeln entwickeln, vergleichen wir die simulierten
-Liefer-, Montage- und Abschlusszeiten mit einem separaten Laborversuch.
+Diese AP3-Untersuchung beschreibt das Zeitmodell, nicht den abschließenden
+[AP5-Verfahrensvergleich](ap5-auswertung-dynamisch.md). Wir vergleichen die
+simulierten Zeiten mit dem in den Dumps dokumentierten Ablauf vom 09.11.2026.
 V0 ist die vorhandene Referenz: Sie beliefert die Stationen reihum, jeweils nur
 eine noch nicht abgelieferte Charge. Das ist eine Modellannahme, keine optimale
 oder vom Labor bestätigte Disposition. Die alten [AP5-Ergebnisse](ap5-ergebnisse.md)

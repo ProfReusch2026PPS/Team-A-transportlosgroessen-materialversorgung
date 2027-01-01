@@ -20,4 +20,4 @@ Jedes Paket ändert nur Notebooks mit dem eigenen Präfix. Installation: `pip in
 | `04_regeln_enumeration.ipynb` | AP4 | aktuell: Enumeration eines kleinen Falls (#13) mit den eingefrorenen Parametern aus `config/szenarien/basis.yaml`; Zusammenfassung in [planungsverfahren.md](../projekt/planungsverfahren.md), Abschnitt 4 |
 | `04_v4_vorabvergleich.ipynb` | AP4 | historisch: Vorab-Vergleich vor der Wahl von V4 (#12) mit Beispielparametern; nicht die Ergebnisse der Abgabe |
 
-Die Ergebnisse der Abgabe entstehen nicht in Notebooks, sondern mit `python -m matsim.experimente.kampagne` ([AP5-Ergebnisbericht](../projekt/ap5-ergebnisse.md)).
+Die aktuellen Ergebnisse entstehen mit `python -m matsim.experimente.ap5_dynamisch` ([AP5-Auswertung](../projekt/ap5-auswertung-dynamisch.md)). Die frühere Kampagne bleibt als [historischer Vergleich](../projekt/ap5-ergebnisse.md) erhalten.
